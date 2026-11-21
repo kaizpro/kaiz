@@ -13,7 +13,7 @@ const {default: testing} = await import('next/experimental/testing/server.js');
 // test utility, even though the production entry point is named proxy.ts.
 const {unstable_doesMiddlewareMatch: unstable_doesProxyMatch} = testing;
 const {config} = load('proxy.ts');
-for (const path of ['/learn', '/learn/', '/learn?track=coding-ai', '/learn/topics?q=python', '/learn/python-fundamentals?from=test', '/learn/not-a-topic', '/robots.txt', '/sitemap.xml']) {
+for (const path of ['/learn', '/learn/', '/learn?track=coding-ai', '/learn/topics?q=python', '/learn/python-fundamentals?from=test', '/learn/not-a-topic', '/learn/challenges/bike-demand', '/learn/challenges/bike-demand/bike-demand-starter.ipynb', '/learn/challenges/bike-demand/day.csv', '/robots.txt', '/sitemap.xml']) {
   test(`no auth proxy invocation for public ${path}`, () => {
     for (const headers of [{}, {'rsc': '1', 'next-router-prefetch': '1'}, {'next-action': 'test-action'}]) {
       assert.equal(unstable_doesProxyMatch({config, nextConfig: {}, url: path, headers}), false);

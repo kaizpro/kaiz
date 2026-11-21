@@ -10,7 +10,13 @@ test("Beginner core teaches Python prerequisites before data and ends at evaluat
   assert.match(beginnerStep("python-control-flow").practice.code, /for /);
   assert.doesNotMatch(beginnerStep("python-control-flow").practice.code, /def |import |Random/);
   assert.doesNotMatch(beginnerStep("building-baselines").practice.prerequisites.join(" "), /First ML Model/);
-  assert.equal(beginnerNeighbors("model-evaluation").after.href, "/roadmaps/beginner");
+  assert.equal(beginnerNeighbors("model-evaluation").after.href, "/learn/challenges/bike-demand");
+  assert.equal(beginnerNeighbors("model-evaluation").after.title, "Try Your First Olympiad Task");
+  const { firstOlympiadTask } = load("lib/learning/first-olympiad-task.ts");
+  const evaluation = beginnerCore.at(-1);
+  const { lessonHref } = load("lib/learning/course.ts");
+  assert.equal(firstOlympiadTask.lessonHref, lessonHref(evaluation.roadmap, evaluation.lessonId));
+  assert.equal(getCourseLesson(evaluation.roadmap, evaluation.lessonId).lesson.topic.id, "model-evaluation");
   for (const id of ["neural-networks", "backpropagation", "pytorch"]) {
     assert.match(beginnerStep(id).learnInstruction, /Optional next-stage/);
     assert.ok(!beginnerCore.some(step => step.topicId === id));

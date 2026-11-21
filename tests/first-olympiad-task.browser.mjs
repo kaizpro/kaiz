@@ -1,0 +1,79 @@
+// Guest-only localhost check. Reuses an existing Playwright installation.
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import { loadTypescript } from "./helpers/load-typescript.mjs";
+
+const base = new URL(process.env.KAIZ_LEARNING_URL ?? "http://127.0.0.1:3294");
+assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname));
+assert.ok(process.env.KAIZ_PLAYWRIGHT_MODULE, "Point to an existing Playwright module");
+const { chromium } = await import(pathToFileURL(process.env.KAIZ_PLAYWRIGHT_MODULE).href);
+const { firstOlympiadTask: task } = loadTypescript()("lib/learning/first-olympiad-task.ts");
+const output = process.env.KAIZ_SCREENSHOTS ?? "/tmp/kaiz-first-olympiad-browser";
+await mkdir(output, { recursive: true });
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+const errors = [], external = [];
+try {
+  for (const width of [320, 375, 768, 1440]) for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: theme, acceptDownloads: true });
+    await context.addInitScript(value => localStorage.setItem("theme", value), theme);
+    await context.route("**/*", route => {
+      if (new URL(route.request().url()).origin !== base.origin) {
+        external.push(route.request().url());
+        return route.abort();
+      }
+      return route.continue();
+    });
+    const page = await context.newPage();
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+    const response = await page.goto(new URL(task.lessonHref, base).href);
+    assert.equal(response.status(), 200);
+    await page.getByRole("heading", { level: 1, name: /Model Evaluation/ }).waitFor();
+    await page.getByRole("link", { name: "Next: Try Your First Olympiad Task →", exact: true }).click();
+    await page.getByRole("heading", { level: 1, name: task.title, exact: true }).waitFor();
+    assert.equal(new URL(page.url()).pathname, task.href);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(value => document.documentElement.classList.contains(value), theme);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}/${theme} overflow`);
+    assert.equal(await page.locator("h1").count(), 1);
+    assert.equal(await page.locator("footer").count(), 1);
+    const answer = page.locator("details").filter({ has: page.locator("summary", { hasText: "After your attempt" }) });
+    assert.equal(await answer.getAttribute("open"), null);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({ path: join(output, `task-${width}-${theme}.png`), fullPage: true });
+    for (const label of ["First time opening a notebook?", "Need a hint about tree depth?", "Fair evaluation & task limits", "After your attempt · reveal a reference experiment"]) {
+      await page.getByText(label, { exact: true }).click();
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `expanded ${width}/${theme} overflow`);
+    if (width === 375 && theme === "light") {
+      for (const [name, filename] of [["Download starter notebook", "bike-demand-starter.ipynb"], ["Download day.csv", "day.csv"]]) {
+        const pending = page.waitForEvent("download");
+        await page.getByRole("link", { name, exact: true }).click();
+        const download = await pending;
+        assert.equal(download.suggestedFilename(), filename);
+        await download.saveAs(join(output, filename));
+        assert.equal(await download.failure(), null);
+      }
+      const notebook = JSON.parse(await readFile(join(output, "bike-demand-starter.ipynb"), "utf8"));
+      assert.equal(notebook.nbformat, 4);
+      const csv = await readFile(join(output, "day.csv"));
+      assert.equal(createHash("sha256").update(csv).digest("hex"), "a6bcf826782d3c0fbfdcbeead17cd0884185a0dafe8ff10cd48a874ee7ba18be");
+    }
+    await page.getByRole("link", { name: "Return to Model Evaluation", exact: true }).click();
+    await page.getByRole("heading", { level: 1, name: /Model Evaluation/ }).waitFor();
+    // A copied direct URL must also work in a guest context.
+    assert.equal((await page.goto(new URL(task.href, base).href)).status(), 200);
+    await page.getByRole("heading", { level: 1, name: task.title, exact: true }).waitFor();
+    const downloadLink = page.getByRole("link", { name: "Download starter notebook", exact: true });
+    await downloadLink.focus();
+    assert.ok(await downloadLink.evaluate(element => getComputedStyle(element).outlineStyle !== "none"), "visible keyboard focus");
+    console.log(`PASS ${width}px ${theme}: lesson → task → downloads → return; direct URL; no overflow`);
+    await context.close();
+  }
+  assert.deepEqual(errors, [], "browser errors");
+  assert.deepEqual(external, [], "guest flow must not depend on external services");
+  console.log(`Screenshots and browser-downloaded files: ${output}`);
+} finally { await browser.close(); }
