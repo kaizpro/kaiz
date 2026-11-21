@@ -36,6 +36,19 @@
 .disclosure pre code { padding: 0; }
 .disclosureBody { padding-block: 8px; }
 .success { border-left: 2px solid var(--primary); padding-left: 16px; margin-top: 16px; font-size: .875rem; }
+.leakCheck { padding-block: 24px; border-bottom: 1px solid var(--border); }
+.leakIntro { color: var(--muted-foreground); font-size: .875rem; }
+.leakQuestion { margin-top: 16px; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; font-size: .875rem; }
+.leakQuestion fieldset { min-width: 0; margin-block: 8px 12px; }
+.leakQuestion legend { font-weight: 650; }
+.leakQuestion label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-block: 6px; cursor: pointer; }
+.leakQuestion input { flex-shrink: 0; width: 16px; height: 16px; accent-color: var(--primary); }
+.leakQuestion :is(button, input) { scroll-margin-block: 80px 112px; }
+.leakQuestion :is(button, input):focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.leakQuestion button { cursor: pointer; }
+.leakFeedback { scroll-margin-block: 80px 12px; }
+.leakFeedback:not(:empty) { border-left: 2px solid var(--primary); margin-top: 12px; padding-left: 12px; }
+.leakReview { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 .source { margin-top: 32px; padding-block: 24px; border-top: 1px solid var(--border); font-size: .8125rem; color: var(--muted-foreground); }
 .source p { margin-bottom: 12px; }
 .source a { text-decoration: underline; text-underline-offset: 3px; }

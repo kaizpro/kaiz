@@ -79,6 +79,49 @@ try {
     }
     await page.getByRole("link", { name: "Return to Model Evaluation", exact: true }).click();
     await page.getByRole("heading", { level: 1, name: /Model Evaluation/ }).waitFor();
+    if (width === 390 || width === 1365) {
+      await next.click();
+      const quiz = page.getByRole("region", { name: "Spot the leak" });
+      const first = quiz.getByRole("group", { name: /Which input would leak/ });
+      const second = quiz.getByRole("group", { name: /Which input is available/ });
+      const reviewLesson = quiz.getByRole("link", { name: "Review Model Evaluation" });
+      await first.waitFor();
+      assert.equal(await first.getByRole("radio").count(), 3);
+      assert.equal(await first.getByRole("radio", { checked: true }).count(), 0);
+      assert.equal(await second.count(), 0);
+      assert.equal(await reviewLesson.count(), 0);
+      const past = first.getByRole("radio", { name: "Yesterday’s lunch count", exact: true });
+      await past.focus();
+      await page.keyboard.press("Space");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      const feedback = quiz.getByRole("status").filter({ hasText: /already known by 08:00/ });
+      await feedback.waitFor();
+      const feedbackBox = await feedback.boundingBox();
+      assert.ok(feedbackBox && feedbackBox.y >= banner.y + banner.height && feedbackBox.y + feedbackBox.height <= viewport.height,
+        "feedback is fully in view after keyboard submission");
+      assert.equal(await second.count(), 0, "a wrong answer leaves question 2 locked");
+      await first.getByRole("radio", { name: /Seven-day average/ }).check();
+      await quiz.getByRole("button", { name: "Check", exact: true }).click();
+      await quiz.getByRole("status").filter({ hasText: /includes today’s answer/ }).waitFor();
+      await second.waitFor();
+      assert.equal(await second.getByRole("radio").count(), 3);
+      assert.equal(await second.getByRole("radio", { checked: true }).count(), 0);
+      assert.equal(await reviewLesson.count(), 0);
+      const checkTransfer = quiz.getByRole("button", { name: "Check", exact: true }).last();
+      await second.getByRole("radio", { name: /Average wind speed measured tomorrow/ }).check();
+      await checkTransfer.click();
+      await quiz.getByRole("status").filter({ hasText: /Its average is unavailable at 20:00 today/ }).waitFor();
+      await second.getByRole("radio", { name: /Tomorrow’s weather forecast/ }).check();
+      await checkTransfer.click();
+      await quiz.getByRole("status").filter({ hasText: /published before 20:00/ }).waitFor();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "quiz fits the viewport");
+      assert.equal(await reviewLesson.getAttribute("href"), task.lessonHref);
+      await reviewLesson.click();
+      await page.getByRole("heading", { level: 1, name: /Model Evaluation/ }).waitFor();
+      assert.equal(new URL(page.url()).pathname, task.lessonHref);
+      console.log(`PASS ${width}px ${theme}: keyboard feedback, retry, transfer question and lesson return`);
+    }
     // A copied direct URL must also work in a guest context.
     assert.equal((await page.goto(new URL(task.href, base).href)).status(), 200);
     await page.getByRole("heading", { level: 1, name: task.title, exact: true }).waitFor();

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Bike, Download } from "lucide-react";
 import { firstOlympiadTask as task } from "@/lib/learning/first-olympiad-task";
 import { learningMetadata } from "@/lib/learning/seo";
+import SpotTheLeak from "./spot-the-leak";
 import styles from "./task.module.css";
 
 export const dynamic = "error";
@@ -52,6 +53,7 @@ export default function BikeDemandTask() {
         <li><span className={styles.number}>04</span><div><h3>Compare and explain</h3><p>The notebook prints both MAEs on the same 184 days, the change in MAE and the largest errors. Complete its final reflection: what changed, did it help, why might that be, and what is one limitation?</p><p className={styles.success}>Done = two measured attempts + one explained change. A worse second score is still a useful experiment.</p></div></li>
       </ol>
     </section>
+    <SpotTheLeak lessonHref={task.lessonHref} />
     <details className={styles.disclosure}><summary>Fair evaluation &amp; task limits</summary><div className={styles.disclosureBody}>
       <p>Never use <code>casual</code> or <code>registered</code>: their sum is the target. The notebook uses only year, month, working day, weather category, temperature, humidity and wind speed. Do not train on the held-out rows or change the split to improve a score.</p>
       <p>Weather here is observed, supplied information. This exercise estimates demand conditional on that weather; a real day-ahead system would need weather forecasts available at prediction time.</p>
