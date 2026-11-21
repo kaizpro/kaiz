@@ -1,0 +1,2 @@
+# Preserve the verified UCI CSV byte for byte, including its original CRLF.
+public/learn/challenges/bike-demand/day.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

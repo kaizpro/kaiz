@@ -1,0 +1,13 @@
+Bike Sharing — day.csv (unchanged)
+Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository.
+DOI: https://doi.org/10.24432/C5W894
+Source: https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset
+Archive: https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Retrieved: 2026-11-21
+SHA-256 (day.csv): a6bcf826782d3c0fbfdcbeead17cd0884185a0dafe8ff10cd48a874ee7ba18be
+731 daily records, 2011-01-01 through 2012-12-31.
+KAIZ authored the olympiad-style practice task and notebook, selected features
+and defined the chronological split. The data CSV has not been modified.
+This is not an official olympiad task; no endorsement by UCI or the creator is implied.
