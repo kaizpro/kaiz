@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getTopicBySlug } from "@/lib/learning/curriculum";
 import { publishableMaterial } from "@/lib/learning/ioai-materials";
+import { firstOlympiadTask } from "@/lib/learning/first-olympiad-task";
 import { nextLearningStep, learningStepHref, type LearningStep } from "@/lib/learning/learning-steps";
 import { LessonMaterials } from "./lesson-materials";
 import { PracticeExercise } from "./practice-exercise";
@@ -33,6 +34,12 @@ export function GuidedLesson({ step, recommendation, completion }: { step: Learn
       {step.extension && <details className={styles.disclosure}><summary>Optional extension · functions, collections and randomness</summary><p className={styles.note}>After the core exercise, read the hints introducing Random and seeds. This experiment is not required to continue to NumPy.</p><PracticeExercise practice={step.extension}/></details>}
     </section>
     <details id="check" className={`${styles.disclosure} ${styles.readiness}`}><summary>Ready to move on?</summary><ul className="list-disc pl-5">{step.readiness.map(text => <li key={text}>{text}</li>)}</ul><p className={styles.note}>If not yet, revisit the example or supporting maths. No score or proficiency is inferred.</p></details>
-    {nextAction && <section id="next" className={styles.next}><div><h2>Next</h2><p>Keep your code and observations. You can return to this step at any time.</p></div><Link className={styles.primary} href={nextAction.href}>Next: {nextAction.title} →</Link></section>}
+    {nextAction && <section id="next" className={styles.next}>
+      <div><h2>Next</h2><p>Keep your code and observations. You can return to this step at any time.</p></div>
+      {/* Use document navigation so the task starts at the top after a scrolled lesson. */}
+      {nextAction.href === firstOlympiadTask.href
+        ? <a className={styles.primary} href={nextAction.href}>Next: {nextAction.title} →</a>
+        : <Link className={styles.primary} href={nextAction.href}>Next: {nextAction.title} →</Link>}
+    </section>}
   </div>;
 }

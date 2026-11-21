@@ -16,8 +16,9 @@ await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const errors = [], external = [];
 try {
-  for (const width of [320, 375, 768, 1440]) for (const theme of ["light", "dark"]) {
-    const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: theme, acceptDownloads: true });
+  for (const width of [320, 375, 390, 768, 1365, 1440]) for (const theme of ["light", "dark"]) {
+    const viewport = { width, height: width === 390 || width === 1365 ? 920 : 1000 };
+    const context = await browser.newContext({ viewport, colorScheme: theme, acceptDownloads: true });
     await context.addInitScript(value => localStorage.setItem("theme", value), theme);
     await context.route("**/*", route => {
       if (new URL(route.request().url()).origin !== base.origin) {
@@ -32,23 +33,37 @@ try {
     const response = await page.goto(new URL(task.lessonHref, base).href);
     assert.equal(response.status(), 200);
     await page.getByRole("heading", { level: 1, name: /Model Evaluation/ }).waitFor();
-    await page.getByRole("link", { name: "Next: Try Your First Olympiad Task →", exact: true }).click();
-    await page.getByRole("heading", { level: 1, name: task.title, exact: true }).waitFor();
+    const next = page.getByRole("link", { name: "Next: Try Your First Olympiad Task →", exact: true });
+    await next.scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(() => scrollY) > 0, "the lesson is scrolled before navigation");
+    await next.click();
+    const title = page.getByRole("heading", { level: 1, name: task.title, exact: true });
+    await title.waitFor();
     assert.equal(new URL(page.url()).pathname, task.href);
+    await page.waitForLoadState("load");
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(value => document.documentElement.classList.contains(value), theme);
+    const landingScroll = await page.evaluate(() => scrollY);
+    assert.equal(landingScroll, 0, `${width}/${theme}: task opens at the top of the page`);
+    const banner = await page.getByRole("banner").boundingBox();
+    const brief = page.getByRole("heading", { name: "The challenge", exact: true });
+    const notebookLink = page.getByRole("link", { name: "Download starter notebook", exact: true });
+    for (const element of [title, brief, notebookLink]) {
+      const box = await element.boundingBox();
+      assert.ok(box && box.y >= banner.y + banner.height && box.y + box.height <= viewport.height,
+        `${width}/${theme}: ${await element.textContent()} is fully in the viewport below the site header`);
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}/${theme} overflow`);
     assert.equal(await page.locator("h1").count(), 1);
     assert.equal(await page.locator("footer").count(), 1);
     const answer = page.locator("details").filter({ has: page.locator("summary", { hasText: "After your attempt" }) });
     assert.equal(await answer.getAttribute("open"), null);
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({ path: join(output, `task-${width}-${theme}.png`), fullPage: true });
     for (const label of ["First time opening a notebook?", "Need a hint about tree depth?", "Fair evaluation & task limits", "After your attempt · reveal a reference experiment"]) {
       await page.getByText(label, { exact: true }).click();
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `expanded ${width}/${theme} overflow`);
-    if (width === 375 && theme === "light") {
+    if (theme === "light" && [375, 390, 1365].includes(width)) {
       for (const [name, filename] of [["Download starter notebook", "bike-demand-starter.ipynb"], ["Download day.csv", "day.csv"]]) {
         const pending = page.waitForEvent("download");
         await page.getByRole("link", { name, exact: true }).click();
@@ -70,7 +85,7 @@ try {
     const downloadLink = page.getByRole("link", { name: "Download starter notebook", exact: true });
     await downloadLink.focus();
     assert.ok(await downloadLink.evaluate(element => getComputedStyle(element).outlineStyle !== "none"), "visible keyboard focus");
-    console.log(`PASS ${width}px ${theme}: lesson → task → downloads → return; direct URL; no overflow`);
+    console.log(`PASS ${width}px ${theme}: task opened at scrollY=${landingScroll}, return and direct URL work, no overflow`);
     await context.close();
   }
   assert.deepEqual(errors, [], "browser errors");
