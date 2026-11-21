@@ -35,6 +35,13 @@ export default async function ProblemsPage({ searchParams }: { searchParams: Pro
   ] as const;
   return <div className={product.page}>
     <PageHero title="Practice Archive" description="Find a task. Open the source. Build your skills." motif="practice"><Link className={product.action} href="/roadmaps">Explore Roadmaps →</Link></PageHero>
+    <Link className={`${product.card} ${practice.prepLink}`} href="/learn/challenges/faio-stats-101" aria-labelledby="faio-prep-title">
+      <span>
+        <strong id="faio-prep-title" className={product.cardTitle}>Prepare for FAIO: Stats 101</strong>
+        <span className={product.meta}>KAIZ warm-up for FAIO 2025 qualification · Problem 1</span>
+      </span>
+      <span className={product.direction} aria-hidden="true">→</span>
+    </Link>
     <form method="get" className={product.filters} aria-label="Archive filters">
       <label>Search<input name="q" aria-label="Search archive" defaultValue={filters.q} maxLength={100} placeholder="Title, source or topic" className={product.control}/></label>
       {fields.slice(0,2).map(([name, label, options]) => <label key={name}>{label}<select name={name} aria-label={label} defaultValue={filters[name]} className={product.control}><option value="">All</option>{[...options].sort().map(value => <option key={value}>{value}</option>)}</select></label>)}
