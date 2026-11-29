@@ -60,7 +60,7 @@ try {
   const robots = await fetch(base + '/robots.txt');
   assert.equal(robots.status, 200); assert.match(await robots.text(), /Sitemap: https:\/\/kaizpro.com\/sitemap.xml/);
   const sitemap = await fetch(base + '/sitemap.xml');
-  assert.equal(sitemap.status, 200); assert.equal(((await sitemap.text()).match(/<loc>/g) ?? []).length, 91);
+  assert.equal(sitemap.status, 200); assert.equal(((await sitemap.text()).match(/<loc>/g) ?? []).length, 92);
   if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
     const privatePage = await fetch(base + '/dashboard', {redirect: 'manual'});
     // A redirect after streaming starts is encoded in the document, not a 307.
