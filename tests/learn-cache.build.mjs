@@ -9,7 +9,9 @@ import {createServer} from 'node:net';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const manifest = JSON.parse(await readFile(new URL('../.next/prerender-manifest.json', import.meta.url), 'utf8'));
 const learn = Object.keys(manifest.routes).filter(path => path === '/learn' || path.startsWith('/learn/'));
-assert.equal(learn.length, 87, 'directory, catalog and all 85 real topics prerendered');
+assert.equal(learn.length, 89, 'directory, catalog, 85 real topics and two challenges prerendered');
+assert.ok(learn.includes('/learn/challenges/bike-demand'));
+assert.ok(learn.includes('/learn/challenges/faio-stats-101'));
 for (const path of [...learn, '/robots.txt', '/sitemap.xml']) {
   assert.equal(manifest.routes[path]?.compute, 'static', path);
   assert.equal(manifest.routes[path]?.initialRevalidateSeconds, false, path);
