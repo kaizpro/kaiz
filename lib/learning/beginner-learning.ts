@@ -2,6 +2,7 @@ import { courseFor } from "./course";
 import { getJourney } from "./journeys";
 import { beginnerPractice } from "./beginner-practice";
 import { getLearningStep, learningStepHref, type LearningStep } from "./learning-steps";
+import { firstOlympiadTask } from "./first-olympiad-task";
 
 // A teaching order over existing lessons, NOT a new course/progress identity.
 // Maths is supporting study; deep learning is an independently accessible extension.
@@ -51,7 +52,7 @@ export function beginnerNeighbors(topicId: string) {
   const index = beginnerCore.findIndex(step => step.topicId === topicId);
   if (index >= 0) return {
     before: index > 0 ? { title: beginnerCore[index - 1].title, href: learningStepHref(beginnerCore[index - 1]) } : undefined,
-    after: index < beginnerCore.length - 1 ? { title: beginnerCore[index + 1].title, href: learningStepHref(beginnerCore[index + 1]) } : { title: "Review the Beginner core", href: "/roadmaps/beginner" },
+    after: index < beginnerCore.length - 1 ? { title: beginnerCore[index + 1].title, href: learningStepHref(beginnerCore[index + 1]) } : { title: firstOlympiadTask.title, href: firstOlympiadTask.href },
   };
   // Supporting/optional lessons do not imply a compulsory path through deep learning.
   return { before: undefined, after: { title: "Return to Beginner courses", href: "/roadmaps/beginner" } };

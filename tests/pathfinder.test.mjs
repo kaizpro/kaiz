@@ -219,32 +219,21 @@ test("recommendation empty/error states do not fabricate records or replace the 
   assert.match(renderToStaticMarkup(await failed("components/learning/journey-competitions.tsx").JourneyCompetitions({ slugs: [] })), /roadmap and official learning resources remain available/);
 });
 
-test("homepage discovery keeps empty and failed live reads honest without leaking errors", async () => {
-  const empty = modules({
-    "@/lib/data/competitions": { listCompetitions: async () => [] },
-    "@/lib/data/discussions": { listDiscussionPosts: async () => ({ posts: [] }) },
-  })("components/home-discovery.tsx");
+test("homepage olympiads show empty and failed reads without leaking errors", async () => {
+  const empty = modules({ "@/lib/data/competitions": { listCompetitions: async () => [] } })("components/home-discovery.tsx");
   assert.match(renderToStaticMarkup(await empty.HomeCompetitions()), /No competition editions listed/);
-  assert.match(renderToStaticMarkup(await empty.HomeDiscussions()), /No discussions yet/);
   const fail = async () => { throw Error("private provider diagnostic"); };
-  const failed = modules({
-    "@/lib/data/competitions": { listCompetitions: fail },
-    "@/lib/data/discussions": { listDiscussionPosts: fail },
-  })("components/home-discovery.tsx");
-  const html = renderToStaticMarkup(await failed.HomeCompetitions()) + renderToStaticMarkup(await failed.HomeDiscussions());
+  const failed = modules({ "@/lib/data/competitions": { listCompetitions: fail } })("components/home-discovery.tsx");
+  const html = renderToStaticMarkup(await failed.HomeCompetitions());
   assert.match(html, /temporarily unavailable/);
   assert.doesNotMatch(html, /private provider diagnostic/);
 });
 
-test("homepage discussions renders actual returned threads, not starter-question suggestions", async () => {
-  const { HomeDiscussions } = modules({
-    "@/lib/data/competitions": { listCompetitions: async () => [] },
-    "@/lib/data/discussions": { listDiscussionPosts: async () => ({ posts: [{ id: "unit-thread", title: "Returned thread", reply_count: 2, created_at: "2026-10-14T00:00:00Z" }] }) },
-  })("components/home-discovery.tsx");
-  const html = renderToStaticMarkup(await HomeDiscussions());
-  assert.match(html, /Returned thread/);
-  assert.match(html, /\/discussions\/unit-thread/);
-  assert.doesNotMatch(html, /How do I start preparing for IOAI/);
+test("homepage Community entry opens the discussion directory", () => {
+  const { HomeDiscussions } = modules({ "@/lib/data/competitions": { listCompetitions: async () => [] } })("components/home-discovery.tsx");
+  const html = renderToStaticMarkup(React.createElement(HomeDiscussions));
+  assert.match(html, /href="\/discussions"/);
+  assert.match(html, /Browse discussions/);
 });
 
 test("external practice remains source-only, with no fake problem UUIDs or scores", () => {

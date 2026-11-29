@@ -13,7 +13,7 @@ const {default: testing} = await import('next/experimental/testing/server.js');
 // test utility, even though the production entry point is named proxy.ts.
 const {unstable_doesMiddlewareMatch: unstable_doesProxyMatch} = testing;
 const {config} = load('proxy.ts');
-for (const path of ['/learn', '/learn/', '/learn?track=coding-ai', '/learn/topics?q=python', '/learn/python-fundamentals?from=test', '/learn/not-a-topic', '/robots.txt', '/sitemap.xml']) {
+for (const path of ['/learn', '/learn/', '/learn?track=coding-ai', '/learn/topics?q=python', '/learn/python-fundamentals?from=test', '/learn/not-a-topic', '/learn/challenges/bike-demand', '/learn/challenges/bike-demand/bike-demand-starter.ipynb', '/learn/challenges/bike-demand/day.csv', '/robots.txt', '/sitemap.xml']) {
   test(`no auth proxy invocation for public ${path}`, () => {
     for (const headers of [{}, {'rsc': '1', 'next-router-prefetch': '1'}, {'next-action': 'test-action'}]) {
       assert.equal(unstable_doesProxyMatch({config, nextConfig: {}, url: path, headers}), false);
@@ -61,10 +61,10 @@ test('dense learning links explicitly disable Next prefetch', () => {
   assert.equal(Link({href: '/learn/python-fundamentals'}).props.prefetch, false);
 });
 
-test('premium navigation spacing and Learn-only prefetch protection coexist', () => {
+test('primary and additional navigation links retain Learn-only prefetch protection', () => {
   for (const pathname of ['/learn', '/learn/python-fundamentals', '/roadmaps']) {
     const links = [];
-    const {MainNav} = loadTypescript({
+    const {MainNav, MobileNav} = loadTypescript({
       'next/navigation': {usePathname: () => pathname},
       'next/link': {default: ({children, prefetch, ...props}) => {
         links.push({href: props.href, prefetch});
@@ -72,8 +72,9 @@ test('premium navigation spacing and Learn-only prefetch protection coexist', ()
       }},
     })('components/main-nav.tsx');
     const html = renderToStaticMarkup(React.createElement(MainNav));
-    assert.match(html, /gap-x-3/);
-    assert.match(html, /min-h-11 items-center rounded-\[5px\]/);
+    assert.match(html, /aria-label="Primary navigation"/);
+    assert.equal(links.length, 4);
+    renderToStaticMarkup(React.createElement(MobileNav));
     assert.equal(links.length, 7);
     for (const link of links) assert.equal(link.prefetch, pathname.startsWith('/learn') ? false : undefined);
   }

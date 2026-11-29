@@ -1,11 +1,12 @@
 "use client";
 import NextLink from "next/link";
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useLayoutEffect, useRef, type ComponentProps } from "react";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const links = [["Competitions", "/competitions"], ["Problems", "/problems"], ["Leaderboards", "/leaderboards"], ["Roadmaps", "/roadmaps"], ["Discussions", "/discussions"], ["Learn", "/learn"], ["Personal AI Strategist", "/strategist"]] as const;
+const links = [["Learn", "/learn"], ["Practice", "/problems"], ["Olympiads", "/competitions"], ["Community", "/discussions"]] as const;
+const otherLinks = [["Roadmaps", "/roadmaps"], ["Leaderboards", "/leaderboards"], ["Personal AI Strategist", "/strategist"]] as const;
 const isActive = (path: string, href: string) => path === href || path.startsWith(`${href}/`) || (href === "/roadmaps" && path.startsWith("/start")) || (href === "/leaderboards" && path === "/leaderboard");
 
 // Keep navigation markup/style independent of the public-page cache policy.
@@ -17,7 +18,33 @@ function Link(props: ComponentProps<typeof NextLink>) {
 
 export function MainNav() {
   const pathname = usePathname();
-  return <nav className="hidden min-h-14 flex-wrap items-center gap-x-3 min-[1440px]:flex" aria-label="Primary navigation">{links.map(([label, href]) => { const active = isActive(pathname, href); return <Link aria-current={active ? "page" : undefined} className={cn("flex min-h-11 items-center rounded-[5px] border-b-2 px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary", active ? "border-primary bg-primary/5 font-semibold text-foreground" : "border-transparent font-medium text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground")} href={href} key={href}>{label}</Link>; })}</nav>;
+  const activeHref = links.find(([, href]) => isActive(pathname, href))?.[1];
+  const navRef = useRef<HTMLElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const line = indicatorRef.current;
+    const active = nav?.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
+    if (!nav || !line || !active) return;
+
+    const align = () => {
+      const bounds = active.getBoundingClientRect();
+      line.style.transform = `translateX(${bounds.left - nav.getBoundingClientRect().left}px)`;
+      line.style.width = `${bounds.width}px`;
+    };
+    align();
+    // A font swap or text zoom can change the width of any preceding link.
+    const observer = new ResizeObserver(align);
+    for (const link of nav.querySelectorAll("a")) observer.observe(link);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [activeHref]);
+
+  return <nav ref={navRef} className="atlas-primary" aria-label="Primary navigation">
+    {links.map(([label, href]) => <Link aria-current={href === activeHref ? "page" : undefined} href={href} key={href}>{label}</Link>)}
+    {activeHref && <span ref={indicatorRef} aria-hidden="true" className="atlas-nav-indicator"/>}
+  </nav>;
 }
 
 export function MobileNav() {
@@ -51,5 +78,5 @@ export function MobileNav() {
       window.visualViewport?.removeEventListener("scroll", updateHeight);
     };
   }, [pathname]);
-  return <details ref={menuRef} key={pathname} className="group relative min-[1440px]:hidden"><summary className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center rounded-[5px] hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary" aria-label="Open navigation"><Menu className="size-4" aria-hidden="true"/></summary><nav style={{maxHeight:"var(--menu-height, 50dvh)"}} className="absolute right-0 top-full z-50 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto border bg-card p-1 shadow-lg" aria-label="Mobile navigation">{links.map(([label, href]) => { const active = isActive(pathname, href); return <Link aria-current={active ? "page" : undefined} className={cn("block rounded-[3px] px-3 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary", active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} href={href} key={href}>{label}</Link>; })}</nav></details>;
+  return <details ref={menuRef} key={pathname} className="group relative"><summary className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center rounded-[5px] hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary" aria-label="More navigation"><Menu className="size-4" aria-hidden="true"/></summary><nav style={{maxHeight:"var(--menu-height, 50dvh)"}} className="absolute right-0 top-full z-50 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto border bg-card p-1 shadow-lg" aria-label="More destinations">{otherLinks.map(([label, href]) => { const active = isActive(pathname, href); return <Link aria-current={active ? "page" : undefined} className={cn("block rounded-[3px] px-3 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary", active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} href={href} key={href}>{label}</Link>; })}</nav></details>;
 }
