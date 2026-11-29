@@ -31,7 +31,7 @@ try{
    if(width===360&&theme==='dark'&&zoom===200&&['/','/roadmaps/beginner','/learn/topics','/problems','/leaderboards'].includes(path))await page.screenshot({path:join(output,path.replaceAll('/','-')+`-${width}-${theme}-${zoom}.png`)});
    if(width===1440&&theme==='light'&&zoom===100&&['/roadmaps','/learn/vectors','/problems','/leaderboards'].includes(path))await page.screenshot({path:join(output,path.replaceAll('/','-')+`-${width}-${theme}-${zoom}.png`)});
   }
-  // Verify actual GET forms and a keyboard-operable, Learn-last primary menu.
+  // Verify actual GET forms and a keyboard-operable, four-destination primary menu.
   await page.goto(base.origin+'/learn/topics');
   await page.getByLabel('Search topics',{exact:true}).fill('HuBERT');await page.getByRole('button',{name:'Apply filters'}).click();
   await page.getByRole('heading',{name:'Pre-trained Audio Encoders: HuBERT',exact:true}).waitFor();
@@ -41,14 +41,17 @@ try{
   await page.locator('#practice-sources article').first().waitFor();
   assert.equal(await page.locator('#practice-sources article').count(),8);
   await page.goto(base.origin+'/roadmaps');
-  const mobile=page.getByLabel('Open navigation',{exact:true});
-  if(await mobile.isVisible()){await mobile.focus();await page.keyboard.press('Enter');await page.getByRole('navigation',{name:'Mobile navigation',exact:true}).waitFor();const items=await page.getByRole('navigation',{name:'Mobile navigation',exact:true}).locator('a').allTextContents();assert.equal(items.at(-1),'Learn');await page.getByRole('navigation',{name:'Mobile navigation',exact:true}).getByRole('link',{name:'Roadmaps',exact:true}).focus();assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-current')),'page');}
-  else{const items=await page.getByRole('navigation',{name:'Primary navigation',exact:true}).locator('a').allTextContents();assert.equal(items.join('|'),'Competitions|Problems|Leaderboards|Roadmaps|Discussions|Learn');}
+  const primary=page.getByRole('navigation',{name:'Primary navigation',exact:true});
+  assert.equal((await primary.locator('a').allTextContents()).join('|'),'Learn|Practice|Olympiads|Community');
+  await page.getByLabel('More navigation',{exact:true}).focus();await page.keyboard.press('Enter');
+  const more=page.getByRole('navigation',{name:'More destinations',exact:true});
+  assert.equal((await more.locator('a').allTextContents()).join('|'),'Roadmaps|Leaderboards|Personal AI Strategist');
   await context.close();console.log(`CHECKED ${width}px ${theme}: ${routes.length} routes at 100/200% text, filters and keyboard navigation`);
  }
  const c=await browser.newContext();const p=await c.newPage();
- await p.goto(base.origin+'/');await p.getByRole('link',{name:'Start Your AI Olympiad Journey',exact:true}).click();
- await p.locator('a[href="/roadmaps/beginner"]').click();await p.locator('a[href="/learn/python-fundamentals"]').first().click();
+ await p.goto(base.origin+'/');await p.getByRole('link',{name:'Choose your level',exact:true}).click();
+ await p.getByRole('link',{name:/Beginner.*Python Basics/}).click();await p.waitForURL('**/roadmaps/beginner/lessons/**');
+ await p.goto(base.origin+'/learn/python-fundamentals');
  assert.ok(await p.getByRole('link',{name:/Open material/}).count()>0);
  await p.goto(base.origin+'/problems');assert.ok(await p.locator('#practice-sources a[target="_blank"]').count()>0);
  await p.goto(base.origin+'/competitions/ioai-2026');await p.locator('a[href="https://ioai-official.org/republic-of-kazakhstan/results-2026/"]').waitFor();

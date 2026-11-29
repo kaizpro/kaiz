@@ -57,16 +57,14 @@ test('each whole roadmap row is one keyboard-native link with live progress and 
  assert.doesNotMatch(guest,/smallAction|>Browse|<button/);
 });
 
-test('desktop and mobile navigation retain all seven destinations with a direct active Strategist link and no More menu',()=>{
+test('navigation surfaces four entry points and retains the three additional destinations',()=>{
  const {MainNav,MobileNav}=loadTypescript({'next/navigation':{usePathname:()=>'/strategist/preparation'}})('components/main-nav.tsx');
- for(const Component of [MainNav,MobileNav]){
-  const html=renderToStaticMarkup(React.createElement(Component));
-  assert.equal((html.match(/<a /g)??[]).length,7);
-  for(const href of ['/competitions','/problems','/leaderboards','/roadmaps','/discussions','/learn','/strategist'])assert.ok(html.includes(`href="${href}"`));
-  assert.match(html,/<a[^>]*aria-current="page"[^>]*href="\/strategist"[^>]*>Personal AI Strategist<\/a>/);
-  assert.doesNotMatch(html,/>More<|dropdown/i);
- }
- const desktop=renderToStaticMarkup(React.createElement(MainNav));assert.doesNotMatch(desktop,/<details|<summary/);
+ const primary=renderToStaticMarkup(React.createElement(MainNav));
+ const more=renderToStaticMarkup(React.createElement(MobileNav));
+ assert.deepEqual([...primary.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/problems','/competitions','/discussions']);
+ assert.deepEqual([...more.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/roadmaps','/leaderboards','/strategist']);
+ assert.match(more,/<a[^>]*aria-current="page"[^>]*href="\/strategist"[^>]*>Personal AI Strategist<\/a>/);
+ assert.match(more,/<summary[^>]*aria-label="More navigation"/);
 });
 
 test('all 40 lessons retain one completion control, compact actions and complete collapsed instruction content',async()=>{

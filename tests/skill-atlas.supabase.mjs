@@ -71,10 +71,10 @@ try {
   browser = await chromium.launch({channel: 'chrome', headless: true});
   const a = await context();
   step = 'browser completion'; await login(a.page, owner); await progress(a.page, 0);
-  step = 'authenticated direct header';
+  step = 'authenticated shared header';
   const header = a.page.getByRole('navigation', {name: 'Primary navigation', exact: true});
-  await header.getByRole('link', {name: 'Personal AI Strategist', exact: true}).waitFor();
-  assert.equal(await header.getByRole('link').count(), 7);
+  await header.getByRole('link', {name: 'Learn', exact: true}).waitFor();
+  assert.equal(await header.getByRole('link').count(), 4);
   assert.ok((await header.boundingBox()).height <= 60, 'desktop signed-in navigation stays on one row');
   await a.page.getByRole('link', {name: 'My learning', exact: true}).waitFor();
   step = 'static Learn with real authenticated account';
@@ -116,9 +116,9 @@ try {
   const second = await context(375, 'dark'); await login(second.page, owner); await progress(second.page, 1);
   step = 'authenticated laptop navigation';
   const laptop = await context(1280, 'light'); await login(laptop.page, owner); await progress(laptop.page, 1);
-  await laptop.page.getByLabel('Open navigation').click();
-  const menu = laptop.page.getByRole('navigation', {name: 'Mobile navigation', exact: true});
-  assert.equal(await menu.getByRole('link').count(), 7);
+  await laptop.page.getByLabel('More navigation').click();
+  const menu = laptop.page.getByRole('navigation', {name: 'More destinations', exact: true});
+  assert.equal(await menu.getByRole('link').count(), 3);
   await menu.getByRole('link', {name: 'Personal AI Strategist', exact: true}).click();
   await laptop.page.waitForURL(base.origin + '/strategist');
   await laptop.page.getByRole('heading', {name: 'Personal AI Strategist', exact: true}).waitFor();

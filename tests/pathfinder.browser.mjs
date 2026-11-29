@@ -31,9 +31,9 @@ try {
       assert.equal(await page.locator("footer").count(), 1, "one shared footer");
     };
     await open("/");
-    await page.getByRole("heading", { level: 1, name: "Start Your AI Olympiad Journey" }).waitFor();
+    await page.getByRole("heading", { level: 1, name: "Train for AI olympiads." }).waitFor();
     await page.waitForFunction(value => document.documentElement.classList.contains(value), theme);
-    await page.locator('a[href="/competitions/ioai-2026"]').first().waitFor();
+    await page.locator('.atlas-feature a[href^="/competitions/"]').waitFor();
     await layout("home");
     await page.screenshot({ path: join(output, `home-${width}-${theme}.png`), fullPage: true });
     await open("/start");
