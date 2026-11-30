@@ -41,12 +41,12 @@ try{
    await page.getByRole('region',{name:`${path.title} roadmap progress`}).click({position:{x:region.width/2,y:region.height/2}});
    await page.waitForURL(base.origin+`/roadmaps/${path.level}`);await go('/roadmaps');
   }
-  const primary=page.getByRole('navigation',{name:'Primary navigation'});
-  assert.equal(await primary.getByRole('link').count(),4);
-  for(const href of ['/competitions','/problems','/discussions','/learn'])assert.equal(await primary.locator(`a[href="${href}"]`).count(),1);
   const menu=page.getByLabel('More navigation');
   const more=page.getByRole('navigation',{name:'More destinations'});
   await menu.focus();await page.keyboard.press('Enter');
+  const primary=width<=1024?more:page.getByRole('navigation',{name:'Primary navigation'});
+  assert.equal(await primary.getByRole('link').count(),width<=1024?7:4);
+  for(const href of ['/competitions','/problems','/discussions','/learn'])assert.equal(await primary.locator(`a[href="${href}"]`).count(),1);
   const strategist=more.getByRole('link',{name:'Personal AI Strategist',exact:true});
   await strategist.focus();await page.keyboard.press('Enter');await page.waitForURL(base.origin+'/strategist');await layout();
   await menu.click();
@@ -89,7 +89,7 @@ try{
    const last=more.getByRole('link',{name:'Personal AI Strategist',exact:true});await last.focus();await last.scrollIntoViewIfNeeded();
    const box=await last.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1&&box.y>=0&&box.y+box.height<=height+1,'zoomed menu remains reachable');
    await page.setViewportSize({width,height:height-80});
-   await page.waitForFunction(()=>document.querySelector('nav[aria-label="More destinations"]').getBoundingClientRect().bottom<=innerHeight);
+   await page.waitForFunction(()=>document.querySelector('.atlas-menu-panel').getBoundingClientRect().bottom<=innerHeight);
    await last.scrollIntoViewIfNeeded();const resized=await last.boundingBox();assert.ok(resized.y+resized.height<=height-79,'open menu responds to viewport resize');
    await page.setViewportSize({width,height});
    await menu.click();

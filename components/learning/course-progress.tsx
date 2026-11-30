@@ -17,7 +17,7 @@ export function CourseProgress({ path, records, signedIn, error, action }: { pat
     <div className={styles.progressTrack}>
       <p><strong>{progress.count} / {progress.total} lessons completed</strong> · {progress.xp} Learning XP</p>
       <progress className={styles.bar} max={progress.total} value={progress.count} aria-label={`${path.title} completion`}/>
-      <p className={styles.status}>Learning XP: 10 per completed lesson in this roadmap, separate from competitive ratings and verified results.</p>
+      <details className={styles.xpDetails}><summary>How Learning XP works</summary><p>Each completed lesson earns 10 Learning XP. Competitive ratings and verified results are separate.</p></details>
     </div>
     {action !== undefined ? action : progress.next ? <Link className={styles.smallAction} href={lessonHref(path.level, progress.next.id)}>{progress.count ? "Continue with next lesson" : "Start first lesson"} · {progress.next.number} {progress.next.topic.title}</Link> : <p className="font-semibold">All {progress.total} lessons completed. You can revisit or undo any completion.</p>}
   </section>;

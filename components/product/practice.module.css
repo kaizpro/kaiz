@@ -1,4 +1,4 @@
-.filters { grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(0, 1fr)) auto; }
+.filters { padding-block: .625rem; row-gap: .35rem; grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(0, 1fr)) auto; }
 .search > span { position: relative; display: block; }
 .search svg { position: absolute; inset: 50% auto auto .65rem; transform: translateY(-50%); pointer-events: none; }
 .search input { padding-left: 2rem; }
@@ -16,7 +16,7 @@
 .columnLabels, .archiveRow { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .95fr) 7rem; gap: .45rem 1rem; align-items: center; padding-inline: 1rem; }
 .columnLabels { min-height: 2.5rem; background: var(--muted); color: var(--muted-foreground); font-size: .75rem; font-weight: 650; }
 .entry { position: relative; min-width: 0; border-top: 1px solid var(--border); }
-.archiveRow { min-height: 3.25rem; padding-block: .65rem .1rem; }
+.archiveRow { min-height: 3.25rem; padding-block: .45rem .1rem; }
 .entry:hover { background: var(--platform-tint); }
 .entryTitle { font-size: .9375rem; font-weight: 750; line-height: 1.35; }
 .entryTitle a::after { position: absolute; inset: 0; content: ""; }
@@ -45,7 +45,7 @@
 .sourceMeta dd { margin-top: 6px; }
 .collectionNote { margin-block: 24px; padding: 20px; border-left: 2px solid var(--primary); background: var(--card); font-size: .875rem; line-height: 1.7; }
 .advancedFilters { grid-column: 1/-1; color: var(--muted-foreground); font-size: .8125rem; }
-.advancedFilters > summary { width: fit-content; min-height: 44px; padding-block: 12px; cursor: pointer; }
+.advancedFilters > summary { width: fit-content; min-height: 44px; padding-block: .45rem; cursor: pointer; }
 .advancedFilters > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: 16px; padding-bottom: 8px; }
 
 @media (max-width: 970px) {

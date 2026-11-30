@@ -86,3 +86,6 @@
   .moduleChevron { grid-column: 2; grid-row: 1; }
 }
 @media (pointer: coarse) { .smallAction { min-height: 2.75rem; } }
+
+.xpDetails { color: var(--muted-foreground); font-size: .8125rem; }
+.xpDetails summary { width: fit-content; padding-block: .4rem; cursor: pointer; }

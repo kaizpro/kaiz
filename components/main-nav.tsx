@@ -1,6 +1,6 @@
 "use client";
 import NextLink from "next/link";
-import { useEffect, useLayoutEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -16,10 +16,13 @@ function Link(props: ComponentProps<typeof NextLink>) {
   return <NextLink {...props} prefetch={isActive(pathname, "/learn") ? false : props.prefetch}/>;
 }
 
-export function MainNav() {
-  const pathname = usePathname();
-  const activeHref = links.find(([, href]) => isActive(pathname, href))?.[1]
+function primaryDestination(pathname: string) {
+  return links.find(([, href]) => isActive(pathname, href))?.[1]
     ?? (isActive(pathname, "/roadmaps") ? "/learn" : isActive(pathname, "/leaderboards") ? "/competitions" : undefined);
+}
+
+export function MainNav() {
+  const activeHref = primaryDestination(usePathname());
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
@@ -48,24 +51,22 @@ export function MainNav() {
   </nav>;
 }
 
-export function MobileNav() {
+export function MobileNav({ account }: { account?: ReactNode }) {
   const pathname = usePathname();
   const menuRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const menu = menuRef.current;
-    const summary = menu?.querySelector("summary");
-    if (!menu || !summary) return;
+    const header = menu?.closest("header");
+    if (!menu || !header) return;
     // Text zoom can make the header several lines tall. Reserve its actual
     // height rather than assuming a fixed header, including on mobile browsers.
     const updateHeight = () => {
       const viewport = window.visualViewport;
       const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-      menu.style.setProperty("--menu-height", `${Math.max(0, Math.floor(bottom - summary.getBoundingClientRect().bottom - 8))}px`);
+      menu.style.setProperty("--menu-height", `${Math.max(0, Math.floor(bottom - header.getBoundingClientRect().bottom - 8))}px`);
     };
     const observer = new ResizeObserver(updateHeight);
-    observer.observe(summary);
-    const header = menu.closest("header");
-    if (header) observer.observe(header);
+    observer.observe(header);
     menu.addEventListener("toggle", updateHeight);
     window.addEventListener("resize", updateHeight);
     window.visualViewport?.addEventListener("resize", updateHeight);
@@ -79,5 +80,23 @@ export function MobileNav() {
       window.visualViewport?.removeEventListener("scroll", updateHeight);
     };
   }, [pathname]);
-  return <details ref={menuRef} key={pathname} className="group relative"><summary className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center rounded-[5px] hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary" aria-label="More navigation"><Menu className="size-4" aria-hidden="true"/></summary><nav style={{maxHeight:"var(--menu-height, 50dvh)"}} className="absolute right-0 top-full z-50 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto border bg-card p-1 shadow-lg" aria-label="More destinations">{otherLinks.map(([label, href]) => { const active = isActive(pathname, href); return <Link aria-current={active ? "page" : undefined} className={cn("block rounded-[3px] px-3 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary", active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} href={href} key={href}>{label}</Link>; })}</nav></details>;
+  const active = otherLinks.find(([, href]) => isActive(pathname, href))?.[1] ?? primaryDestination(pathname);
+  return <details ref={menuRef} key={pathname} className="atlas-menu" onKeyDown={event => {
+    if (event.key !== "Escape" || !event.currentTarget.open) return;
+    event.preventDefault();
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector("summary")?.focus();
+  }}>
+    <summary aria-label="More navigation"><Menu className="size-4" aria-hidden="true"/></summary>
+    <div className="atlas-menu-panel">
+      <nav aria-label="More destinations">
+        {[...links, ...otherLinks].map(([label, href]) => {
+          const primary = links.some(([, destination]) => destination === href);
+          return <Link aria-current={href === active ? "page" : undefined} className={cn(primary && "atlas-menu-primary")}
+            href={href} key={href} onClick={() => { if (menuRef.current) menuRef.current.open = false; }}>{label}</Link>;
+        })}
+      </nav>
+      <div className="atlas-menu-account" aria-label="Account controls" role="group">{account}</div>
+    </div>
+  </details>;
 }

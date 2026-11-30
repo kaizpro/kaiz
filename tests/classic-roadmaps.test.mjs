@@ -62,7 +62,7 @@ test('navigation surfaces four entry points and retains the three additional des
  const primary=renderToStaticMarkup(React.createElement(MainNav));
  const more=renderToStaticMarkup(React.createElement(MobileNav));
  assert.deepEqual([...primary.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/problems','/competitions','/discussions']);
- assert.deepEqual([...more.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/roadmaps','/leaderboards','/strategist']);
+ assert.deepEqual([...more.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/problems','/competitions','/discussions','/roadmaps','/leaderboards','/strategist']);
  assert.match(more,/<a[^>]*aria-current="page"[^>]*href="\/strategist"[^>]*>Personal AI Strategist<\/a>/);
  assert.match(more,/<summary[^>]*aria-label="More navigation"/);
 });
