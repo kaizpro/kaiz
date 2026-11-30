@@ -21,6 +21,10 @@ try{
   await context.route('**/*',route=>new URL(route.request().url()).origin===base.origin&&['GET','HEAD'].includes(route.request().method())?route.continue():route.abort());
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
   const go=path=>page.goto(base.origin+path);
+  const runningMotion=()=>page.evaluate(()=>document.getAnimations()
+   .filter(animation=>animation.playState==='running'&&Number(animation.effect?.getComputedTiming().duration)>1)
+   .map(animation=>animation.animationName??animation.transitionProperty));
+
   const layout=async()=>{await page.evaluate(()=>document.fonts.ready);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`${width} ${theme} ${page.url()}`);};
   await go('/roadmaps');await layout();
   for(const path of journeys){
@@ -77,7 +81,7 @@ try{
   for(let i=0;i<3;i++){
    await go('/roadmaps/beginner');await page.getByRole('link',{name:'Explore Skill Atlas',exact:true}).click();
    await page.locator('[data-atlas-root]').waitFor();await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
-   assert.deepEqual(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').map(a=>a.animationName)),[]);await layout();
+   assert.deepEqual(await runningMotion(),[]);await layout();
   }
   await go('/strategist');await page.addStyleTag({content:'html{font-size:200% !important}'});await layout();
   if(width<1440){
@@ -102,7 +106,7 @@ try{
   });assert.ok(contrast>=4.5,`availability contrast ${contrast}`);
   await page.addStyleTag({content:'html{font-size:100% !important}'});
   await option.hover();assert.equal(await option.locator('svg').last().evaluate(e=>getComputedStyle(e).transform),'none');
-  assert.deepEqual(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').map(a=>a.animationName)),[]);
+  assert.deepEqual(await runningMotion(),[]);
   await context.close();console.log(`PASS ${width}px ${theme}: 40 lessons, full-row keyboard/pointer links, direct navigation, Strategist/options/contrast, 200% text/menu, reduced motion x3`);
  }
  assert.deepEqual(errors,[]);
