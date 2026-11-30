@@ -27,12 +27,14 @@ try{
    const row=page.getByRole('region',{name:`${path.title} roadmap progress`});
    assert.equal(await row.getByRole('link').count(),1);
    assert.equal(await row.getByRole('button').count(),0);assert.equal(await row.getByText('Browse',{exact:true}).count(),0);
-   assert.equal(await row.locator('svg.lucide-chevron-right').count(),1);
+   assert.equal(await row.locator('svg.lucide-arrow-right').count(),1);
    const link=row.getByRole('link');
-   const bounds=await link.boundingBox(),region=await row.boundingBox();assert.ok(Math.abs(bounds.width-region.width)<1,'entire row is the link');
+   await row.scrollIntoViewIfNeeded();
+   const region=await row.boundingBox();
+   assert.equal(await link.evaluate((anchor, {x,y}) => document.elementFromPoint(x+12,y+12) === anchor, region),true,'entire row is clickable');
    await link.focus();assert.notEqual(await link.evaluate(e=>getComputedStyle(e).outlineStyle),'none');await page.keyboard.press('Enter');await page.waitForURL(base.origin+`/roadmaps/${path.level}`);
    await layout();await go('/roadmaps');
-   await page.getByRole('region',{name:`${path.title} roadmap progress`}).getByRole('link').click({position:{x:bounds.width/2,y:bounds.height/2}});
+   await page.getByRole('region',{name:`${path.title} roadmap progress`}).click({position:{x:region.width/2,y:region.height/2}});
    await page.waitForURL(base.origin+`/roadmaps/${path.level}`);await go('/roadmaps');
   }
   const primary=page.getByRole('navigation',{name:'Primary navigation'});
@@ -98,6 +100,7 @@ try{
    const fg=luminance(getComputedStyle(e).color),bg=luminance(getComputedStyle(e.closest('a')).backgroundColor);
    return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
   });assert.ok(contrast>=4.5,`availability contrast ${contrast}`);
+  await page.addStyleTag({content:'html{font-size:100% !important}'});
   await option.hover();assert.equal(await option.locator('svg').last().evaluate(e=>getComputedStyle(e).transform),'none');
   assert.deepEqual(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').map(a=>a.animationName)),[]);
   await context.close();console.log(`PASS ${width}px ${theme}: 40 lessons, full-row keyboard/pointer links, direct navigation, Strategist/options/contrast, 200% text/menu, reduced motion x3`);

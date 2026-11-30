@@ -1,6 +1,6 @@
-.page { max-width: 1320px; margin-inline: auto; padding: 28px 24px 40px; min-width: 0; }
+.page { width: var(--platform-width); margin-inline: auto; padding-block: var(--platform-space) 3rem; min-width: 0; }
 .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-.intro h1 { margin: 4px 0; font-size: 1.6rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.25; }
+.intro h1 { margin: 4px 0; font-size: var(--platform-title); font-weight: 750; letter-spacing: -.045em; line-height: 1.05; }
 .intro p { max-width: 72ch; font-size: .8125rem; line-height: 1.65; color: var(--muted-foreground); }
 .actions, .meta, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .meta { color: var(--muted-foreground); font-size: .75rem; line-height: 1.65; }

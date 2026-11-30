@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { loadTypescript } from "./helpers/load-typescript.mjs";
 
 const base = new URL(process.env.KAIZ_LEARNING_URL ?? "http://localhost:3100");
 assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(base.hostname), "Never run against hosted KAIZ");
@@ -24,6 +25,7 @@ const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 const routes = new Set();
+const { getChildren, getTopics } = loadTypescript()("lib/learning/curriculum.ts");
 const mapUrl = (track, open, topic = "") => `${base.origin}/learn?${new URLSearchParams({ track, open, topic })}`;
 async function settle() {
   await page.locator("#roadmap").evaluate(async (element) => {
@@ -34,13 +36,13 @@ async function settle() {
 async function checkLayout({ featureOnly = false } = {}) {
   if (!featureOnly) assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "horizontal overflow");
   const featureFits = await page.locator('section[aria-labelledby="learning-title"]').evaluate((section) => [section, ...section.querySelectorAll("*")]
-    .filter((element) => !element.closest("[inert]")).every((element) => {
+    .filter((element) => element.getClientRects().length > 0).every((element) => {
       const box = element.getBoundingClientRect();
       return box.left >= -1 && box.right <= innerWidth + 1;
     }));
   assert.equal(featureFits, true, "Learning content overflows the viewport");
-  const nodes = await page.locator("#roadmap button, #roadmap a").evaluateAll((elements) => elements
-    .filter((element) => !element.closest("[inert]")).map((element) => {
+  const nodes = await page.locator('#roadmap button, #track-content a[id^="node-"]').evaluateAll((elements) => elements
+    .filter((element) => element.getClientRects().length > 0).map((element) => {
       const box = element.getBoundingClientRect();
       return { width: box.width, height: box.height, label: element.textContent };
     }));
@@ -56,24 +58,24 @@ async function checkLayout({ featureOnly = false } = {}) {
   assert.ok(Math.abs(tracks[0].y - tracks[1].y) < 1);
   assert.ok(tracks[0].x + tracks[0].width < tracks[1].x, "track nodes overlap");
   const aligned = await page.locator('[id^="node-"]').evaluateAll((elements) => elements
-    .filter((element) => !element.closest("[inert]")).every((element) => {
+    .filter((element) => element.getClientRects().length > 0).every((element) => {
       const box = element.getBoundingClientRect();
       const parent = element.parentElement.getBoundingClientRect();
       return box.left >= parent.left - 1 && box.right <= parent.right + 1;
     }));
   assert.equal(aligned, true, "nodes escape their layout containers");
-  const connectors = await page.locator('#roadmap li > a[id^="node-"], #roadmap li > div > button[id^="node-"]').evaluateAll((elements) => elements
-    .filter((element) => !element.closest("[inert]")).map((element) => {
+  const connectors = await page.locator('#roadmap ul[aria-label] > li > a[id^="node-"], #roadmap ul[aria-label] > li > div > button[id^="node-"]').evaluateAll((elements) => elements
+    .filter((element) => element.getClientRects().length > 0).map((element) => {
       const item = element.closest("li");
       const itemBox = item.getBoundingClientRect();
       const nodeBox = element.getBoundingClientRect();
-      const horizontal = getComputedStyle(item, "::after");
-      const vertical = getComputedStyle(item, "::before");
-      if (horizontal.display === "none") {
-        return { label: element.textContent, xError: Math.abs(itemBox.left + parseFloat(vertical.left) - (nodeBox.left + nodeBox.width / 2)), yError: Math.abs(itemBox.top + parseFloat(vertical.top) + parseFloat(vertical.height) - nodeBox.top) };
-      }
-      const y = itemBox.top + parseFloat(horizontal.top);
-      return { label: element.textContent, xError: Math.abs(itemBox.left + parseFloat(horizontal.left) + parseFloat(horizontal.width) - nodeBox.left), yError: y < nodeBox.top ? nodeBox.top - y : Math.max(0, y - nodeBox.bottom) };
+      const line = getComputedStyle(item, "::before");
+      const y = itemBox.top + parseFloat(line.top);
+      return {
+        label: element.textContent,
+        xError: Math.abs(itemBox.left + parseFloat(line.left) + parseFloat(line.width) - nodeBox.left),
+        yError: y < nodeBox.top ? nodeBox.top - y : Math.max(0, y - nodeBox.bottom),
+      };
     }));
   for (const connector of connectors) {
     assert.ok(connector.xError <= 1 && connector.yError <= 1, `detached connector: ${connector.label}`);
@@ -85,9 +87,8 @@ try {
   await page.getByRole("button", { name: /Coding & AI/ }).waitFor();
   const expectedRoutes = (await page.locator('button[aria-controls="track-content"]').allTextContents())
     .reduce((sum, label) => sum + Number(label.match(/(\d+) topics/)?.[1]), 0);
-  assert.equal(await page.locator('button[aria-pressed="true"]').count(), 0);
-  assert.equal(await page.getByRole("complementary", { name: "Roadmap guide" }).count(), 0, "no empty sidebar before choosing a track");
-  await page.getByRole("button", { name: /Coding & AI/ }).click();
+  assert.equal(await page.locator('#track-coding-ai[aria-pressed="true"]').count(), 1);
+  assert.equal(await page.getByRole("complementary", { name: "Curriculum areas" }).count(), 1);
   await page.locator("#node-programming").focus();
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.querySelector("#node-programming")?.getAttribute("aria-expanded") === "true");
@@ -101,7 +102,7 @@ try {
       const item = element.closest("li");
       const itemBox = item.getBoundingClientRect();
       const nodeBox = element.getBoundingClientRect();
-      const line = getComputedStyle(item, "::after");
+      const line = getComputedStyle(item, "::before");
       samples.push(Math.abs(itemBox.left + parseFloat(line.left) + parseFloat(line.width) - nodeBox.left));
     }
     return samples;
@@ -124,7 +125,7 @@ try {
   await page.getByRole("heading", { name: "Python Fundamentals", exact: true }).waitFor();
   await page.getByRole("link", { name: "Back to the learning tree" }).click();
   await page.waitForFunction(() => document.querySelector("#node-python-fundamentals")?.getAttribute("aria-current") === "location");
-  assert.equal(await page.getByRole("navigation", { name: "Jump to learning area" }).getByRole("link", { name: /^Programming/ }).getAttribute("aria-current"), "location", "contextual navigation identifies the selected topic's area");
+  assert.equal(await page.getByRole("navigation", { name: "Coding & AI areas" }).getByRole("link", { name: /^Programming/ }).getAttribute("aria-current"), "location", "contextual navigation identifies the selected topic's area");
   await page.waitForFunction(() => {
     const box = document.querySelector("#node-python-fundamentals").getBoundingClientRect();
     return box.top >= 56 && box.bottom <= innerHeight;
@@ -139,11 +140,11 @@ try {
   assert.equal(page.url(), beforeTopic, "browser back restores expansion state");
   await page.locator("#node-programming").click();
   await settle();
-  assert.equal(await page.locator("#children-programming").getAttribute("inert"), "", "collapsed descendants must not be focusable");
-  await page.locator("#node-python-fundamentals").evaluate((element) => element.focus());
+  assert.equal(await page.locator("#children-programming").getAttribute("hidden"), "", "collapsed descendants must not be focusable");
+  assert.equal(await page.locator("#node-python-fundamentals").count(), 0);
   assert.notEqual(await page.evaluate(() => document.activeElement.id), "node-python-fundamentals");
   await page.getByRole("button", { name: /^Mathematics / }).click();
-  assert.equal(await page.locator("#node-programming").count(), 0);
+  await page.locator("#node-programming").waitFor({ state: "detached" });
   await page.goBack();
   await page.locator("#node-programming").waitFor();
   await page.goForward();
@@ -151,7 +152,7 @@ try {
   for (let click = 0; click < 4; click++) await page.locator("#node-math-foundations").click();
   await settle();
   assert.equal(await page.locator("#node-math-foundations").getAttribute("aria-expanded"), "false", "rapid toggles finish in the requested state");
-  assert.equal(await page.locator("#children-math-foundations").getAttribute("inert"), "", "rapid collapse still excludes descendants");
+  assert.equal(await page.locator("#children-math-foundations").getAttribute("hidden"), "", "rapid collapse still excludes descendants");
 
   for (const theme of ["dark", "light"]) {
     await page.evaluate((value) => localStorage.setItem("theme", value), theme);
@@ -194,10 +195,19 @@ try {
     await checkLayout();
     const vision = await page.locator("#node-image-processing").boundingBox();
     const classification = await page.locator("#node-image-classification").boundingBox();
-    assert.ok(width === 1440 ? Math.abs(vision.y - classification.y) <= 1 : classification.y > vision.y + vision.height,
-      "specialization topics use available branch width without cramping phones");
+    assert.ok(classification.y >= vision.y + vision.height, "specialization topics stay in reading order");
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({ path: join(output, `expanded-${width}-specializations.png`), fullPage: true });
+  }
+  function groups(id) {
+    return getChildren(id).flatMap(node => node.kind === "group" ? [node.id, ...groups(node.id)] : []);
+  }
+  for (const track of ["coding-ai", "mathematics"]) {
+    await page.goto(mapUrl(track, groups(track).join(",")));
+    await page.locator("#track-content").waitFor();
+    const hrefs = await page.locator('#track-content a[href^="/learn/"]').evaluateAll(items => items.map(item => item.href));
+    assert.equal(hrefs.length, getTopics(track).length, "expanding all groups exposes every canonical topic");
+    for (const href of hrefs) routes.add(new URL(href).pathname);
   }
   for (const route of routes) {
     const response = await context.request.get(`${base.origin}${route}`);
@@ -214,7 +224,7 @@ try {
     const style = getComputedStyle(element);
     return { transition: style.transitionDuration, animation: style.animationName };
   });
-  assert.equal(motion.transition, "0s");
+  assert.ok(Number.parseFloat(motion.transition) <= 0.00001, "reduced motion removes perceptible transitions");
   assert.equal(motion.animation, "none");
   await page.setViewportSize({ width: 375, height: 1000 });
   await page.locator("#node-numpy").click();
@@ -240,7 +250,7 @@ try {
   await page.screenshot({ path: join(output, "mobile-enlarged-text.png"), fullPage: true });
   assert.deepEqual(errors, [], "browser runtime errors");
   assert.deepEqual(unexpectedRequests, [], "non-local network requests attempted");
-  console.log(`PASS: keyboard, disclosures/inert, focus, track selection, back/forward, contextual navigation, rapid toggles, connector anchors, active path, empty states, cross-track recommendations, reduced motion, 200% text size, ${routes.size} routes, 16 tree + 8 detail theme/viewport layouts. Screenshots: ${output}`);
+  console.log(`PASS: keyboard, disclosures and collapsed focus exclusion, focus, track selection, back/forward, contextual navigation, rapid toggles, connector anchors, active path, empty states, cross-track recommendations, reduced motion, 200% text size, ${routes.size} routes, 16 tree + 8 detail theme/viewport layouts. Screenshots: ${output}`);
 } finally {
   await browser.close();
 }

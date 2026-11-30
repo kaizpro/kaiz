@@ -18,7 +18,8 @@ function Link(props: ComponentProps<typeof NextLink>) {
 
 export function MainNav() {
   const pathname = usePathname();
-  const activeHref = links.find(([, href]) => isActive(pathname, href))?.[1];
+  const activeHref = links.find(([, href]) => isActive(pathname, href))?.[1]
+    ?? (isActive(pathname, "/roadmaps") ? "/learn" : isActive(pathname, "/leaderboards") ? "/competitions" : undefined);
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 

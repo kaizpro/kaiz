@@ -1,1 +1,14 @@
-"use client";import { useEffect } from "react";import { Button } from "@/components/ui/button";export default function ErrorPage({error,reset}:{error:Error&{digest?:string};reset:()=>void}){useEffect(()=>{console.error(error)},[error]);return <div className="grid min-h-[65vh] place-items-center px-4 text-center"><div><p className="font-mono text-sm text-destructive">REQUEST FAILED</p><h1 className="mt-3 text-3xl font-bold">We couldn’t load this view.</h1><p className="mt-3 text-muted-foreground">Try again. If the problem continues, check the Supabase connection.</p><Button className="mt-6" onClick={reset}>Try again</Button></div></div>}
+"use client";
+
+import { useEffect } from "react";
+import { PageIntro } from "@/components/product/page-hero";
+import product from "@/components/product/product.module.css";
+
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => { console.error(error); }, [error]);
+  return <div className={product.page}>
+    <PageIntro title="We couldn’t load this page" description="Try again in a moment.">
+      <button className={`${product.action} ${product.primary}`} onClick={reset}>Try again</button>
+    </PageIntro>
+  </div>;
+}

@@ -6,7 +6,7 @@ import { listCompetitions } from "@/lib/data/competitions";
 import { getPublishedCompetitionResults } from "@/lib/data/competition-results";
 import { filterStandings, officialPublishedSets, olympiadName } from "@/lib/results/browse";
 import styles from "@/components/training/catalog.module.css";
-import { PageHero, ProductEmptyState } from "@/components/product/page-hero";
+import { PageIntro, ProductEmptyState } from "@/components/product/page-hero";
 import product from "@/components/product/product.module.css";
 
 export const metadata: Metadata = { title: "Official Olympiad Leaderboards", description: "Published olympiad standings by edition and stage, with original scores and sources." };
@@ -23,7 +23,7 @@ export default async function LeaderboardsPage({ searchParams }: { searchParams:
   const q = one(query.q), country = one(query.country), award = one(query.award);
   const entries = stage ? filterStandings(stage.competition_results, q, country, award) : [];
   return <div className={product.page}>
-    <PageHero title="Official Leaderboards" description="Original olympiad standings. Choose an edition and stage." motif="ranking"><Link href="/competitions" className={product.action}>Explore competitions →</Link></PageHero>
+    <PageIntro title="Official Leaderboards" description="Choose an edition and stage to see official competition results."><Link href="/competitions" className={product.action}>Explore competitions →</Link></PageIntro>
     {!competitions.length ? <ProductEmptyState title="No published standings"><p>Official results appear here when reviewed and published.</p></ProductEmptyState> : <>
       <form method="get" className={product.filters} aria-label="Standings selection">
         <label>Olympiad<select name="olympiad" aria-label="Olympiad" defaultValue={olympiad} className={product.control}>{names.map(name => <option key={name}>{name}</option>)}</select></label>

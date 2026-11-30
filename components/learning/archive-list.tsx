@@ -7,18 +7,48 @@ import styles from "@/components/product/practice.module.css";
 import type { PersonalProblem } from "@/lib/data/problem-progress";
 import personalStyles from "./personal-practice.module.css";
 
+const difficultyTone: Record<string, string> = {
+  beginner: "intro",
+  easy: "easy",
+  middle: "middle",
+  intermediate: "middle",
+  hard: "hard",
+  advanced: "hard",
+};
+
 export function ArchiveList({ items, personal }: { items: readonly ArchiveItem[]; personal?: readonly PersonalProblem[] }) {
-  const states = new Map(personal?.map(item => ["problem:"+item.problem_id,item]));
-  return <div id="practice-sources" className={product.list} aria-label="Practice archive">
-    {!items.length && <ProductEmptyState title="No matching practice"><p>Clear the filters or try a broader search.</p><Link className={product.action} href="/problems">Clear filters</Link></ProductEmptyState>}
-    {items.map(item => <article key={item.id} className={`${styles.entry} ${personalStyles.row}`} data-status={!item.external && personal ? states.get(item.id)?.status ?? "unattempted" : undefined} data-archive-kind={item.external ? "external" : "internal"}>
-      <Link href={item.href!} className={`${product.card} ${styles.archiveLink}`} aria-label={`View details: ${item.title}`}>
-        <div><div className={product.meta}><span>{item.source}</span><span className={product.pill}>{item.type}</span></div><h2 className={product.cardTitle}>{item.title}</h2><p className={product.meta}>{item.tags.join(" · ")}</p></div>
-        <div className={styles.access}><span className={product.pill}>{archiveAvailability[item.availability]}</span><span className={product.meta}>{item.difficultyLabel ?? item.difficulty}</span>
-          {!item.external && personal && <><p className={personalStyles.status} data-status={states.get(item.id)?.status ?? "unattempted"}>{states.get(item.id)?.status === "solved" ? "✓ Solved — Self-reported" : states.has(item.id) ? "Attempted" : "Unattempted"}</p>{states.get(item.id)?.latest_score != null && <p className="text-sm">Latest: {states.get(item.id)!.latest_score} {states.get(item.id)!.metric_name} · Self-reported</p>}</>}
-        </div><span className={product.direction} aria-hidden="true">View details <ArrowRight size={20}/></span>
-      </Link>
-      <details className={styles.sourceDetails}><summary>View source details</summary><p>{item.competition}</p><p>{item.details}</p><p>{item.account}</p><p>{item.provenance}</p><p>{item.external ? "External collection or contest; not an individual scored KAIZ task." : "Published KAIZ task. Practice remains owner-private and self-reported."}</p></details>
-    </article>)}
-  </div>;
+  const states = new Map(personal?.map(item => [`problem:${item.problem_id}`, item]));
+  if (!items.length) return <ProductEmptyState title="No matching practice">
+    <p>Clear the filters or try a broader search.</p>
+    <Link className={product.action} href="/problems">Clear filters</Link>
+  </ProductEmptyState>;
+  return <section id="practice-sources" className={styles.archive} aria-label="Practice archive">
+    <div className={styles.columnLabels} aria-hidden="true"><span>Problem or source</span><span>Publisher &amp; type</span><span>Topics</span><span>Difficulty &amp; access</span><span/></div>
+    {items.map(item => {
+      const record = !item.external && personal ? states.get(item.id) : undefined;
+      const status = !item.external && personal ? record?.status ?? "unattempted" : undefined;
+      return <article key={item.id} className={styles.entry} data-status={status} data-archive-kind={item.external ? "external" : "internal"}>
+        <div className={styles.archiveRow}>
+          <div>
+            <h3 className={styles.entryTitle}><Link href={item.href!} aria-label={`View details: ${item.title}`}>{item.title}</Link></h3>
+            {status && <p className={personalStyles.status} data-status={status}>{status === "solved" ? "✓ Solved — Self-reported" : status === "attempted" ? "Attempted" : "Unattempted"}</p>}
+            {record?.latest_score != null && <p className={styles.entryMeta}>Latest: {record.latest_score} {record.metric_name} · Self-reported</p>}
+          </div>
+          <div className={styles.entryMeta}><strong>{item.source}</strong><span>{item.type}</span></div>
+          <p className={styles.entryTopics}>{item.tags.join(", ")}</p>
+          <div className={styles.entryMeta}>
+            <span className={styles.difficulty} data-tone={difficultyTone[item.difficulty.split(" (")[0].toLowerCase()]}>{item.difficultyLabel ?? item.difficulty}</span>
+            <span>{archiveAvailability[item.availability]}</span>
+          </div>
+          <span className={styles.view} aria-hidden="true">View details <ArrowRight size={16}/></span>
+        </div>
+        <details className={styles.sourceDetails}>
+          <summary>Source information<span className="sr-only"> for {item.title}</span></summary>
+          <div><p>{item.competition}</p><p>{item.details}</p><p>{item.account}</p><p>{item.provenance}</p>
+            <p>{item.external ? "External collection or contest. Its publisher handles access and judging." : "Published KAIZ task with private, self-reported practice."}</p>
+          </div>
+        </details>
+      </article>;
+    })}
+  </section>;
 }

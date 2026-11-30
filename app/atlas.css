@@ -65,7 +65,7 @@
   line-height: 1;
 }
 
-.atlas-brand span {
+.atlas-brand > span[aria-hidden] {
   display: grid;
   place-items: center;
   width: 2.125rem;

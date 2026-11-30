@@ -70,3 +70,18 @@ test('status action reauthenticates, validates and derives owner at RPC boundary
  assert.ok((await setPersonalProblemStatus(id,{},form)).success);assert.equal(writes[0].name,'set_problem_status');assert.deepEqual(Object.keys(writes[0].args).sort(),['p_problem_id','p_status']);for(const path of ['/problems','/problems/task','/dashboard'])assert.ok(paths.includes(path));
  form.set('status','clear');assert.ok((await setPersonalProblemStatus(id,{},form)).success);assert.equal(writes[1].args.p_status,null);
 });
+
+test('archive keeps results and retry filters when personal progress is unavailable', async () => {
+ const Page = loadTypescript({
+  '@/lib/data/problems': { listProblems: async () => [] },
+  '@/lib/data/problem-progress': { getOwnProblemProgress: async () => ({
+   signedIn: true, items: [], attempted: null, solved: null, error: 'Saved task progress could not be loaded.',
+  }) },
+ })('app/problems/page.tsx').default;
+ const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ source: 'Kaggle', status: 'solved' }) }));
+ assert.match(html, /<h2>21 results<\/h2>/);
+ assert.match(html, /role="status">Progress unavailable/);
+ assert.match(html, /href="\/problems\?source=Kaggle&amp;status=solved"[^>]*>Retry/);
+ assert.match(html, /<summary>Details<\/summary><p>Saved task progress could not be loaded/);
+ assert.doesNotMatch(html, /name="status"|aria-label="Personal task totals"|data-status=/);
+});

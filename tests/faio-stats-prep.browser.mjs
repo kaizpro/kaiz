@@ -21,9 +21,9 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     const archive = await page.goto(new URL("/problems", base).href);
     assert.equal(archive.status(), 200);
-    await page.getByRole("heading", { name: "Practice Archive", exact: true }).waitFor();
-    await page.getByText(/No individual KAIZ tasks are published yet/).waitFor();
-    await page.getByRole("link", { name: title }).click();
+    await page.getByRole("heading", { name: "Problems", exact: true }).waitFor();
+    await page.getByRole("heading", { name: /^\d+ results$/ }).waitFor();
+    await page.getByRole("link", { name: "FAIO Stats 101 warm-up" }).click();
     await page.getByRole("heading", { name: title, level: 1 }).waitFor();
     await page.getByText(/FAIO 2025 · Online qualification · Problem 1/).waitFor();
     const original = page.getByRole("link", { name: "Open the original FAIO problem" });
@@ -55,7 +55,7 @@ try {
     assert.equal(await original.getAttribute("href"), source);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "warm-up fits the viewport");
     await page.getByRole("link", { name: "Back to Practice Archive" }).click();
-    await page.getByRole("heading", { name: "Practice Archive", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Problems", exact: true }).waitFor();
     console.log(`PASS ${width}px ${theme}: guest archive, three specific hints, changing first gap, successful retry and original link`);
     await page.close();
   }

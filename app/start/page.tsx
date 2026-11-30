@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "AI Olympiad Roadmaps", description: 
 export default async function StartPage() {
   const state = await getOwnLearningState();
   return <div className={product.page}>
-    <PageHero title="AI Olympiad Roadmaps" description="Choose your path. Build skills through courses and real practice." motif="learning"/>
+    <PageHero title="AI Olympiad Roadmaps" description="Choose a level and build your AI olympiad skills through lessons and practice." motif="learning"/>
     <h2 className="sr-only">Choose your starting point</h2>
     <RoadmapProgressList records={state.records} signedIn={Boolean(state.user)} error={state.error}/>
     <nav className={product.actions} aria-label="Explore learning"><Link href="/learn/topics" className={product.action}>AI Topics</Link><Link href="/learn" className={product.action}>Learning Tree</Link><Link href="/strategist" className={product.action}>Personal AI Strategist</Link></nav>
