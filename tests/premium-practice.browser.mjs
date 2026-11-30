@@ -17,7 +17,7 @@ try{
   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));
   const layout=async()=>{await page.evaluate(()=>document.fonts.ready);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width} ${theme} ${page.url()}`);};
   await page.goto(base.origin+'/problems');await page.getByRole('heading',{name:'Problems',exact:true}).waitFor();
-  const cards=page.locator('#practice-sources article[data-archive-kind="external"]');assert.equal(await cards.count(),31);await layout();
+  const cards=page.locator('#practice-sources article[data-archive-kind="external"]:visible');assert.equal(await cards.count(),31);await layout();
   assert.equal(await page.getByText(/Latest:|Solved — Self-reported/).count(),0);
   const more=page.locator('details').filter({has:page.locator('summary',{hasText:'More filters'})});assert.equal(await more.getAttribute('open'),null);
   await more.locator('summary').focus();await page.keyboard.press('Enter');await page.getByRole('combobox',{name:'Difficulty',exact:true}).selectOption({index:1});
