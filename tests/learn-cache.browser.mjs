@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 const base = new URL(process.env.KAIZ_LEARNING_URL ?? 'http://localhost:3106');
-assert.equal(base.origin, 'http://localhost:3106');
+const auth = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL);
+for (const url of [base, auth]) assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname));
 assert.ok(process.env.KAIZ_PLAYWRIGHT_MODULE);
 const {chromium} = await import(pathToFileURL(process.env.KAIZ_PLAYWRIGHT_MODULE).href);
-const browser = await chromium.launch({channel: 'chrome', headless: true});
+const browser = await chromium.launch(process.env.KAIZ_CHROMIUM
+  ? {executablePath: process.env.KAIZ_CHROMIUM} : {channel: 'chrome'});
 const errors = [];
 await mkdir('work/learn-cache', {recursive: true});
 try {
@@ -15,7 +17,7 @@ try {
     await context.addInitScript(value => localStorage.setItem('theme', value), theme);
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
-      return url.origin === base.origin || url.origin === 'https://venniccblkybvfbxyhug.supabase.co' ? route.continue() : route.abort();
+      return url.origin === base.origin || url.origin === auth.origin ? route.continue() : route.abort();
     });
     const page = await context.newPage();
     const serverRequests = [], authRequests = [];
@@ -23,7 +25,7 @@ try {
     page.on('request', request => {
       const url = new URL(request.url());
       if (url.origin === base.origin && (request.resourceType() === 'document' || request.headers().rsc)) serverRequests.push(url.pathname);
-      if (url.hostname === 'venniccblkybvfbxyhug.supabase.co') authRequests.push(url.pathname);
+      if (url.origin === auth.origin) authRequests.push(url.pathname);
     });
     await page.goto(base.origin + '/learn?track=coding-ai&open=programming,python');
     if (width === 390) await page.getByLabel('More navigation').click();
@@ -34,8 +36,11 @@ try {
     assert.deepEqual(serverRequests, ['/learn'], 'no automatic prefetch of dynamic navigation or topic routes');
     assert.deepEqual(authRequests, [], 'anonymous public browsing does not call Supabase');
     const branch = page.locator('#node-python');
-    await branch.click(); await branch.click();
-    assert.equal(await branch.getAttribute('aria-expanded'), 'true');
+    await page.locator('#node-python[aria-expanded="true"]').waitFor();
+    await branch.click();
+    await page.locator('#node-python[aria-expanded="false"]').waitFor();
+    await branch.click();
+    await page.locator('#node-python[aria-expanded="true"]').waitFor();
     assert.deepEqual(serverRequests, ['/learn'], 'native tree history does not request RSC');
     await page.screenshot({path: `work/learn-cache/tree-${width}-${theme}.png`, fullPage: true});
     await page.locator('#node-python-fundamentals').press('Enter');

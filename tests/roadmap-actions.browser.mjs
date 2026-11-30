@@ -46,8 +46,8 @@ try{
   const more=page.getByRole('navigation',{name:'More destinations'});
   await menu.focus();await page.keyboard.press('Enter');
   const primary=width<=1024?more:page.getByRole('navigation',{name:'Primary navigation'});
-  assert.equal(await primary.getByRole('link').count(),width<=1024?7:4);
-  for(const href of ['/competitions','/problems','/discussions','/learn'])assert.equal(await primary.locator(`a[href="${href}"]`).count(),1);
+  assert.equal(await primary.getByRole('link').count(),width<=1024?7:5);
+  for(const href of ['/competitions','/problems','/discussions','/learn','/roadmaps'])assert.equal(await primary.locator(`a[href="${href}"]`).count(),1);
   const strategist=more.getByRole('link',{name:'Personal AI Strategist',exact:true});
   await strategist.focus();await page.keyboard.press('Enter');await page.waitForURL(base.origin+'/strategist');await layout();
   await menu.click();

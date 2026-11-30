@@ -74,9 +74,9 @@ test('primary and additional navigation links retain Learn-only prefetch protect
     })('components/main-nav.tsx');
     const html = renderToStaticMarkup(React.createElement(MainNav));
     assert.match(html, /aria-label="Primary navigation"/);
-    assert.equal(links.length, 4);
+    assert.deepEqual(links.map(link => link.href), ['/learn', '/roadmaps', '/problems', '/competitions', '/discussions']);
     renderToStaticMarkup(React.createElement(MobileNav));
-    assert.equal(links.length, 11);
+    assert.equal(links.length, 12);
     for (const link of links) assert.equal(link.prefetch, pathname.startsWith('/learn') ? false : undefined);
   }
 });

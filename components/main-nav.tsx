@@ -5,9 +5,11 @@ import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const links = [["Learn", "/learn"], ["Practice", "/problems"], ["Olympiads", "/competitions"], ["Community", "/discussions"]] as const;
-const otherLinks = [["Roadmaps", "/roadmaps"], ["Leaderboards", "/leaderboards"], ["Personal AI Strategist", "/strategist"]] as const;
-const isActive = (path: string, href: string) => path === href || path.startsWith(`${href}/`) || (href === "/roadmaps" && path.startsWith("/start")) || (href === "/leaderboards" && path === "/leaderboard");
+const links = [["Learn", "/learn"], ["Roadmaps", "/roadmaps"], ["Practice", "/problems"], ["Olympiads", "/competitions"], ["Community", "/discussions"]] as const;
+const otherLinks = [["Leaderboards", "/leaderboards"], ["Personal AI Strategist", "/strategist"]] as const;
+const isActive = (path: string, href: string) => path === href || path.startsWith(`${href}/`)
+  || (href === "/roadmaps" && (path === "/start" || path.startsWith("/start/")))
+  || (href === "/leaderboards" && path === "/leaderboard");
 
 // Keep navigation markup/style independent of the public-page cache policy.
 // Loading-boundary destinations otherwise prefetch server work from Learn.
@@ -18,7 +20,7 @@ function Link(props: ComponentProps<typeof NextLink>) {
 
 function primaryDestination(pathname: string) {
   return links.find(([, href]) => isActive(pathname, href))?.[1]
-    ?? (isActive(pathname, "/roadmaps") ? "/learn" : isActive(pathname, "/leaderboards") ? "/competitions" : undefined);
+    ?? (isActive(pathname, "/leaderboards") ? "/competitions" : undefined);
 }
 
 export function MainNav() {

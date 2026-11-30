@@ -5,7 +5,8 @@ import { pathToFileURL } from "node:url";
 const base = new URL(process.env.KAIZ_LEARNING_URL ?? "http://127.0.0.1:3129");
 assert.ok(["localhost", "127.0.0.1"].includes(base.hostname));
 const { chromium } = await import(pathToFileURL(process.env.KAIZ_PLAYWRIGHT_MODULE).href);
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch(process.env.KAIZ_CHROMIUM
+  ? { executablePath: process.env.KAIZ_CHROMIUM } : { channel: "chrome" });
 
 try {
   for (const [width, theme, reducedMotion] of [
@@ -90,6 +91,7 @@ try {
     await page.waitForURL(url => !url.search);
     assert.deepEqual(await page.evaluate(() => window.routeCheck.arrivals), animate ? ["/learn/topics"] : []);
 
+    await check("/roadmaps", true, () => select("Roadmaps"));
     await check("/problems", true, () => select("Practice"));
     await check("/competitions", true, () => select("Olympiads"));
     await check("/discussions", true, () => select("Community"));
