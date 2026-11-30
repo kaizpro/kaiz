@@ -12,10 +12,10 @@ const row=(roadmap,id)=>({roadmap_id:roadmap,lesson_id:id,completed_at:'2026-10-
 
 test('premium page visuals stay decorative; roadmap cards retain actual counts without guest progress',()=>{
  const {PageHero,ProductEmptyState}=load('components/product/page-hero.tsx');
- for(const motif of ['learning','competition','ranking','practice']){
+ for(const motif of ['learning','competition','practice','orbit','tree']){
   const html=renderToStaticMarkup(React.createElement(PageHero,{title:'A real page',description:'One useful sentence.',motif}));
-  assert.match(html,/<h1>A real page<\/h1>/);assert.match(html,/<svg[^>]*aria-hidden="true"[^>]*focusable="false"/);
-  assert.doesNotMatch(html,/<script|<animate|<progress|<img|<form/);
+  assert.match(html,/<h1>A real page<\/h1>/);assert.match(html,/<img[^>]*alt=""[^>]*width="560"[^>]*height="374"/);assert.ok(html.includes(`/platform/${motif}.webp`));
+  assert.doesNotMatch(html,/<script|<animate|<progress|<form/);
  }
  const {RoadmapProgressList}=load('components/learning/roadmap-progress-list.tsx');
  const guest=renderToStaticMarkup(React.createElement(RoadmapProgressList,{records:[],signedIn:false,error:null}));
@@ -46,14 +46,14 @@ test('each whole roadmap row is one keyboard-native link with live progress and 
  const html=renderToStaticMarkup(React.createElement(RoadmapProgressList,{records:[row('beginner',beginnerCore[0].lessonId)],signedIn:true,error:null}));
  assert.equal((html.match(/<a /g)??[]).length,3);
  assert.equal((html.match(/<progress /g)??[]).length,3);
- assert.match(html,/<section[^>]*Beginner roadmap progress[^>]*><a[^>]*href="\/roadmaps\/beginner"/);
+ assert.match(html,/<section[^>]*Beginner roadmap progress[^>]*>.*?<a[^>]*href="\/roadmaps\/beginner"/);
  assert.match(html,/aria-label="Continue Beginner roadmap"/);
  assert.match(html,/aria-describedby="roadmap-beginner-progress"/);
  assert.match(html,/1 \/ 15 lessons completed/);assert.match(html,/10 Learning XP/);
  assert.doesNotMatch(html,/<button|tabindex|role="button"/i);
  const guest=renderToStaticMarkup(React.createElement(RoadmapProgressList,{records:[],signedIn:false,error:null}));
- for(const path of journeys)assert.ok(guest.includes(`aria-label="Open ${path.title} roadmap"`));
- assert.equal((guest.match(/lucide-chevron-right/g)??[]).length,3);
+ for(const path of journeys)assert.ok(guest.includes(`aria-label="Start ${path.title} roadmap"`));
+ assert.equal((guest.match(/lucide-arrow-right/g)??[]).length,3);
  assert.doesNotMatch(guest,/smallAction|>Browse|<button/);
 });
 
@@ -62,7 +62,7 @@ test('navigation surfaces four entry points and retains the three additional des
  const primary=renderToStaticMarkup(React.createElement(MainNav));
  const more=renderToStaticMarkup(React.createElement(MobileNav));
  assert.deepEqual([...primary.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/problems','/competitions','/discussions']);
- assert.deepEqual([...more.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/roadmaps','/leaderboards','/strategist']);
+ assert.deepEqual([...more.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/problems','/competitions','/discussions','/roadmaps','/leaderboards','/strategist']);
  assert.match(more,/<a[^>]*aria-current="page"[^>]*href="\/strategist"[^>]*>Personal AI Strategist<\/a>/);
  assert.match(more,/<summary[^>]*aria-label="More navigation"/);
 });

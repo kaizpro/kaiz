@@ -1,3 +1,5 @@
+import { PageIntro } from "@/components/product/page-hero";
+import product from "@/components/product/product.module.css";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { ProfileForm } from "@/components/profile-form";
@@ -17,5 +19,5 @@ export default async function EditProfilePage() {
   const accountMap = Object.fromEntries((accounts ?? []).map((account) => [account.provider, account.external_username]));
   const formProfile = { ...profile, kaggle_username: accountMap.kaggle, github_username: accountMap.github };
 
-  return <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6"><p className="font-mono text-xs uppercase tracking-[.16em] text-primary">Profile settings</p><h1 className="mt-2 text-3xl font-bold">Edit profile</h1><p className="mt-2 text-muted-foreground">Update the public identity shown on your competitor profile.</p><Card className="mt-8 p-6"><ProfileForm profile={formProfile}/></Card></div>;
+  return <div className={`${product.page} max-w-3xl`}><PageIntro title="Edit profile" description="Update the public information shown on your profile."/><Card className="mt-8 p-6"><ProfileForm profile={formProfile}/></Card></div>;
 }

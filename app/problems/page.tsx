@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, Search, Trophy } from "lucide-react";
 import { listProblems } from "@/lib/data/problems";
 import { buildPracticeArchive, filterPracticeArchive, archiveAvailability, type ArchiveFilters } from "@/lib/learning/unified-archive";
 import { ArchiveList } from "@/components/learning/archive-list";
-import styles from "@/components/training/catalog.module.css";
 import { getOwnProblemProgress } from "@/lib/data/problem-progress";
 import { PageHero } from "@/components/product/page-hero";
 import product from "@/components/product/product.module.css";
 import practice from "@/components/product/practice.module.css";
 
-export const metadata: Metadata = { title: "Practice archive", description: "One searchable archive of published KAIZ tasks and original olympiad practice, contests and collections." };
+export const metadata: Metadata = { title: "Problems", description: "One searchable archive of published KAIZ tasks and original olympiad practice, contests and collections." };
 const one = (value: string | string[] | undefined) => typeof value === "string" ? value.slice(0, 100) : "";
 export default async function ProblemsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
@@ -33,17 +33,15 @@ export default async function ProblemsPage({ searchParams }: { searchParams: Pro
     ["tag", "Topic / tag", [...new Set(items.flatMap(item => item.tags))]],
     ["competition", "Competition", [...new Set(items.map(item => item.competition))]],
   ] as const;
+  const hasFilters = Object.values(filters).some(Boolean) || Boolean(myStatus);
+  const published = items.filter(item => !item.external).length;
   return <div className={product.page}>
-    <PageHero title="Practice Archive" description="Find a task. Open the source. Build your skills." motif="practice"><Link className={product.action} href="/roadmaps">Explore Roadmaps →</Link></PageHero>
-    <Link className={`${product.card} ${practice.prepLink}`} href="/learn/challenges/faio-stats-101" aria-labelledby="faio-prep-title">
-      <span>
-        <strong id="faio-prep-title" className={product.cardTitle}>Prepare for FAIO: Stats 101</strong>
-        <span className={product.meta}>KAIZ warm-up for FAIO 2025 qualification · Problem 1</span>
-      </span>
-      <span className={product.direction} aria-hidden="true">→</span>
-    </Link>
-    <form method="get" className={product.filters} aria-label="Archive filters">
-      <label>Search<input name="q" aria-label="Search archive" defaultValue={filters.q} maxLength={100} placeholder="Title, source or topic" className={product.control}/></label>
+    <PageHero title="Problems" description="Find AI olympiad problems, original contests and curated practice sets." motif="practice" compact>
+      <Link className={`${product.action} ${product.primary}`} href="/roadmaps">Explore Roadmaps <ArrowRight size={16} aria-hidden="true"/></Link>
+      <Link className={product.action} href="/competitions"><Trophy size={16} aria-hidden="true"/> Contests</Link>
+    </PageHero>
+    <form method="get" className={`${product.filters} ${practice.filters}`} aria-label="Archive filters">
+      <label className={practice.search}>Search<span><Search size={16} aria-hidden="true"/><input name="q" aria-label="Search archive" defaultValue={filters.q} maxLength={100} placeholder="Title, source or topic" className={product.control}/></span></label>
       {fields.slice(0,2).map(([name, label, options]) => <label key={name}>{label}<select name={name} aria-label={label} defaultValue={filters[name]} className={product.control}><option value="">All</option>{[...options].sort().map(value => <option key={value}>{value}</option>)}</select></label>)}
       <label>Availability<select name="availability" aria-label="Availability" defaultValue={filters.availability} className={product.control}><option value="">All</option>{Object.entries(archiveAvailability).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       {filters.direction && <input type="hidden" name="direction" value={filters.direction}/>}
@@ -51,10 +49,22 @@ export default async function ProblemsPage({ searchParams }: { searchParams: Pro
       <button className={`${product.action} ${product.primary}`}>Apply filters</button>
       <details className={practice.advancedFilters} open={fields.slice(2).some(([name])=>Boolean(filters[name]))}><summary>More filters</summary><div>{fields.slice(2).map(([name,label,options])=><label key={name}>{label}<select name={name} aria-label={label} defaultValue={filters[name]} className={product.control}><option value="">All</option>{[...options].sort().map(value=><option key={value}>{value}</option>)}</select></label>)}</div></details>
     </form>
-    <p className={styles.count}>{visible.length} of {items.length} items · {items.filter(item => !item.external).length} published KAIZ tasks{Object.values(filters).some(Boolean) && <> · <Link href="/problems" className="text-primary underline underline-offset-4">Clear filters</Link></>}</p>
-    {!items.some(item=>!item.external) && <p className={styles.note}>Source collections are available below. No individual KAIZ tasks are published yet.</p>}
-    {personal.error ? <p role="alert" className={styles.note}>{personal.error} Personal filters are not applied. Refresh to retry.</p> : personal.signedIn && <p className={styles.note} aria-label="Personal task totals">{personal.attempted} attempted individual tasks · {personal.solved} solved — Self-reported · private account totals across published KAIZ tasks. <Link className="text-primary underline" href="/dashboard">My learning</Link>{myStatus && <> · <Link className="text-primary underline" href="/problems">Clear personal filter</Link></>}</p>}
-    <ArchiveList items={visible} personal={personal.signedIn&&!personal.error?personal.items:undefined}/>
-    <details className={product.details}><summary>Sources &amp; private tracking</summary><p>External collections are not single solved problems or KAIZ submissions. Source difficulty labels are retained; Unrated is not an estimate. Details include provenance and access requirements. Private task status and scores remain self-reported.</p></details>
+    <div className={practice.archiveBar}>
+      <h2>{visible.length} {visible.length === 1 ? "result" : "results"}</h2>
+      {hasFilters && <Link href="/problems" className={practice.inlineLink}>Clear filters</Link>}
+      {personal.error && <div className={practice.progressError}>
+        <span role="status">Progress unavailable</span>
+        <a href={`/problems?${new URLSearchParams(Object.entries({ ...filters, status: myStatus }).filter(([,value]) => value))}`} className={practice.inlineLink}>Retry</a>
+        <details><summary>Details</summary><p>{personal.error} Personal filters are not applied until your saved status is available.</p></details>
+      </div>}
+      <Link className={`${practice.prepLink} ${practice.inlineLink}`} href="/learn/challenges/faio-stats-101">
+        FAIO Stats 101 warm-up <ArrowRight size={16} aria-hidden="true"/>
+      </Link>
+    </div>
+    {personal.signedIn && !personal.error && <p className={practice.personalTotals} aria-label="Personal task totals">
+      {personal.attempted} attempted · {personal.solved} solved (self-reported) · <Link className={practice.inlineLink} href="/dashboard">My learning</Link>
+    </p>}
+    <ArchiveList items={visible} personal={personal.signedIn && !personal.error ? personal.items : undefined}/>
+    <details className={product.details}><summary>Sources &amp; private tracking</summary><p>{published} published KAIZ {published === 1 ? "task" : "tasks"} in this archive.</p><p>External collections are not single solved problems or KAIZ submissions. Source difficulty labels are retained; Unrated is not an estimate. Details include provenance and access requirements. Private task status and scores remain self-reported.</p></details>
   </div>;
 }

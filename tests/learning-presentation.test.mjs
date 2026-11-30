@@ -26,6 +26,7 @@ function renderRoadmap(query = "", { client = false } = {}) {
         if (name === "next/link") return { default: ({ children, ...props }) => React.createElement("a",
           Object.fromEntries(Object.entries(props).filter(([key]) => key !== "prefetch")), children) };
         if (name.endsWith(".module.css")) return { default: {} };
+        if (name === "@/components/product/page-hero") return { ProductIllustration: () => null };
         if (name === "./roadmap-branch") return load("components/learning/roadmap-branch.tsx");
         if (name === "./curriculum") return load("lib/learning/curriculum.ts");
         if (name === "./resources") return load("lib/learning/resources.ts");
@@ -58,23 +59,28 @@ test("hydrated controls are enabled without changing the selected track or topic
   assert.match(html, /id="node-numpy"[^>]*aria-current="location"/);
 });
 
-test("sidebar appears only with a track and identifies the selected topic's area", () => {
-  assert.equal(renderRoadmap().includes('aria-label="Roadmap guide"'), false);
+test("both branches appear in the sidebar and identify the selected topic's area", () => {
+  const initial = renderRoadmap();
+  assert.match(initial, /aria-label="Coding &amp; AI areas"/);
+  assert.match(initial, /aria-label="Mathematics areas"/);
+  assert.equal((initial.match(/aria-pressed="true"/g) ?? []).length, 1);
+
   const html = renderRoadmap("track=coding-ai&open=programming,python&topic=numpy");
-  assert.match(html, /51 topics · 7 learning areas/);
-  const nav = html.match(/<nav aria-label="Jump to learning area"[^>]*>(.*?)<\/nav>/s)?.[1];
+  assert.match(html, /51 topics · 7 areas/);
+  const nav = html.match(/<nav aria-label="Coding &amp; AI areas"[^>]*>(.*?)<\/nav>/s)?.[1];
   assert.ok(nav);
   assert.equal((nav.match(/aria-current="location"/g) ?? []).length, 1);
-  assert.match(nav, /href="#node-programming"[^>]*aria-current="location"/);
-  assert.match(html, /LAST EXPLORED<\/p><p>NumPy/);
+  assert.match(nav, /href="\/learn\?[^"]*#node-programming"[^>]*aria-current="location"/);
+  assert.match(html, /id="node-numpy"[^>]*aria-current="location"/);
 });
 
-test("hierarchy labels and counts describe actual descendant topics, not completion", () => {
+test("compact branches display actual descendant counts and preserve the hierarchy", () => {
   const html = renderRoadmap("track=coding-ai&open=programming,python,cpp");
-  assert.match(html, /Learning area · 10 topics/);
-  assert.match(html, /Path · 7 topics/);
-  assert.match(html, /Path · 3 topics/);
-  assert.match(html, /A suggested journey, not a checklist/);
-  assert.match(renderRoadmap("track=coding-ai&open=ai-specializations"), /Subcategory · 4 topics/);
+  assert.match(html, /id="node-programming"[^>]*aria-expanded="true"[^>]*aria-controls="children-programming"/);
+  assert.match(html, /<strong>Programming<\/strong>.*?10 topics/s);
+  assert.match(html, /<strong>Python<\/strong>.*?7 topics/s);
+  assert.match(html, /<strong>C\+\+<\/strong>.*?3 topics/s);
+  assert.match(html, /Explore in any order/);
+  assert.match(renderRoadmap("track=coding-ai&open=ai-specializations"), /id="children-ai-specializations".*?4 topics/s);
   assert.equal(/completed|\d+%/.test(html), false);
 });

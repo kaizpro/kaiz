@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/app/auth/actions";
 import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { readHeaderAccount, type HeaderAccount } from "@/lib/auth/header-account";
 
-export function HeaderAccountControls() {
+const AccountContext = createContext<HeaderAccount>({ status: "pending" });
+
+export function HeaderAccountProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [account, setAccount] = useState<HeaderAccount>({ status: "pending" });
+  const [verified, setVerified] = useState<{ pathname: string; account: HeaderAccount }>();
 
   useEffect(() => {
     if (!hasSupabaseEnv()) return;
@@ -23,7 +24,7 @@ export function HeaderAccountControls() {
     async function refresh() {
       const current = ++revision;
       const next = await readHeaderAccount(client);
-      if (active && current === revision) setAccount(next);
+      if (active && current === revision) setVerified({ pathname, account: next });
     }
     function schedule() {
       // Leave the Supabase Auth callback/lock before making async Auth calls.
@@ -36,18 +37,26 @@ export function HeaderAccountControls() {
       if (event === "SIGNED_OUT") {
         revision++;
         clearTimeout(scheduled);
-        if (active) setAccount({ status: "guest" });
+        if (active) setVerified({ pathname, account: { status: "guest" } });
       } else schedule();
     });
     schedule();
     return () => { active = false; revision++; clearTimeout(scheduled); subscription.unsubscribe(); };
   }, [pathname]);
 
+  // Login can redirect before the browser verifies the new session. An old
+  // guest result must not carry over to the destination's personalized UI.
+  const account = verified?.account.status === "member" || verified?.pathname === pathname
+    ? verified.account : { status: "pending" } as const;
+  return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;
+}
+
+export function HeaderAccountControls() {
+  const account = useContext(AccountContext);
   if (account.status === "member") return <>
     <Link href="/dashboard" prefetch={false} className="min-h-9 px-2 py-2 text-xs font-semibold text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">My learning</Link>
     <Button asChild size="sm" variant="outline"><Link prefetch={false} href={account.username ? `/u/${encodeURIComponent(account.username)}` : "/onboarding"}>{account.username ? "Profile" : "Finish profile"}</Link></Button>
-    <form action={logout} className="hidden sm:block"><Button size="sm" variant="ghost">Sign out</Button></form>
-    <form action={logout} className="sm:hidden"><Button size="sm" className="w-8 px-0" variant="ghost" aria-label="Sign out"><LogOut className="size-4"/></Button></form>
+    <form action={logout}><Button size="sm" variant="ghost">Sign out</Button></form>
   </>;
   // Neutral, useful without JS and during network failures. Never render one
   // visitor's account into the shared HTML, including for signed-in requests.

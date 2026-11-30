@@ -26,7 +26,9 @@ try {
       if (url.hostname === 'venniccblkybvfbxyhug.supabase.co') authRequests.push(url.pathname);
     });
     await page.goto(base.origin + '/learn?track=coding-ai&open=programming,python');
+    if (width === 390) await page.getByLabel('More navigation').click();
     await page.getByRole('link', {name: 'Sign in', exact: true}).waitFor();
+    if (width === 390) await page.getByLabel('More navigation').press('Escape');
     await page.locator('#node-python-fundamentals').waitFor();
     await page.waitForLoadState('networkidle');
     assert.deepEqual(serverRequests, ['/learn'], 'no automatic prefetch of dynamic navigation or topic routes');

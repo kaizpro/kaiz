@@ -36,7 +36,6 @@ export function RoadmapBranch({ node, state, path, ready, onToggle }: Props) {
     );
   }
   const parentDepth = getPath(node.id).length;
-  const levelLabel = parentDepth === 3 ? "Learning area" : node.parentId === "programming" ? "Path" : "Subcategory";
   const topicCount = getTopics(node.track!).filter((topic) => getPath(topic.id).some((parent) => parent.id === node.id)).length;
   return (
     <div className={styles.branch} data-open={open} data-active={active} data-major={parentDepth === 3}>
@@ -44,22 +43,19 @@ export function RoadmapBranch({ node, state, path, ready, onToggle }: Props) {
         aria-expanded={open} aria-controls={`children-${node.id}`} disabled={!ready} onClick={() => onToggle(node.id)}>
         {Icon && <span className={styles.areaIcon}><Icon size={20} aria-hidden="true" /></span>}
         <span className={styles.branchText}>
-          <small className={styles.nodeMeta}>{levelLabel} · {topicCount} topics</small>
-          <strong>{node.title}</strong><span>{node.description}</span>
+          <strong>{node.title}</strong>{parentDepth === 3 && <span>{node.description}</span>}
         </span>
+        <small className={styles.nodeMeta}>{topicCount} topics</small>
         <ChevronDown className={styles.chevron} size={17} aria-hidden="true" />
       </button>
-      <div id={`children-${node.id}`} className={styles.disclosure} data-open={open} aria-hidden={!open} inert={!open}>
-        <div className={styles.disclosureInner}>
-          <ul className={styles.children} data-topics={node.children.every((child) => child.kind === "topic")}
-            data-groups={node.children.length === 2 && node.children.every((child) => child.kind === "group")} aria-label={`${node.title} topics`}>
-            {node.children.map((child, index) => (
-              <li key={child.id} className={styles.child} data-active={path.includes(child.id)} style={{ "--node-order": Math.min(index, 5) } as React.CSSProperties}>
-                <RoadmapBranch node={child} state={state} path={path} ready={ready} onToggle={onToggle} />
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div id={`children-${node.id}`} hidden={!open}>
+        {open && <ul className={styles.children} data-programming={node.id === "programming"} aria-label={`${node.title} topics`}>
+          {node.children.map(child => (
+            <li key={child.id} className={styles.child}>
+              <RoadmapBranch node={child} state={state} path={path} ready={ready} onToggle={onToggle}/>
+            </li>
+          ))}
+        </ul>}
       </div>
     </div>
   );

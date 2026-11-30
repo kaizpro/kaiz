@@ -1,3 +1,10 @@
+import product from "@/components/product/product.module.css";
+
 export default function Loading() {
-  return <div data-route-loading="" role="status" aria-label="Loading archive" className="mx-auto max-w-6xl space-y-4 px-4 py-10"><div className="h-10 w-64 max-w-full animate-pulse bg-muted"/><div className="h-48 animate-pulse bg-muted"/><span className="sr-only">Loading archive…</span></div>;
+  return <div data-route-loading="" className={product.page}>
+    <p className={product.loading} role="status">Loading problems…</p>
+    <div className="mt-4 grid gap-2" aria-hidden="true">
+      {[0, 1, 2].map(row => <div key={row} className="h-14 rounded-md border bg-muted motion-safe:animate-pulse"/>)}
+    </div>
+  </div>;
 }

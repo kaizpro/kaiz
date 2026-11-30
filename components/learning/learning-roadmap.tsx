@@ -1,14 +1,14 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
-import { ArrowRight, Braces, Compass, GitBranch, Sigma } from "lucide-react";
-import { getChildren, getNode, getPath, getTopics, stages, type TrackId } from "@/lib/learning/curriculum";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { ArrowRight, Braces, ChevronDown, Sigma } from "lucide-react";
+import { getChildren, getNode, getPath, getTopics, stages, type CurriculumNode, type TrackId } from "@/lib/learning/curriculum";
 import { readRoadmapState, roadmapHref, toggleBranch, type RoadmapState } from "@/lib/learning/navigation";
 import { RoadmapBranch } from "./roadmap-branch";
+import { ProductIllustration } from "@/components/product/page-hero";
 import styles from "./learning.module.css";
 
-// Server-rendered controls must not accept clicks before React attaches handlers.
 const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
@@ -16,105 +16,136 @@ const serverReady = () => false;
 export function LearningRoadmap() {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const query = useSearchParams();
-  const state = readRoadmapState(query);
-  const track = state.track ? getNode(state.track) : null;
-  const path = state.topic ? getPath(state.topic).map((node) => node.id) : [];
+  const parsed = readRoadmapState(query);
+  const trackId = parsed.track ?? "coding-ai";
+  const state = { ...parsed, track: trackId };
+  const track = getNode(trackId)!;
+  const path = state.topic ? getPath(state.topic).map(node => node.id) : [];
+  const branchHistory = useRef<Partial<Record<TrackId, RoadmapState>>>({});
+  const mobileGuide = useRef<HTMLDetailsElement>(null);
+  const otherId = trackId === "coding-ai" ? "mathematics" : "coding-ai";
+  const other = getNode(otherId)!;
+  const areas = getChildren(trackId);
+  const branches = getChildren("kaiz-learning");
 
-  // The static shell can handle a hash before the client-rendered nodes exist.
-  useEffect(() => {
-    const id = window.location.hash.match(/^#node-([a-z0-9-]+)$/)?.[1];
-    if (!id || getNode(id)?.track !== state.track) return;
+  function areaLinks(items: readonly CurriculumNode[], closeGuide = false) {
+    return items.map(area => {
+      const branch = area.track!;
+      const current = branch === trackId;
+      const target = current ? state : { track: branch, open: [], topic: null };
+      const hash = `#node-${area.id}`;
+      return <a key={area.id} href={roadmapHref(expandArea(area.id, target)) + hash}
+        data-open={state.open.includes(area.id)} aria-current={path.includes(area.id) ? "location" : undefined}
+        onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          if (!current) branchHistory.current[trackId] = state;
+          const previous = current ? state : branchHistory.current[branch] ?? target;
+          update(expandArea(area.id, previous), hash);
+          if (closeGuide && mobileGuide.current) mobileGuide.current.open = false;
+          if (current) focusNode(area.id);
+        }}>
+        <span className={styles.navDot} aria-hidden="true"/>
+        {area.title}
+        {state.open.includes(area.id) && <span className={styles.srOnly}> (expanded)</span>}
+      </a>;
+    });
+  }
+
+  function focusNode(id: string) {
     const element = document.getElementById(`node-${id}`);
-    if (element && !element.closest("[inert]")) {
+    if (element) {
       element.scrollIntoView({ block: "center", behavior: "instant" });
       element.focus({ preventScroll: true });
     }
-  }, [query, state.track]);
-
-  // Native history integrates with Next's search params without a server round trip.
-  function update(next: RoadmapState) {
-    window.history.pushState(null, "", roadmapHref(next));
   }
+
+  useEffect(() => {
+    const id = window.location.hash.match(/^#node-([a-z0-9-]+)$/)?.[1];
+    if (id && getNode(id)?.track === trackId) focusNode(id);
+  }, [query, trackId]);
+
+  // Retain the static route and use native history for deep links and Back.
+  function update(next: RoadmapState, hash = "") {
+    const href = roadmapHref(next) + hash;
+    if (href !== window.location.pathname + window.location.search + window.location.hash) {
+      window.history.pushState(null, "", href);
+    }
+  }
+
+  function expandArea(id: string, previous: RoadmapState) {
+    return previous.open.includes(id) ? previous : toggleBranch(previous, id);
+  }
+
   function selectTrack(id: TrackId) {
-    update({ track: id, open: [], topic: null });
+    if (id === trackId) return;
+    branchHistory.current[trackId] = state;
+    update(branchHistory.current[id] ?? { track: id, open: [], topic: null });
   }
 
   return (
-    <div className={styles.layout} data-exploring={Boolean(track)}>
-      {track && state.track && <aside className={styles.guide} aria-label="Roadmap guide">
-        <p className={styles.eyebrow}><Compass size={14} aria-hidden="true" /> YOUR EXPLORATION</p>
-        <h2>{track.title}</h2>
-        <p>{getTopics(state.track).length} topics · {track.children.length} learning areas</p>
-        <div className={styles.guideRule} />
-          <nav aria-label="Jump to learning area" className={styles.areaNav}>
-            {getChildren(state.track).map((area) => (
-              <a key={area.id} href={`#node-${area.id}`} data-open={state.open.includes(area.id)}
-                aria-current={path.includes(area.id) ? "location" : undefined} onClick={() => {
-                if (!state.open.includes(area.id)) update(toggleBranch(state, area.id));
-              }}><span className={styles.navDot} aria-hidden="true" /><span>{area.title}</span>
-                {state.open.includes(area.id) && <span className={styles.srOnly}>Expanded</span>}
-              </a>
-            ))}
-          </nav>
-        {state.topic && <div className={styles.guideContext}><p className={styles.eyebrow}>LAST EXPLORED</p><p>{getNode(state.topic)?.title}</p></div>}
-        <p className={styles.guideNote}>Every topic is open to explore. Recommendations are guidance, not requirements.</p>
-      </aside>}
-
-      <div id="roadmap" tabIndex={-1} className={styles.board} data-track={state.track ?? "none"} aria-busy={!ready}>
-        <div className={styles.boardCaption}><span className={styles.eyebrow}>KAIZ / LEARNING TREE</span><span className={styles.mapLegend}><i aria-hidden="true" /> Open exploration</span></div>
-        <div className={styles.root}>
-          <span className={styles.rootIcon}><GitBranch size={25} aria-hidden="true" /></span>
-          <div><p className={styles.eyebrow}>START WITH CURIOSITY</p><h2>KAIZ Learning</h2></div>
-        </div>
-        <div className={styles.tracks} data-selected={state.track ?? "none"}>
-          {getChildren("kaiz-learning").map((entry) => {
-            const selected = entry.id === state.track;
-            const Icon = entry.id === "coding-ai" ? Braces : Sigma;
-            return (
-              <div key={entry.id} className={styles.trackLimb} data-selected={selected}>
-                <button type="button" className={styles.trackButton} aria-pressed={selected}
-                  aria-controls="track-content" disabled={!ready} onClick={() => selectTrack(entry.id as TrackId)}>
-                  <span className={styles.trackIcon}><Icon size={24} aria-hidden="true" /></span>
-                  <strong>{entry.title}</strong>
-                  <span className={styles.trackDescription}>{entry.description}</span>
-                  <span className={styles.trackMeta}>{getTopics(entry.id as TrackId).length} topics <span>{selected ? "Exploring" : "Explore"}<ArrowRight size={13} aria-hidden="true" /></span></span>
-                  {selected && <span className={styles.srOnly}>Selected track</span>}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-        <div id="track-content">
-          {state.track ? (
-            <div className={styles.path} key={state.track}>
-              <div className={styles.pathHeader}>
-                <p role="status">Exploring <strong>{track?.title}</strong></p>
-                <button type="button" className={styles.quietButton} disabled={!ready} onClick={() => update({ ...state, open: [] })}>Collapse branches</button>
-              </div>
-              <p className={styles.pathHint}>A suggested journey, not a checklist. Open any area independently.</p>
-              <div className={styles.journey}>
-              {stages[state.track].map((stage, index) => (
+    <div id="roadmap" tabIndex={-1} className={styles.board} aria-busy={!ready}>
+      <aside className={styles.guide} aria-label="Curriculum areas">
+        {branches.map(entry => (
+          <section key={entry.id}>
+            <h2>{entry.title}</h2>
+            <p>{getTopics(entry.id as TrackId).length} topics · {entry.children.length} areas</p>
+            <nav aria-label={`${entry.title} areas`} className={styles.areaNav}>{areaLinks(getChildren(entry.id))}</nav>
+          </section>
+        ))}
+      </aside>
+      <div className={styles.tracks} role="group" aria-label="Curriculum branches">
+        {branches.map(entry => {
+          const selected = entry.id === trackId;
+          const Icon = entry.id === "coding-ai" ? Braces : Sigma;
+          return (
+            <button key={entry.id} id={`track-${entry.id}`} type="button" className={styles.trackButton} aria-pressed={selected}
+              aria-controls="track-content" disabled={!ready} onClick={() => selectTrack(entry.id as TrackId)}>
+              <span className={styles.trackIcon}><Icon size={21} aria-hidden="true"/></span>
+              <span className={styles.trackLabel}><strong>{entry.title}</strong><span className={styles.trackDescription}>{entry.description}</span><span>{getTopics(entry.id as TrackId).length} topics · {entry.children.length} areas</span></span>
+              <ArrowRight className={styles.trackArrow} size={18} aria-hidden="true"/>
+            </button>
+          );
+        })}
+      </div>
+      <div className={styles.layout}>
+        <details className={styles.mobileGuide} ref={mobileGuide}>
+          <summary>Jump to a learning area <ChevronDown size={16} aria-hidden="true"/></summary>
+          <nav aria-label="Jump to learning area" className={styles.areaNav}>{areaLinks(areas, true)}</nav>
+        </details>
+        <div id="track-content" className={styles.path} key={trackId}>
+          <div className={styles.pathHeader}>
+            <div><h2>{track.title}</h2><p>{areas.length} learning areas · Explore in any order</p></div>
+            <button type="button" className={styles.quietButton} disabled={!ready || !state.open.length}
+              onClick={() => update({ ...state, open: [] })}>Collapse branches</button>
+          </div>
+          <div className={styles.pathBody}>
+            <div className={styles.journey}>
+              {stages[trackId].map(stage => (
                 <section className={styles.stage} key={stage.label} aria-label={stage.label}>
-                  <h3 className={styles.stageLabel}><span>{String(index + 1).padStart(2, "0")}</span> {stage.label}</h3>
-                  <div className={styles.fork} data-single={stage.areas.length === 1}>
-                    {stage.areas.map((id) => {
-                      const node = getNode(id)!;
-                      return <div className={styles.limb} data-active={path.includes(id)} key={id}>
-                        <RoadmapBranch node={node} state={state} path={path} ready={ready} onToggle={(branchId) => update(toggleBranch(state, branchId))} />
-                      </div>;
-                    })}
-                  </div>
+                  <h3 className={styles.stageLabel}>{stage.label}</h3>
+                  <ul className={styles.fork}>{stage.areas.map(id => (
+                    <li className={styles.limb} key={id}>
+                      <RoadmapBranch node={getNode(id)!} state={state} path={path} ready={ready}
+                        onToggle={branchId => update(toggleBranch(state, branchId))}/>
+                    </li>
+                  ))}</ul>
                 </section>
               ))}
-              </div>
-              <p className={styles.endNote}>The map is a starting point. Your path is your own.</p>
             </div>
-          ) : (
-            <div className={styles.chooseTrack}>
-              <h3>Where will you begin?</h3>
-              <p>Choose a track above to unfold its learning tree.<br />You can switch paths at any time.</p>
-            </div>
-          )}
+            <aside className={styles.branchPreview} aria-label={`Explore ${other.title}`}>
+              <ProductIllustration motif="tree"/>
+              <h3>{other.title}</h3>
+              <p>{other.description}</p>
+              <nav aria-label={`${other.title} preview`} className={styles.areaNav}>{areaLinks(getChildren(otherId))}</nav>
+              <button type="button" disabled={!ready} onClick={() => {
+                selectTrack(otherId);
+                document.getElementById(`track-${otherId}`)?.focus();
+              }}>
+                Explore {other.title} <ArrowRight size={16} aria-hidden="true"/>
+              </button>
+            </aside>
+          </div>
         </div>
       </div>
     </div>

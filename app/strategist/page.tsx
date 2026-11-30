@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Personal AI Strategist", description
 export default function StrategistPage() {
   return <div className={styles.page}>
     <header className={styles.hero}>
-      <div><h1>Personal AI <span>Strategist</span></h1><p>Plan your olympiad path and what to learn next.</p></div>
+      <div><h1>Personal AI <span>Strategist</span></h1><p>Personalized planning for olympiads and training is coming soon.</p></div>
       <StrategyPaths className={styles.motif}/>
     </header>
     <nav className={styles.choices} aria-label="Strategy options">

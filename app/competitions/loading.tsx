@@ -1,1 +1,10 @@
-export default function Loading() { return <div data-route-loading="" className="mx-auto max-w-[1440px] animate-pulse px-4 py-8 sm:px-6 lg:px-8"><div className="h-9 w-72 max-w-full bg-muted"/><div className="mt-8 border">{[1,2,3,4].map(i => <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,.3fr)] gap-5 border-b p-5 last:border-0"><div><div className="h-4 w-2/5 bg-muted"/><div className="mt-3 h-3 w-1/3 bg-muted"/></div><div className="h-6 bg-muted"/></div>)}</div></div>; }
+import product from "@/components/product/product.module.css";
+
+export default function Loading() {
+  return <div data-route-loading="" className={product.page}>
+    <p className={product.loading} role="status">Loading competitions…</p>
+    <div className="mt-4 grid gap-2" aria-hidden="true">
+      {[0, 1, 2].map(row => <div key={row} className="h-14 rounded-md border bg-muted motion-safe:animate-pulse"/>)}
+    </div>
+  </div>;
+}

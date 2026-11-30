@@ -42,7 +42,8 @@ test('account errors are neutral; unauthenticated users never query profiles', a
   assert.equal((await readHeaderAccount({auth: {getUser: async () => {throw Error('private detail');}}})).status, 'unavailable');
 });
 test('shared header SSR contains only neutral account navigation, never private account markup', () => {
-  const {HeaderAccountControls} = loadTypescript({
+  const {HeaderAccountControls, HeaderAccountProvider} = loadTypescript({
+    'next/navigation': {usePathname: () => '/learn'},
     'next/navigation': {usePathname: () => '/learn'},
     '@/lib/supabase/env': {hasSupabaseEnv: () => true},
     '@/lib/supabase/client': {createClient: () => {assert.fail('No Auth client during SSR');}},
@@ -50,7 +51,7 @@ test('shared header SSR contains only neutral account navigation, never private 
     '@/components/ui/button': {Button: ({children}) => React.createElement('span', null, children)},
     'next/link': {default: ({children, prefetch, ...props}) => {void prefetch; return React.createElement('a', props, children);}},
   })('components/header-account.tsx');
-  const html = renderToStaticMarkup(React.createElement(HeaderAccountControls));
+  const html = renderToStaticMarkup(React.createElement(HeaderAccountProvider, null, React.createElement(HeaderAccountControls)));
   assert.match(html, />Account</);
   assert.match(html, /href="\/dashboard"/);
   assert.doesNotMatch(html, /Sign out|Finish profile|My learning|\/u\//);
@@ -75,7 +76,7 @@ test('primary and additional navigation links retain Learn-only prefetch protect
     assert.match(html, /aria-label="Primary navigation"/);
     assert.equal(links.length, 4);
     renderToStaticMarkup(React.createElement(MobileNav));
-    assert.equal(links.length, 7);
+    assert.equal(links.length, 11);
     for (const link of links) assert.equal(link.prefetch, pathname.startsWith('/learn') ? false : undefined);
   }
 });

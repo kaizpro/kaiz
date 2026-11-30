@@ -35,7 +35,12 @@ try {
         }
       });
     });
-    const nav = page.getByRole("navigation", { name: "Primary navigation" });
+    const menu = page.getByLabel("More navigation");
+    const nav = page.getByRole("navigation", { name: width > 1024 ? "Primary navigation" : "More destinations" });
+    async function select(label) {
+      if (width <= 1024) await menu.click();
+      await nav.getByRole("link", { name: label }).click();
+    }
     async function check(path, movesLine, action) {
       await page.evaluate(() => {
         window.routeCheck.arrivals.length = 0;
@@ -68,7 +73,7 @@ try {
     }
 
     await page.getByRole("link", { name: "KAIZ home" }).focus();
-    // The mobile header has its tools before the primary links in reading order.
+    if (width <= 1024) await menu.press("Enter");
     const learn = nav.getByRole("link", { name: "Learn" });
     for (let i = 0; i < 12 && !await learn.evaluate(a => a === document.activeElement); i++) {
       await page.keyboard.press("Tab");
@@ -85,9 +90,9 @@ try {
     await page.waitForURL(url => !url.search);
     assert.deepEqual(await page.evaluate(() => window.routeCheck.arrivals), animate ? ["/learn/topics"] : []);
 
-    await check("/problems", true, () => nav.getByRole("link", { name: "Practice" }).click());
-    await check("/competitions", true, () => nav.getByRole("link", { name: "Olympiads" }).click());
-    await check("/discussions", true, () => nav.getByRole("link", { name: "Community" }).click());
+    await check("/problems", true, () => select("Practice"));
+    await check("/competitions", true, () => select("Olympiads"));
+    await check("/discussions", true, () => select("Community"));
     await check("/competitions", true, () => page.goBack());
     await check("/discussions", true, () => page.goForward());
     assert.deepEqual(errors, []);

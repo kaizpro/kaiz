@@ -1,16 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f7f9; --foreground: #11151b; --card: #ffffff; --card-foreground: #11151b;
-  --muted: #eef1f4; --muted-foreground: #67717e; --border: #d9dee5; --input: #c9d0d9;
-  --primary: #00789c; --primary-foreground: #ffffff; --ring: #009bc9; --destructive: #c73546;
-  --gold: #a66b00; --success: #16865c; --warning: #b66d08;
+  --background: #f8fafb;
+  --foreground: var(--atlas-ink);
+  --card: #fff;
+  --card-foreground: var(--foreground);
+  --muted: #eef3f6;
+  --muted-foreground: var(--atlas-muted);
+  --border: #d6dfe7;
+  --input: #a5b4c3;
+  --primary: var(--atlas-blue);
+  --primary-foreground: var(--atlas-on-blue);
+  --ring: var(--primary);
+  --destructive: #b52238;
+  --gold: #805400;
+  --success: #0d6e49;
+  --warning: #854c08;
+  --platform-font: "Golos Text", var(--font-inter), system-ui, sans-serif;
+  --platform-width: min(calc(100% - 2 * var(--atlas-gutter)), 1184px);
+  --platform-space: clamp(1.5rem, 4vw, 3.5rem);
+  --platform-title: clamp(2rem, 4.1vw, 3.75rem);
+  --platform-radius: .375rem;
+  --platform-tint: color-mix(in srgb, var(--primary) 6%, var(--card));
 }
 .dark {
-  --background: #090b0f; --foreground: #f4f6f8; --card: #11141a; --card-foreground: #f4f6f8;
-  --muted: #171b22; --muted-foreground: #89929f; --border: #242933; --input: #303641;
-  --primary: #18c8ff; --primary-foreground: #041216; --ring: #18c8ff; --destructive: #ff5b6e;
-  --gold: #f5b942; --success: #3ddc97; --warning: #f2a33c;
+  --background: #10151d;
+  --card: #161d27;
+  --muted: #202a37;
+  --border: #384456;
+  --input: #77869c;
+  --destructive: #ff8b99;
+  --gold: #f5c25d;
+  --success: #66dfa8;
+  --warning: #ffbd71;
 }
 @theme inline {
   --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card);
@@ -18,11 +40,12 @@
   --color-border: var(--border); --color-input: var(--input); --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground); --color-ring: var(--ring); --color-destructive: var(--destructive);
   --color-gold: var(--gold); --color-success: var(--success); --color-warning: var(--warning);
-  --font-sans: var(--font-inter); --font-mono: var(--font-mono);
+  --font-sans: var(--platform-font); --font-mono: var(--font-mono);
 }
 * { border-color: var(--border); }
 html { scroll-behavior: smooth; }
-body { background: var(--background); color: var(--foreground); font-family: var(--font-inter), system-ui, sans-serif; font-feature-settings: "ss01" 1, "cv01" 1; overflow-wrap: anywhere; }
+body { background: var(--background); color: var(--foreground); font-family: var(--platform-font); font-feature-settings: "ss01" 1, "cv01" 1; overflow-wrap: anywhere; }
+main :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 ::selection { background: color-mix(in srgb, var(--primary) 30%, transparent); }
 .tabular { font-variant-numeric: tabular-nums slashed-zero; }
 .micro-label { font-family: var(--font-mono), monospace; font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }

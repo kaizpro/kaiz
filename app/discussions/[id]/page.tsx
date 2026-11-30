@@ -1,3 +1,4 @@
+import product from "@/components/product/product.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,12 +31,12 @@ export default async function DiscussionDetailPage({ params }: { params: Promise
   const isAdmin = profile?.role === "admin";
   const category = DISCUSSION_CATEGORY_LABELS[post.category as keyof typeof DISCUSSION_CATEGORY_LABELS] ?? post.category;
   const replyAction = createDiscussionReply.bind(null, post.id);
-  return <div className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6 lg:px-8">
+  return <div className={`${product.page} max-w-[66rem]`}>
     <div className="grid gap-7 lg:grid-cols-[6rem_minmax(0,1fr)]">
       <aside className="lg:pt-16"><DiscussionVoteButton postId={post.id} score={post.score} active={hasUpvoted} signedIn={Boolean(profile)}/></aside>
       <main className="min-w-0">
         <article className="border bg-card">
-          <header className="border-b p-5 sm:p-7"><div className="flex flex-wrap items-center gap-2"><Badge>{category}</Badge>{post.competition && <Link href={`/competitions/${post.competition.slug}`} className="font-mono text-xs text-primary hover:underline">{post.competition.title}</Link>}</div><h1 className="mt-4 text-2xl font-black leading-tight tracking-tight sm:text-4xl">{post.title}</h1><div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"><span>by {post.author?.username ? <Link href={`/u/${post.author.username}`} className="font-semibold text-foreground hover:text-primary">@{post.author.username}</Link> : "Deleted user"}</span><time dateTime={post.created_at}>{formatDateTime(post.created_at)}</time>{post.edited_at && !post.is_removed && <span>edited</span>}{post.is_removed && <span className="text-destructive">{post.deletion_kind === "moderator" ? "removed by moderator" : "deleted by author"}</span>}</div></header>
+          <header className="border-b p-5 sm:p-7"><div className="flex flex-wrap items-center gap-2"><Badge>{category}</Badge>{post.competition && <Link href={`/competitions/${post.competition.slug}`} className="font-mono text-xs text-primary hover:underline">{post.competition.title}</Link>}</div><h1 className="mt-4 text-[clamp(1.6rem,4vw,3rem)] font-bold leading-tight tracking-tight">{post.title}</h1><div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"><span>by {post.author?.username ? <Link href={`/u/${post.author.username}`} className="font-semibold text-foreground hover:text-primary">@{post.author.username}</Link> : "Deleted user"}</span><time dateTime={post.created_at}>{formatDateTime(post.created_at)}</time>{post.edited_at && !post.is_removed && <span>edited</span>}{post.is_removed && <span className="text-destructive">{post.deletion_kind === "moderator" ? "removed by moderator" : "deleted by author"}</span>}</div></header>
           <div className="min-h-40 whitespace-pre-wrap break-words p-5 text-sm leading-7 sm:p-7 sm:text-base">{post.body_markdown}</div>
           {!post.is_removed && (isOwner || isAdmin) && <footer className="flex flex-wrap gap-2 border-t p-4">{isOwner && <Button asChild size="sm" variant="outline"><Link href={`/discussions/${post.id}/edit`}><Pencil className="size-3.5"/>Edit</Link></Button>}{isOwner && <form action={deleteDiscussionPost.bind(null, post.id)}><Button size="sm" variant="danger"><Trash2 className="size-3.5"/>Delete</Button></form>}{isAdmin && <form action={moderateDiscussionPost.bind(null, post.id)} className="flex gap-2"><input name="reason" className="h-8 max-w-52 rounded-[4px] border bg-background px-2 text-xs" maxLength={300} placeholder="Moderation reason (optional)"/><Button size="sm" variant="danger"><ShieldX className="size-3.5"/>Moderate</Button></form>}</footer>}
         </article>

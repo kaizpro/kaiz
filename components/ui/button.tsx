@@ -9,7 +9,7 @@ const buttonVariants = cva("inline-flex h-9 items-center justify-center gap-2 ro
       default: "bg-primary text-primary-foreground hover:bg-primary/90",
       outline: "border border-border bg-transparent hover:border-foreground/25 hover:bg-muted",
       ghost: "hover:bg-muted hover:text-foreground",
-      danger: "bg-destructive text-white hover:bg-destructive/90",
+      danger: "bg-destructive text-background hover:bg-destructive/90",
     },
     size: { default: "h-9 px-4", sm: "h-8 px-3 text-xs", lg: "h-11 px-5" },
   },

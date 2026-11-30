@@ -1,3 +1,5 @@
+import { PageIntro } from "@/components/product/page-hero";
+import product from "@/components/product/product.module.css";
 import { Card } from "@/components/ui/card";
 import { ProfileForm } from "@/components/profile-form";
 import { requireUser } from "@/lib/auth";
@@ -15,5 +17,5 @@ export default async function OnboardingPage() {
   const accountMap = Object.fromEntries((accounts ?? []).map((account) => [account.provider, account.external_username]));
   const formProfile = { ...profile, kaggle_username: accountMap.kaggle, github_username: accountMap.github };
 
-  return <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6"><p className="font-mono text-xs uppercase tracking-[.16em] text-primary">Competitor profile</p><h1 className="mt-2 text-3xl font-bold">Set up your identity</h1><p className="mt-2 text-muted-foreground">This information powers rankings, team search, and public results.</p><Card className="mt-8 p-6"><ProfileForm profile={formProfile}/></Card></div>;
+  return <div className={`${product.page} max-w-3xl`}><PageIntro title="Set up your profile" description="Choose the name and details to show on your public profile."/><Card className="mt-8 p-6"><ProfileForm profile={formProfile}/></Card></div>;
 }
