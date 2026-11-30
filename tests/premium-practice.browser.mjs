@@ -20,11 +20,11 @@ try{
   const cards=page.locator('#practice-sources article[data-archive-kind="external"]');assert.equal(await cards.count(),31);await layout();
   assert.equal(await page.getByText(/Latest:|Solved — Self-reported/).count(),0);
   const more=page.locator('details').filter({has:page.locator('summary',{hasText:'More filters'})});assert.equal(await more.getAttribute('open'),null);
-  await more.locator('summary').focus();await page.keyboard.press('Enter');await page.getByLabel('Difficulty',{exact:true}).selectOption({index:1});
-  const difficulty=await page.getByLabel('Difficulty',{exact:true}).inputValue();assert.ok(difficulty);
+  await more.locator('summary').focus();await page.keyboard.press('Enter');await page.getByRole('combobox',{name:'Difficulty',exact:true}).selectOption({index:1});
+  const difficulty=await page.getByRole('combobox',{name:'Difficulty',exact:true}).inputValue();assert.ok(difficulty);
   await page.getByRole('button',{name:'Apply filters'}).click();await page.waitForURL(u=>u.searchParams.get('difficulty')===difficulty);await more.locator('select').first().waitFor();assert.notEqual(await more.getAttribute('open'),null,'active advanced filters stay discoverable');
   await page.goto(base.origin+'/problems');
-  await page.getByLabel('Source',{exact:true}).selectOption('Kaggle');await page.getByRole('button',{name:'Apply filters'}).click();await page.waitForURL(u=>u.searchParams.get('source')==='Kaggle');await cards.first().waitFor();assert.equal(await cards.count(),21);
+  await page.getByRole('combobox',{name:'Source',exact:true}).selectOption('Kaggle');await page.getByRole('button',{name:'Apply filters'}).click();await page.waitForURL(u=>u.searchParams.get('source')==='Kaggle');await cards.first().waitFor();assert.equal(await cards.count(),21);
   await page.goto(base.origin+'/problems?q=no-such-synthetic-practice');await page.getByRole('heading',{name:'No matching practice'}).waitFor();
   await page.goto(base.origin+'/problems');await cards.first().waitFor();
   const first=cards.first().getByRole('link');assert.equal(await cards.first().getByRole('link').count(),1);await page.keyboard.press('Tab');await first.focus();assert.notEqual(await first.evaluate(e=>getComputedStyle(e).outlineStyle),'none');await first.hover();assert.equal(await first.evaluate(e=>getComputedStyle(e).transform),'none');await page.keyboard.press('Enter');await page.waitForURL(base.origin+items[0].href);
