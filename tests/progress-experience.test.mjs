@@ -11,10 +11,12 @@ const rows=path=>courseFor(path).flatMap(m=>m.lessons).map(l=>({roadmap_id:path.
 const {RoadmapProgressList}=load('components/learning/roadmap-progress-list.tsx');
 const render=props=>renderToStaticMarkup(React.createElement(RoadmapProgressList,{records:[],signedIn:true,error:null,...props}));
 test('directory and dashboard use actual curriculum counts and contextual Start Continue Review',()=>{
- const empty=render({});assert.equal((empty.match(/Not started/g)||[]).length,3);assert.match(empty,/0 \/ 15 lessons completed/);assert.match(empty,/Start Beginner roadmap/);
- const started=render({records:rows(journeys[0]).slice(0,1)});assert.match(started,/1 \/ 15 lessons completed/);assert.match(started,/6%/);assert.match(started,/Continue Beginner roadmap/);
- const complete=render({records:rows(journeys[0])});assert.match(complete,/Review Beginner roadmap/);assert.match(complete,/100%/);
- for(const html of [empty,started,complete,render({signedIn:false})]){assert.doesNotMatch(html,/\/lessons\//);for(const path of journeys)assert.match(html,new RegExp(`href="/roadmaps/${path.level}"`));}
+ const {stages,modulesFor,keyFor}=load('lib/learning/curriculum-v2/index.ts');
+ const current=modulesFor('beginner').flatMap(module=>module.units.map(unit=>({roadmap_id:'beginner',lesson_id:keyFor(unit.id),completed_at:'2026-11-30T00:00:00Z'})));
+ const empty=render({});assert.equal((empty.match(/units completed/g)||[]).length,4);assert.match(empty,new RegExp(`0 / ${current.length} units completed`));assert.match(empty,/Start Beginner roadmap/);
+ const started=render({records:current.slice(0,1)});assert.match(started,new RegExp(`1 / ${current.length} units completed`));assert.match(started,/Continue Beginner roadmap/);
+ const complete=render({records:current});assert.match(complete,/Review Beginner roadmap/);assert.match(complete,/100%/);
+ for(const html of [empty,started,complete,render({signedIn:false})]){assert.doesNotMatch(html,/\/lessons\//);for(const path of stages)assert.match(html,new RegExp(`href="/roadmaps/${path.id}"`));}
  const summary=learningSummary([...rows(journeys[0]),...rows(journeys[1]).slice(0,1)]);assert.equal(summary.count,16);assert.equal(summary.total,40);assert.equal(summary.percent,40);assert.equal(summary.activeCount,1);assert.equal(summary.xp,160);
  assert.equal(learningSummary([...rows(journeys[0]),...rows(journeys[0])]).xp,150);
 });

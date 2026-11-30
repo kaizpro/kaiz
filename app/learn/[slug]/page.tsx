@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Compass } from "lucide-react";
 import { getChildren, getNode, getPath, getTopics, getTopicBySlug, topicHref } from "@/lib/learning/curriculum";
 import { roadmapForNode } from "@/lib/learning/navigation";
-import { journeysForTopic } from "@/lib/learning/journeys";
+import { roadmapHref, roadmapsForTopic } from "@/lib/learning/curriculum-v2";
 import { TopicRoadmapLink } from "@/components/learning/topic-roadmap-link";
 import styles from "@/components/learning/learning.module.css";
 import { ResourceCard } from "@/components/learning/resource-card";
@@ -30,7 +30,7 @@ export default async function TopicPage({ params }: Props) {
   const next = siblings[index + 1];
   const recommendedIds = [...new Set(path.flatMap((node) => node.prerequisites))];
   const recommendations = recommendedIds.map((id) => getNode(id)!).filter((node) => node.id !== topic.id);
-  const journeys = journeysForTopic(topic.id);
+  const roadmaps = roadmapsForTopic(topic.id);
 
   return (
     <section className={`${styles.page} ${styles.detail}`} aria-labelledby="topic-title">
@@ -75,7 +75,7 @@ export default async function TopicPage({ params }: Props) {
       <section className="mt-7 border-t pt-5" aria-label="Continue your journey">
         <h2 className="text-base font-bold">Connect this topic to your preparation</h2>
         <nav className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Roadmaps and community">
-          {journeys.length ? journeys.map(path => <Link key={path.level} href={`/roadmaps/${path.level}`} className="text-primary underline underline-offset-4">{path.title} roadmap</Link>) : <Link href="/roadmaps" className="text-primary underline underline-offset-4">Choose a roadmap</Link>}
+          {roadmaps.length ? roadmaps.map(path => <Link key={path.id} href={roadmapHref(path.id)} className="text-primary underline underline-offset-4">{path.title} roadmap</Link>) : <Link href="/roadmaps" className="text-primary underline underline-offset-4">Choose a roadmap</Link>}
           <Link href="/learn/topics" className="text-primary underline underline-offset-4">AI Topics inventory</Link>
           <Link href="/problems" className="text-primary underline underline-offset-4">Browse published problems</Link>
           <Link href="/discussions?category=help" className="text-primary underline underline-offset-4">Ask a question</Link>

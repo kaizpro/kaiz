@@ -9,6 +9,7 @@ assert.ok(['localhost','127.0.0.1'].includes(base.hostname));
 const {chromium}=await import(pathToFileURL(process.env.KAIZ_PLAYWRIGHT_MODULE).href);
 const load=loadTypescript();
 const {journeys}=load('lib/learning/journeys.ts');
+const {stages}=load('lib/learning/curriculum-v2/index.ts');
 const {courseFor,lessonHref}=load('lib/learning/course.ts');
 const {practiceLinkFor}=load('lib/learning/lesson-practice-links.ts');
 const output=process.env.KAIZ_SCREENSHOTS??'work/classic-roadmaps/final';await mkdir(output,{recursive:true});
@@ -27,7 +28,7 @@ try{
 
   const layout=async()=>{await page.evaluate(()=>document.fonts.ready);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`${width} ${theme} ${page.url()}`);};
   await go('/roadmaps');await layout();
-  for(const path of journeys){
+  for(const path of stages){
    const row=page.getByRole('region',{name:`${path.title} roadmap progress`});
    assert.equal(await row.getByRole('link').count(),1);
    assert.equal(await row.getByRole('button').count(),0);assert.equal(await row.getByText('Browse',{exact:true}).count(),0);
@@ -36,10 +37,10 @@ try{
    await row.scrollIntoViewIfNeeded();
    const region=await row.boundingBox();
    assert.equal(await link.evaluate((anchor, {x,y}) => document.elementFromPoint(x+12,y+12) === anchor, region),true,'entire row is clickable');
-   await link.focus();assert.notEqual(await link.evaluate(e=>getComputedStyle(e).outlineStyle),'none');await page.keyboard.press('Enter');await page.waitForURL(base.origin+`/roadmaps/${path.level}`);
+   await link.focus();assert.notEqual(await link.evaluate(e=>getComputedStyle(e).outlineStyle),'none');await page.keyboard.press('Enter');await page.waitForURL(base.origin+`/roadmaps/${path.id}`);
    await layout();await go('/roadmaps');
    await page.getByRole('region',{name:`${path.title} roadmap progress`}).click({position:{x:region.width/2,y:region.height/2}});
-   await page.waitForURL(base.origin+`/roadmaps/${path.level}`);await go('/roadmaps');
+   await page.waitForURL(base.origin+`/roadmaps/${path.id}`);await go('/roadmaps');
   }
   const menu=page.getByLabel('More navigation');
   const more=page.getByRole('navigation',{name:'More destinations'});
@@ -79,7 +80,7 @@ try{
   }
   // Repeat the historically intermittent reduced-motion desktop path.
   for(let i=0;i<3;i++){
-   await go('/roadmaps/beginner');await page.getByRole('link',{name:'Explore Skill Atlas',exact:true}).click();
+   await go('/roadmaps/beginner');await page.getByRole('link',{name:'Skill Atlas',exact:true}).click();
    await page.locator('[data-atlas-root]').waitFor();await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
    assert.deepEqual(await runningMotion(),[]);await layout();
   }

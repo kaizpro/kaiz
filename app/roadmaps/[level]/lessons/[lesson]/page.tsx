@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { courseFor, courseLessonFromSegment, courseProgress, lessonHref } from "@/lib/learning/course";
 import { getOwnLearningState } from "@/lib/data/learning-progress";
 import { lessonPresentation } from "@/lib/learning/lesson-presentation";
@@ -17,14 +17,25 @@ import classic from "@/components/learning/classic.module.css";
 import { beginnerPractice } from "@/lib/learning/beginner-practice";
 import { PracticeExercise } from "@/components/learning/practice-exercise";
 import { beginnerStep, beginnerNeighbors } from "@/lib/learning/beginner-learning";
+import { CurriculumLesson } from "@/components/learning/curriculum-v2";
+import { getUnitForRoute, unitHref } from "@/lib/learning/curriculum-v2";
 import { LessonPracticeActions } from "@/components/learning/lesson-practice-actions";
 type Props = { params: Promise<{level:string;lesson:string}> };
 export async function generateMetadata({params}:Props):Promise<Metadata> {
-  const {level,lesson}=await params;const value=courseLessonFromSegment(level,lesson);
+  const {level,lesson}=await params;
+  const unit=getUnitForRoute(level,lesson);
+  if(unit)return {title:unit.title,robots:{index:false,follow:true}};
+  const value=courseLessonFromSegment(level,lesson);
   return {title:value?`${value.lesson.number} ${value.lesson.topic.title} · ${value.path.title}`:"Lesson not found",robots:{index:false,follow:true}};
 }
 export default async function CourseLessonPage({params}:Props) {
-  const {level,lesson:segment}=await params;const value=courseLessonFromSegment(level,segment);if(!value)notFound();
+  const {level,lesson:segment}=await params;
+  const unit=getUnitForRoute(level,segment);
+  if(unit) {
+    if(level !== unit.storageRoadmap) redirect(unitHref(unit));
+    return <CurriculumLesson unit={unit} state={await getOwnLearningState()}/>;
+  }
+  const value=courseLessonFromSegment(level,segment);if(!value)notFound();
   const state=await getOwnLearningState();const {path,module,lesson}=value;const presentation=lessonPresentation(value);
   const beginnerContent = path.level === "beginner" || (path.level === "intermediate" && lesson.topic.id === "exploratory-analysis");
   const guided = beginnerContent ? beginnerStep(lesson.topic.id) : getLearningStep(lesson.topic.id);
@@ -42,8 +53,8 @@ export default async function CourseLessonPage({params}:Props) {
   </section>;
   const practiceActions = { topicId: lesson.topic.id, studyHref: `/learn/${lesson.topic.slug}`, completion };
   return <article className={`${styles.page} ${classic.lesson}`}>
-    <nav className={styles.actions} aria-label="Lesson context"><Link href={`/roadmaps/${level}`} className={styles.button}>{path.title} roadmap</Link><Link href={`/learn/${lesson.topic.slug}`} className={styles.button}>Learning Tree topic</Link></nav>
-    <header className={styles.header}><p className={styles.eyebrow}>{path.title} · Module {module.number} / {module.title}</p><h1>{lesson.number} {guided?.title ?? lesson.topic.title}</h1>{!guided && <p className="mt-2 text-muted-foreground">{lesson.topic.description}</p>}
+    <nav className={styles.actions} aria-label="Lesson context"><Link href={`/roadmaps/${level}?view=legacy`} className={styles.button}>Previous {path.title} roadmap</Link><Link href={`/roadmaps/${level}`} className={styles.button}>Current roadmap</Link><Link href={`/learn/${lesson.topic.slug}`} className={styles.button}>Learning Tree topic</Link></nav>
+    <header className={styles.header}><p className={styles.eyebrow}>Previous curriculum · {path.title} · Module {module.number} / {module.title}</p><h1>{lesson.number} {guided?.title ?? lesson.topic.title}</h1>{!guided && <p className="mt-2 text-muted-foreground">{lesson.topic.description}</p>}
       {ready&&<div className={styles.progress} aria-label="Lesson roadmap progress"><p>{progress.count}/{progress.total} lessons · {progress.percent}% · {progress.xp} Learning XP{completed?" · ✓ This lesson completed":""}</p><progress aria-label={`${path.title} completion`} value={progress.count} max={progress.total}/></div>}
     </header>
     <ClassicLessonContents path={path} lessonId={lesson.id} records={state.records} ready={ready}/>
@@ -54,7 +65,7 @@ export default async function CourseLessonPage({params}:Props) {
     </>}
     {guided && <details className={ioai.disclosure}><summary>Topic context</summary><p>{lesson.topic.description}</p><p>{path.title} · Module {module.number} / {module.title}</p><h3>Original module objectives</h3><ul>{presentation.objectives.map(text => <li key={text}>{text}</li>)}</ul><p>{presentation.practice}</p><LessonMaterials resources={lesson.topic.resources}/></details>}
     <AreaStudyNotes topicId={lesson.topic.id} profile={path.level}/>
-    {guided ? <details className={styles.details}><summary className={styles.button}>Other lessons in the existing {path.title} roadmap</summary><nav className={styles.actions} aria-label="Existing module navigation">{previous&&<Link className={styles.button} href={lessonHref(level,previous.id)}>← Previous in module · {previous.topic.title}</Link>}<Link className={styles.button} href={`/roadmaps/${level}`}>All {path.title} lessons</Link>{next&&<Link className={styles.button} href={lessonHref(level,next.id)}>Next in module · {next.topic.title} →</Link>}</nav></details> : <nav className={styles.actions} aria-label="Lesson navigation">{previous&&<Link className={styles.button} href={lessonHref(level,previous.id)}>← Previous · {previous.number} {previous.topic.title}</Link>}<Link className={styles.button} href={`/roadmaps/${level}`}>Back to roadmap</Link>{next&&<Link className={styles.button} href={lessonHref(level,next.id)}>Next · {next.number} {next.topic.title} →</Link>}</nav>}
-    <nav className={styles.actions} aria-label="Lesson sequence">{before && <Link className={styles.button} href={before.href}>← {before.title}</Link>}<Link className={styles.button} href={`/roadmaps/${level}`}>Back to roadmap</Link>{after && <Link className={styles.button} href={after.href}>{after.title} →</Link>}</nav>
+    {guided ? <details className={styles.details}><summary className={styles.button}>Other lessons in the existing {path.title} roadmap</summary><nav className={styles.actions} aria-label="Existing module navigation">{previous&&<Link className={styles.button} href={lessonHref(level,previous.id)}>← Previous in module · {previous.topic.title}</Link>}<Link className={styles.button} href={`/roadmaps/${level}?view=legacy`}>All {path.title} lessons</Link>{next&&<Link className={styles.button} href={lessonHref(level,next.id)}>Next in module · {next.topic.title} →</Link>}</nav></details> : <nav className={styles.actions} aria-label="Lesson navigation">{previous&&<Link className={styles.button} href={lessonHref(level,previous.id)}>← Previous · {previous.number} {previous.topic.title}</Link>}<Link className={styles.button} href={`/roadmaps/${level}?view=legacy`}>Back to roadmap</Link>{next&&<Link className={styles.button} href={lessonHref(level,next.id)}>Next · {next.number} {next.topic.title} →</Link>}</nav>}
+    <nav className={styles.actions} aria-label="Lesson sequence">{before && <Link className={styles.button} href={before.href}>← {before.title}</Link>}<Link className={styles.button} href={`/roadmaps/${level}?view=legacy`}>Back to roadmap</Link>{after && <Link className={styles.button} href={after.href}>{after.title} →</Link>}</nav>
   </article>;
 }

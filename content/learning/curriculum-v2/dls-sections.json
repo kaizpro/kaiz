@@ -1,0 +1,845 @@
+{
+  "semester1": [
+    {
+      "id": 651615,
+      "position": 1,
+      "title": "Организационная информация",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651615",
+      "lessons": [
+        {
+          "title": "О курсе",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191152"
+        },
+        {
+          "title": "Инструменты курса",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191154"
+        }
+      ]
+    },
+    {
+      "id": 651616,
+      "position": 2,
+      "title": "Введение в искусственный интеллект",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651616",
+      "lessons": [
+        {
+          "title": "Лекция, введение в ИИ. Михаил Бурцев",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191155"
+        }
+      ]
+    },
+    {
+      "id": 651617,
+      "position": 3,
+      "title": "Основы машинного обучения",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651617",
+      "lessons": [
+        {
+          "title": "Лекция. Введение в машинное обучение. ",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191157"
+        },
+        {
+          "title": "Семинар. Введение в ML. Pandas, Matplotlib, Sklearn.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191159"
+        },
+        {
+          "title": "Дополнительный семинар. Feature engineering: допглавы",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192671"
+        }
+      ]
+    },
+    {
+      "id": 651619,
+      "position": 4,
+      "title": "Домашнее задание. Основы машинного обучения",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651619",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Основы машинного обучения",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191161"
+        }
+      ]
+    },
+    {
+      "id": 651620,
+      "position": 5,
+      "title": " Линейные модели",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651620",
+      "lessons": [
+        {
+          "title": "Лекция. Линейные модели.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191162"
+        },
+        {
+          "title": "Семинар. Линейные модели.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191164"
+        },
+        {
+          "title": "Дополнительные материалы.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192672"
+        }
+      ]
+    },
+    {
+      "id": 651621,
+      "position": 6,
+      "title": "Домашнее задание. Линейные модели",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651621",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Линейные модели и методы оптимизации",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191165"
+        }
+      ]
+    },
+    {
+      "id": 651622,
+      "position": 7,
+      "title": "Композиции алгоритмов и выбор модели",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651622",
+      "lessons": [
+        {
+          "title": "Решающие деревья и композиции алгоритмов.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191168"
+        },
+        {
+          "title": "Допматериал. Метрики машинного обучения.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191170"
+        },
+        {
+          "title": "Семинар. Выбор моделей и цикл разработки.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191171"
+        }
+      ]
+    },
+    {
+      "id": 651623,
+      "position": 8,
+      "title": "Домашнее задание. Решение ML-соревнования",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651623",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Конкурс на kaggle",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191173"
+        }
+      ]
+    },
+    {
+      "id": 651624,
+      "position": 9,
+      "title": "Введение в нейронные сети",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651624",
+      "lessons": [
+        {
+          "title": "Лекция. Введение в нейронные сети. ",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191174"
+        },
+        {
+          "title": "Семинар. Введение в библиотеку Pytorch.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191175"
+        },
+        {
+          "title": "Дополнительные материалы к модулю",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191176"
+        },
+        {
+          "title": "Дополнительные материалы. Математика.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192673"
+        }
+      ]
+    },
+    {
+      "id": 651625,
+      "position": 10,
+      "title": "Сверточные нейросети",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651625",
+      "lessons": [
+        {
+          "title": "Лекция. Сверточные нейросети.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191177"
+        },
+        {
+          "title": "Семинар. Модули в PyTorch и CNN.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191178"
+        }
+      ]
+    },
+    {
+      "id": 651626,
+      "position": 11,
+      "title": "Домашнее задание. Сверточные и полносвязные нейросети",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651626",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Сверточные и полносвязные нейросети",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191179"
+        }
+      ]
+    },
+    {
+      "id": 651627,
+      "position": 12,
+      "title": "Продвинутое обучение нейросетей",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651627",
+      "lessons": [
+        {
+          "title": "Лекция. Продвинутое обучение нейронных сетей.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191180"
+        },
+        {
+          "title": "Семинар. Продвинутое обучение нейросетей.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191181"
+        }
+      ]
+    },
+    {
+      "id": 651628,
+      "position": 13,
+      "title": "Архитектуры CNN и Fine-Tuning",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651628",
+      "lessons": [
+        {
+          "title": "Лекция. Классификация изображений. Татьяна Гайнцева",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191182"
+        },
+        {
+          "title": "Семинар. Классификация изображений.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191183"
+        }
+      ]
+    },
+    {
+      "id": 651629,
+      "position": 14,
+      "title": "Домашнее задание. Архитектуры CNN и Fine-Tuning",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651629",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Классификация Симпсонов",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191184"
+        }
+      ]
+    },
+    {
+      "id": 651630,
+      "position": 15,
+      "title": "Семантическая сегментация",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651630",
+      "lessons": [
+        {
+          "title": "Лекция. Семантическая сегментация. Татьяна Гайнцева",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191185"
+        },
+        {
+          "title": "Семинар. Семантическая сегментация. Асель Ермекова",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191186"
+        },
+        {
+          "title": "Опционально: Семинар. Семантическая сегментация. Юрий Яровиков",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191187"
+        },
+        {
+          "title": "Открытая лекция. Задача интерактивной сегментации",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192674"
+        }
+      ]
+    },
+    {
+      "id": 651631,
+      "position": 16,
+      "title": "Домашнее задание. Сегментация изображений",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651631",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Сегментация изображений",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191188"
+        }
+      ]
+    },
+    {
+      "id": 651965,
+      "position": 17,
+      "title": "Дополнительный модуль. Основы области Explainable AI",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651965",
+      "lessons": [
+        {
+          "title": "Лекция. Основы области Explainable AI для моделей мо",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192675"
+        },
+        {
+          "title": "Семинар. Основы области Explainable AI для моделей мо",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192676"
+        }
+      ]
+    },
+    {
+      "id": 651632,
+      "position": 18,
+      "title": "Детекция объектов",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651632",
+      "lessons": [
+        {
+          "title": "Лекция. Детекция объектов.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191189"
+        },
+        {
+          "title": "Семинар. Детекция объектов.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191190"
+        }
+      ]
+    },
+    {
+      "id": 651633,
+      "position": 19,
+      "title": "Домашнее задание. Детекция объектов",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651633",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Детекция.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191191"
+        }
+      ]
+    },
+    {
+      "id": 651634,
+      "position": 20,
+      "title": "Генеративные модели и автоэнкодеры",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651634",
+      "lessons": [
+        {
+          "title": "Лекция. Автоэнкодеры. Нина Коновалова",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191192"
+        },
+        {
+          "title": "Семинар. Автоэнкодеры. Артём Ямалутдинов",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191193"
+        },
+        {
+          "title": "Опционально: Лекция. Автоэнкодеры. Никита Балаганский",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191194"
+        }
+      ]
+    },
+    {
+      "id": 651635,
+      "position": 21,
+      "title": "Домашнее задание. Автоэнкодеры",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651635",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Автоэнкодеры",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191195"
+        }
+      ]
+    },
+    {
+      "id": 651636,
+      "position": 22,
+      "title": "Генеративно-состязательные сети",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651636",
+      "lessons": [
+        {
+          "title": "Лекция. GANs",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191197"
+        },
+        {
+          "title": "Семинар (part 1) - введение в GANs",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191200"
+        },
+        {
+          "title": "Семинар (part 2). Инверсия StyleGAN-2",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191204"
+        }
+      ]
+    },
+    {
+      "id": 651639,
+      "position": 23,
+      "title": "Домашнее задание. Генеративно-состязательные сети",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651639",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Генеративно-состязательные модели",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191206"
+        }
+      ]
+    },
+    {
+      "id": 651640,
+      "position": 24,
+      "title": " Итоговый проект",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651640",
+      "lessons": [
+        {
+          "title": "Итоговый проект. Описание и форма сдачи",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191208"
+        }
+      ]
+    },
+    {
+      "id": 651641,
+      "position": 25,
+      "title": "Модуль для дополнительных баллов",
+      "exam": false,
+      "url": "https://stepik.org/course/272073/syllabus#section-651641",
+      "lessons": [
+        {
+          "title": "Урок для дополнительных баллов",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2191209"
+        }
+      ]
+    }
+  ],
+  "semester2": [
+    {
+      "id": 651909,
+      "position": 1,
+      "title": "Организационная информация",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651909",
+      "lessons": [
+        {
+          "title": "Организационная информация",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192498"
+        }
+      ]
+    },
+    {
+      "id": 651910,
+      "position": 2,
+      "title": "Введение в NLP. Эмбеддинги слов.",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651910",
+      "lessons": [
+        {
+          "title": "Лекция. Эмбеддинги слов. ",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192499"
+        },
+        {
+          "title": "Семинар. Обработка и классификация текстов",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192500"
+        }
+      ]
+    },
+    {
+      "id": 651911,
+      "position": 3,
+      "title": "Домашнее задание. Ранжирование текстов на основе эмбеддингов",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651911",
+      "lessons": [
+        {
+          "title": "Ранжирование текстов на основе эмбеддингов",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192501"
+        }
+      ]
+    },
+    {
+      "id": 651912,
+      "position": 4,
+      "title": "Рекуррентные нейронные сети (RNN)",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651912",
+      "lessons": [
+        {
+          "title": "Лекция. Рекуррентные нейронные сети. Татьяна Гайнцева",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192502"
+        },
+        {
+          "title": "Семинар. Классификация текста с помощью RNN. Антон Земеров",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192503"
+        }
+      ]
+    },
+    {
+      "id": 651913,
+      "position": 5,
+      "title": "Домашнее задание. Классификация текста с помощью RNN",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651913",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Классификация текста с помощью RNN",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192504"
+        }
+      ]
+    },
+    {
+      "id": 651914,
+      "position": 6,
+      "title": "Языковое моделирование",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651914",
+      "lessons": [
+        {
+          "title": "Лекция. Языковое моделирование. Антон Земеров",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192505"
+        },
+        {
+          "title": "Семинар. Языковое моделирование. Антон Земеров",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192506"
+        }
+      ]
+    },
+    {
+      "id": 651915,
+      "position": 7,
+      "title": "Домашнее задание. Языковое моделирование",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651915",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Языковое моделирование",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192507"
+        }
+      ]
+    },
+    {
+      "id": 651916,
+      "position": 8,
+      "title": "Машинный перевод и механизм Attention",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651916",
+      "lessons": [
+        {
+          "title": "Лекция. Машинный перевод и механизм Attention",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192508"
+        },
+        {
+          "title": "Семинар. Машинный перевод",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192509"
+        },
+        {
+          "title": "Дополнительные материалы",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192510"
+        }
+      ]
+    },
+    {
+      "id": 651917,
+      "position": 9,
+      "title": "Архитектура Transformer",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651917",
+      "lessons": [
+        {
+          "title": "Лекция. Attention и трансформер. Татьяна Гайнцева",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192511"
+        },
+        {
+          "title": "Семинар. Attention и трансформеры. Игорь Щукин",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192512"
+        },
+        {
+          "title": "Дополнительные материалы",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192513"
+        }
+      ]
+    },
+    {
+      "id": 651918,
+      "position": 10,
+      "title": "Предобучение и дообучение языковых моделей",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651918",
+      "lessons": [
+        {
+          "title": "Лекция. Предобучение и файнтьюнинг LM. Антон Земеров",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192514"
+        },
+        {
+          "title": "Семинар. Файнтьюнинг BART для суммаризации. Антон Земеров",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192515"
+        }
+      ]
+    },
+    {
+      "id": 651919,
+      "position": 11,
+      "title": "Домашнее задание. Предобучение и дообучение языковых моделей",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651919",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Трансформеры",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192516"
+        }
+      ]
+    },
+    {
+      "id": 651920,
+      "position": 12,
+      "title": "От GPT до GPT-3. Zero-shot Learning.",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651920",
+      "lessons": [
+        {
+          "title": "Лекция. GPT-модели",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192517"
+        }
+      ]
+    },
+    {
+      "id": 651921,
+      "position": 13,
+      "title": "GPT-2, GPT-3, RAG",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651921",
+      "lessons": [
+        {
+          "title": "Лекция. GPT2 и далее",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192518"
+        },
+        {
+          "title": "Семинар. RAG",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192519"
+        }
+      ]
+    },
+    {
+      "id": 651922,
+      "position": 14,
+      "title": "Домашнее задание. RAG",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651922",
+      "lessons": [
+        {
+          "title": "Домашнее задание. RAG",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192520"
+        }
+      ]
+    },
+    {
+      "id": 651923,
+      "position": 15,
+      "title": "Интерпретируемость трансформеров",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651923",
+      "lessons": [
+        {
+          "title": "Лекция. Интерпретируемость трансформеров.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192521"
+        },
+        {
+          "title": "Семинар. Интерпретируемость трансформеров.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192522"
+        }
+      ]
+    },
+    {
+      "id": 651924,
+      "position": 16,
+      "title": "Детекция сгенерированных текстов",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651924",
+      "lessons": [
+        {
+          "title": "Лекция. Детекция сгенерированных текстов.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192523"
+        },
+        {
+          "title": "Семинар. Детекция сгенерированных текстов.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192524"
+        }
+      ]
+    },
+    {
+      "id": 651925,
+      "position": 17,
+      "title": "Домашнее задание. Детекция сгенерированных текстов.",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651925",
+      "lessons": [
+        {
+          "title": "Домашнее задание. Детекция сгенерированных текстов.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192525"
+        }
+      ]
+    },
+    {
+      "id": 651926,
+      "position": 18,
+      "title": "Дополнительный модуль. Работа с Yandex Cloud",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651926",
+      "lessons": [
+        {
+          "title": "Введение. Что такое Yandex Datasphere",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192526"
+        },
+        {
+          "title": "Домашнее задание. Ранжирование на основе Yandex Embeddings",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192527"
+        },
+        {
+          "title": "Домашнее задание. Машинный перевод в Yandex Translate",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192528"
+        },
+        {
+          "title": "Лонгрид. Особенности эксплуатации GPT-моделей в облаке.",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192529"
+        },
+        {
+          "title": "Лонгрид. До-обучение Yandex GPT и LLaMA",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192530"
+        },
+        {
+          "title": "Домашнее задание. Извлечение именованных сущностей с помощью LLM",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192531"
+        },
+        {
+          "title": "Лонгрид. RAG на основе YandexGPT ",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192532"
+        }
+      ]
+    },
+    {
+      "id": 651927,
+      "position": 19,
+      "title": "Дополнительный модуль. LLM-Агенты",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651927",
+      "lessons": [
+        {
+          "title": "Открытая лекция. LLM-агенты",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192533"
+        }
+      ]
+    },
+    {
+      "id": 651928,
+      "position": 20,
+      "title": "Итоговый проект",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651928",
+      "lessons": [
+        {
+          "title": "Итоговый проект. Описание и форма сдачи",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192534"
+        }
+      ]
+    },
+    {
+      "id": 651929,
+      "position": 21,
+      "title": "Модуль для дополнительных баллов",
+      "exam": false,
+      "url": "https://stepik.org/course/272087/syllabus#section-651929",
+      "lessons": [
+        {
+          "title": "Урок для дополнительных баллов",
+          "isPublic": false,
+          "url": "https://stepik.org/lesson/2192607"
+        }
+      ]
+    }
+  ]
+}

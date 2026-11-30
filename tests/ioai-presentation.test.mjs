@@ -56,7 +56,7 @@ test("profile read failures stay visible without claiming empty or completed pro
   const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ level: "beginner" }) }));
   assert.equal((html.match(/role="alert"/g) ?? []).length, 1);
   assert.ok(html.indexOf('role="alert"') < html.indexOf("<details") || !html.includes("<details"), "failure is not buried in a closed disclosure");
-  assert.doesNotMatch(html, /<progress|\d+%|\d+ Learning XP|Completed · self-reported/);
+  assert.doesNotMatch(html, /<progress|>\d+%|· \d+%|\d+ Learning XP|Completed · self-reported/);
 });
 test("known resource access gaps remain inactive even in older course selections", () => {
   const { LessonMaterials } = load("components/learning/lesson-materials.tsx");

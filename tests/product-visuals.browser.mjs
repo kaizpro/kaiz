@@ -18,7 +18,7 @@ try{
    assert.equal(await page.locator('main h1').count(),1);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${route} ${width} ${theme}`);
    if(route==='/roadmaps'){
-    for(const level of ['Beginner','Intermediate','Advanced']){
+    for(const level of ['Foundation','Beginner','Intermediate','Advanced']){
      const link=page.getByRole('region',{name:`${level} roadmap progress`}).getByRole('link');
      await page.keyboard.press('Tab');await link.focus();assert.notEqual(await link.evaluate(e=>getComputedStyle(e).outlineStyle),'none');
      await link.hover();assert.equal(await link.evaluate(e=>getComputedStyle(e).transform),'none','reduced motion disables card movement');

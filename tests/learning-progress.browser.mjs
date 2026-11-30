@@ -18,7 +18,7 @@ try{
   await context.route('**/*',r=>new URL(r.request().url()).origin===base.origin&&['GET','HEAD'].includes(r.request().method())?r.continue():r.abort());
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   for(const size of [100,200])for(const path of journeys){
-   assert.equal((await page.goto(base.origin+'/roadmaps/'+path.level)).status(),200);
+   assert.equal((await page.goto(base.origin+'/roadmaps/'+path.level+'?view=legacy')).status(),200);
    await page.evaluate(value=>document.documentElement.style.fontSize=value+'%',size);
    const units=page.locator('details[data-course-module]');assert.equal(await units.count(),4);
    for(const unit of await units.all())if(await unit.getAttribute('open')===null)await unit.locator(':scope > summary').click();
@@ -39,8 +39,8 @@ try{
    const disclosure=page.getByText('About these resources',{exact:true});await disclosure.focus();await page.keyboard.press('Enter');assert.ok(await disclosure.evaluate(el=>el.parentElement.open));
    if(size===100){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:join(output,`lesson-${path.level}-${width}-${theme}.png`),fullPage:true});}
    await page.reload();assert.equal(await page.getByRole('button',{name:/Mark completed/}).count(),0);
-   await page.getByRole('link',{name:path.title+' roadmap',exact:true}).click();
-   await page.waitForURL(base.origin+'/roadmaps/'+path.level);
+   await page.getByRole('link',{name:'Previous '+path.title+' roadmap',exact:true}).click();
+   await page.waitForURL(base.origin+'/roadmaps/'+path.level+'?view=legacy');
    await page.getByRole('link',{name:'Sign in to save progress',exact:true}).waitFor();
    assert.equal(new URL(page.url()).pathname,'/roadmaps/'+path.level);
   }

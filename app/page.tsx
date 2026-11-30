@@ -3,9 +3,7 @@ import { Suspense } from "react";
 import { AtlasEntry } from "@/components/atlas-entry";
 import { HomeCompetitions, HomeDiscussions, HomePractice } from "@/components/home-discovery";
 import { getOwnLearningState } from "@/lib/data/learning-progress";
-import { journeys } from "@/lib/learning/journeys";
-import { recommendedAtlasLesson } from "@/lib/learning/ioai-navigation";
-import { getLearningStep } from "@/lib/learning/learning-steps";
+import { recommendedStageUnit, stages, unitHref } from "@/lib/learning/curriculum-v2";
 
 export const metadata: Metadata = {
   title: { absolute: "KAIZ · Train for AI olympiads" },
@@ -14,12 +12,13 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const { user, records, error } = await getOwnLearningState();
-  const paths = journeys.map(({ level, title }) => {
-    const lesson = recommendedAtlasLesson(level, records, Boolean(user && !error));
+  const paths = stages.map(({ id: level, title }) => {
+    const lesson = recommendedStageUnit(level, user && !error ? records : []);
     return {
       level, title,
-      lesson: lesson ? getLearningStep(lesson.topic.id)?.title ?? lesson.topic.title : null,
-      href: lesson?.href ?? `/roadmaps/${level}`,
+      lesson: lesson?.title ?? null,
+      href: lesson ? unitHref(lesson) : `/roadmaps/${level}`,
+      mapHref: level === "foundation" ? "/learn?track=coding-ai" : `/roadmaps/${level}?view=map`,
     };
   });
   return <div className="atlas-page"><div className="atlas-frame">

@@ -1,0 +1,468 @@
+[
+  {
+    "key": "A",
+    "id": "1v6LvUmi02gX8RrzIuzNbmF5pnCgMBFiCVZedFwCC65g",
+    "title": "Prep for IOAI Gold",
+    "sheet": "Лист1",
+    "populatedCells": 63,
+    "uniqueOriginalUrls": 22,
+    "assignments": {
+      "C3": {
+        "resources": [
+          "andrew-ng"
+        ]
+      },
+      "D3": {
+        "resources": [
+          "kaggle-intro-to-machine-learning"
+        ]
+      },
+      "E3": {
+        "resources": [
+          "kaggle-intermediate-machine-learning"
+        ]
+      },
+      "F3": {
+        "resources": [
+          "kaggle-data-visualization"
+        ]
+      },
+      "G3": {
+        "resources": [
+          "kaggle-time-series"
+        ]
+      },
+      "H3": {
+        "resources": []
+      },
+      "F4": {
+        "resources": [
+          "kaggle-feature-engineering"
+        ]
+      },
+      "B7": {
+        "resources": [
+          "khan-limits",
+          "khan-derivatives-1"
+        ]
+      },
+      "C7": {
+        "resources": [
+          "khan-derivatives-2"
+        ]
+      },
+      "D7": {
+        "resources": [
+          "khan-derivatives-analysis"
+        ]
+      },
+      "E7": {
+        "resources": [
+          "khan-multi-derivatives"
+        ]
+      },
+      "F7": {
+        "resources": [
+          "khan-multi-applications"
+        ]
+      },
+      "G7": {
+        "resources": [
+          "khan-multi-applications"
+        ]
+      },
+      "B8": {
+        "resources": [
+          "calculus-3b1b"
+        ]
+      },
+      "C8": {
+        "resources": [
+          "khan-derivatives-context"
+        ]
+      },
+      "D8": {
+        "resources": [
+          "khan-multi-functions"
+        ]
+      },
+      "B9": {
+        "resources": [
+          "linear-3b1b"
+        ]
+      },
+      "B12": {
+        "resources": [
+          "stepik-python"
+        ]
+      },
+      "C12": {
+        "resources": [
+          "kaggle-python"
+        ]
+      },
+      "D12": {
+        "resources": [
+          "numpy-keith",
+          "pandas-keith"
+        ]
+      },
+      "E12": {
+        "resources": [
+          "leetcode-pandas"
+        ]
+      },
+      "F12": {
+        "resources": [
+          "leetcode-pandas"
+        ]
+      },
+      "D13": {
+        "resources": [
+          "kaggle-pandas"
+        ]
+      }
+    },
+    "sourceNotes": {
+      "historicalDateCells": "B1:K1",
+      "instructions": "B17:B20",
+      "goals": "D17:D18",
+      "expectedResults": "D21:D24"
+    }
+  },
+  {
+    "key": "B",
+    "id": "1kWZ9_5tsj1GjHygU0-IDvtDroL4BcSuKfA-eYPxekek",
+    "title": "summer plan",
+    "sheet": "Лист1",
+    "populatedCells": 100,
+    "uniqueOriginalUrls": 26,
+    "assignments": {
+      "B3": {
+        "resources": [
+          "teach-in"
+        ]
+      },
+      "C3": {
+        "resources": [
+          "teach-in"
+        ]
+      },
+      "D3": {
+        "resources": [
+          "khan-ap"
+        ]
+      },
+      "E3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "F3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "G3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "H3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "I3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "J3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "K3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "L3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "M3": {
+        "resources": [
+          "mit-single"
+        ]
+      },
+      "B5": {
+        "resources": [
+          "stepik-python-summer"
+        ]
+      },
+      "C5": {
+        "resources": [
+          "stepik-python-summer"
+        ]
+      },
+      "D5": {
+        "resources": [
+          "numpy-ru"
+        ]
+      },
+      "E5": {
+        "resources": [
+          "pandas-ru"
+        ]
+      },
+      "F5": {
+        "resources": [
+          "andrew-ng"
+        ]
+      },
+      "G5": {
+        "resources": [
+          "micrograd-video"
+        ]
+      },
+      "H5": {
+        "resources": [
+          "central-university"
+        ]
+      },
+      "I5": {
+        "resources": [
+          "central-university"
+        ]
+      },
+      "J5": {
+        "resources": [
+          "central-university"
+        ]
+      },
+      "K5": {
+        "resources": [
+          "pytorch-paid"
+        ]
+      },
+      "L5": {
+        "resources": []
+      },
+      "C6": {
+        "resources": [
+          "kaggle-python"
+        ]
+      },
+      "D6": {
+        "resources": [
+          "numpy-100"
+        ]
+      },
+      "E6": {
+        "resources": [
+          "kaggle-pandas"
+        ]
+      },
+      "F6": {
+        "resources": [
+          "kaggle-intro-to-machine-learning"
+        ]
+      },
+      "G6": {
+        "resources": [
+          "central-university"
+        ]
+      },
+      "H6": {
+        "resources": [
+          "deep-ml"
+        ]
+      },
+      "I6": {
+        "resources": [
+          "deep-ml"
+        ]
+      },
+      "J6": {
+        "resources": [
+          "deep-ml"
+        ]
+      },
+      "D7": {
+        "resources": []
+      },
+      "F7": {
+        "resources": [
+          "kaggle-intermediate-machine-learning"
+        ]
+      },
+      "G7": {
+        "resources": [
+          "deep-ml"
+        ]
+      },
+      "N3": {
+        "resources": [
+          "mit-vectors"
+        ]
+      },
+      "O3": {
+        "resources": [
+          "mit-vectors"
+        ]
+      },
+      "P3": {
+        "resources": [
+          "mit-vectors"
+        ]
+      },
+      "Q3": {
+        "resources": [
+          "mit-partial"
+        ]
+      },
+      "N5": {
+        "resources": []
+      },
+      "O8": {
+        "resources": [
+          "dls-1"
+        ]
+      },
+      "P8": {
+        "resources": []
+      },
+      "Q8": {
+        "resources": []
+      },
+      "T8": {
+        "resources": [
+          "dls-2"
+        ]
+      },
+      "U8": {
+        "resources": []
+      },
+      "V8": {
+        "resources": []
+      },
+      "O9": {
+        "resources": [
+          "stanford-cv"
+        ]
+      },
+      "P9": {
+        "resources": []
+      },
+      "Q9": {
+        "resources": []
+      },
+      "T9": {
+        "resources": [
+          "ysda-nlp"
+        ]
+      },
+      "U9": {
+        "resources": []
+      },
+      "V9": {
+        "resources": []
+      },
+      "O10": {
+        "resources": [
+          "cv-gml"
+        ]
+      },
+      "P10": {
+        "resources": []
+      },
+      "Q10": {
+        "resources": []
+      },
+      "T10": {
+        "resources": [
+          "stanford-nlp"
+        ]
+      },
+      "U10": {
+        "resources": []
+      },
+      "V10": {
+        "resources": []
+      },
+      "O11": {
+        "resources": [
+          "ysda-cv"
+        ]
+      },
+      "P11": {
+        "resources": []
+      },
+      "Q11": {
+        "resources": []
+      },
+      "T11": {
+        "resources": [
+          "voita-nlp"
+        ]
+      },
+      "U11": {
+        "resources": []
+      },
+      "V11": {
+        "resources": []
+      }
+    },
+    "sourceNotes": {
+      "monthCells": [
+        "B1",
+        "F1",
+        "J1",
+        "N1",
+        "R1"
+      ],
+      "historicalWeekCells": "B2:Y2",
+      "phaseHeading": "N5"
+    },
+    "resourceRoles": {
+      "O8": {
+        "theory": true,
+        "practice": true
+      },
+      "O9": {
+        "theory": true,
+        "practice": true,
+        "practiceType": "assignments"
+      },
+      "O10": {
+        "theory": true,
+        "practice": false
+      },
+      "O11": {
+        "theory": false,
+        "practice": true,
+        "practiceType": "homework"
+      },
+      "T8": {
+        "theory": true,
+        "practice": true
+      },
+      "T9": {
+        "theory": true,
+        "practice": true
+      },
+      "T10": {
+        "theory": true,
+        "practice": true,
+        "practiceType": "assignments"
+      },
+      "T11": {
+        "theory": true,
+        "practice": true
+      }
+    }
+  }
+]

@@ -74,11 +74,12 @@ try {
       if(await active.count())assert.equal(await active.evaluate(path=>{const svg=path.ownerSVGElement.getBoundingClientRect(),end=path.getPointAtLength(path.getTotalLength()),panel=document.querySelector('[data-atlas-branch]').getBoundingClientRect();return Math.abs(svg.x+end.x-(panel.x+panel.width/2))<2&&Math.abs(svg.y+end.y-panel.top)<2;}),true,'expanded branch anchor');
     }
     await go("/roadmaps"); await layout();
-    assert.equal(await page.locator('section[aria-label$="roadmap progress"]').count(), 3);
+    assert.equal(await page.locator('section[aria-label$="roadmap progress"]').count(), 4);
     assert.equal(await page.locator("[data-entry-profile], main details, [data-path-area]").count(), 0, "classic entry stays compact, not map/card-first");
     await screenshot("A-landing");
     await page.getByRole('link',{name:'Start Beginner roadmap',exact:true}).focus(); await page.keyboard.press("Enter");
     await page.waitForURL(url => url.pathname === "/roadmaps/beginner"); await layout();
+    await go("/roadmaps/beginner?view=legacy");
     assert.equal(await page.locator("[data-course-module]").count(), 4);
     const start = page.locator('[data-classic-next]');
     assert.equal(await start.isVisible(), true);
@@ -139,7 +140,7 @@ try {
       }
       await layout();
       if (index === 0) {
-        await page.getByRole("navigation", { name: "Lesson context" }).getByRole("link", { name: "Beginner roadmap", exact: true }).click();
+        await page.getByRole("navigation", { name: "Lesson context" }).getByRole("link", { name: "Previous Beginner roadmap", exact: true }).click();
         await page.waitForURL(url => url.pathname === '/roadmaps/beginner');
         await page.getByRole("list", { name: "Module 1 lessons" }).getByRole("link", { name: /Python Basics/ }).click();
         await page.locator("#next a").waitFor();
@@ -148,7 +149,7 @@ try {
     }
     await page.waitForURL("**/roadmaps/beginner");
     for (const [profile, title] of [["intermediate", "NumPy"], ["advanced", "Validation Strategies"]]) {
-      await go("/roadmaps/beginner"); await page.getByRole("navigation", { name: "Roadmap levels" }).getByRole("link", { name: new RegExp(profile, "i") }).click();
+      await go("/roadmaps/beginner?view=legacy"); await page.getByRole("navigation", { name: "Roadmap levels" }).getByRole("link", { name: new RegExp(profile, "i") }).click();
       await page.waitForURL(url => url.pathname === "/roadmaps/" + profile);
       assert.ok((await page.locator('[data-classic-next]').innerText()).includes('Start learning'));
       await page.locator('[data-classic-next]').click();
@@ -159,11 +160,11 @@ try {
     }
     for (let area = 1; area <= 6; area++) {
       await go("/roadmaps/beginner?area=" + area);
-      await page.getByRole('heading',{name:'Beginner AI Olympiad Roadmap',exact:true}).waitFor(); await layout();
+      await page.getByRole('heading',{name:'Previous Beginner roadmap',exact:true}).waitFor(); await layout();
       await go("/roadmaps/beginner?view=map&area=" + area);
       await page.locator("#area-heading").waitFor(); await layout();await pathGeometry();
     }
-    await go('/roadmaps/beginner');await page.getByRole('link',{name:'Explore Skill Atlas',exact:true}).click();
+    await go('/roadmaps/beginner');await page.getByRole('link',{name:'Skill Atlas',exact:true}).click();
     await page.waitForURL(url=>url.searchParams.get('view')==='map');await pathGeometry();await screenshot('E-skill-atlas');
     await page.getByRole('link',{name:/^Explore Python/}).click();await pathGeometry();
     await page.getByRole('link',{name:'Collapse Python lessons',exact:true}).focus();await page.keyboard.press('Enter');
