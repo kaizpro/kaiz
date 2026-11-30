@@ -1,5 +1,7 @@
 # KAIZ Curriculum 2.0
 
+See the [final educational and release review](curriculum-v2-final-review.md) for current readiness counts, verification, and source maintenance.
+
 ## Founder review
 
 Curriculum 2.0 replaces the default 40-lesson roadmap with 91 units. Four stages guide students from Python to independently evaluated AI models. Mathematics continues in parallel. Advanced includes both Deep Learning School semesters and dedicated Computer Vision and NLP views. Each unit separates study, practice, and a self-check. The directory offers four starting profiles and students can open any unit at any time.

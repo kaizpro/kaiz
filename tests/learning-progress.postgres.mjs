@@ -28,6 +28,11 @@ try{
    await client.query("insert into auth.users(id,email) values($1,'existing@example.test')",[historicalUser]);
    await client.query("set role authenticated; select set_config('request.jwt.claim.sub','92000000-0000-4000-8000-000000000002',false); select public.set_learning_completion('beginner','python-algebra:python-fundamentals',true); reset role");
   }
+  if(currentCurriculum){
+   await client.query("set role authenticated");
+   await assert.rejects(client.query("select public.set_learning_completion('foundation','v2:python-basics',true)"),{code:'22023'});
+   await client.query("reset role");
+  }
   const historical=currentCurriculum?await readLegacy():null;
   await client.query(await readFile('supabase/migrations/'+file,'utf8'));
   if(historical)assert.deepEqual(await readLegacy(),historical,'The additive migration preserves pre-existing rows and timestamps');
@@ -59,6 +64,6 @@ try{
   assert.equal((await client.query('select count(*)::int as n from public.learning_progress where completed_at is not null')).rows[0].n,0,'Undo persists to the other session');
   await Promise.all([client.query(complete),second.query(complete)]);assert.equal((await read()).n,1);
  }finally{await second.end();}
- console.log(JSON.stringify({status:'PASS',version,assertions,registryLessons:actual.length,persistenceNewConnection:true,concurrentRetryAndUndo:true,migrations:files.length,productionAccess:false,managedAuthOrStorageVerified:false}));
+ console.log(JSON.stringify({status:'PASS',version,assertions,registryLessons:actual.length,persistenceNewConnection:true,concurrentRetryAndUndo:true,unmigratedV2WriteRejected:true,migrations:files.length,productionAccess:false,managedAuthOrStorageVerified:false}));
 }catch(error){console.error(JSON.stringify({status:'FAIL',type:error.name,sqlState:error.code??null,message:error.message}));process.exitCode=1;}
 finally{if(client)await client.end();await pg.stop();}

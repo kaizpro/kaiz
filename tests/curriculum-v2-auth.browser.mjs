@@ -33,11 +33,14 @@ try {
   browser=await chromium.launch({executablePath:process.env.KAIZ_CHROMIUM,headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   const unit=unitHref(getUnit("dls-cnn"));
-  await page.goto(new URL(`/auth/login?next=${encodeURIComponent(unit)}`,base).href);
-  await page.getByLabel("Email",{exact:false}).fill(owner.email);
-  await page.getByLabel("Password",{exact:true}).fill(owner.password);
-  await page.getByRole("button",{name:"Sign in",exact:true}).click();
-  await page.waitForURL(url=>decodeURIComponent(url.pathname)===decodeURIComponent(unit));
+  async function signIn(origin,path){
+    await page.goto(new URL(`/auth/login?next=${encodeURIComponent(path)}`,origin).href);
+    await page.getByLabel("Email",{exact:false}).fill(owner.email);
+    await page.getByLabel("Password",{exact:true}).fill(owner.password);
+    await page.getByRole("button",{name:"Sign in",exact:true}).click();
+    await page.waitForURL(url=>decodeURIComponent(url.pathname)===decodeURIComponent(path));
+  }
+  await signIn(base,unit);
   const mark=page.getByRole("button",{name:/Mark completed/}),undo=page.getByRole("button",{name:/Undo completion/});
   await mark.click();
   await undo.waitFor();
@@ -61,9 +64,35 @@ try {
   await page.goto(new URL("/dashboard",base).href);
   await page.getByRole("heading",{name:"My learning",exact:true}).waitFor();
   await page.getByText("20 Learning XP",{exact:true}).waitFor();
+  const header=page.locator("header").filter({has:page.locator(".atlas-inline-account")});
+  await header.locator(".atlas-inline-account").getByRole("button",{name:"Sign out"}).waitFor();
+  await page.getByText("Core units logged",{exact:true}).waitFor();
+  await page.getByText("Extended units logged",{exact:true}).waitFor();
   await page.getByText("Previous curriculum · 1 completed · 10 Learning XP",{exact:true}).click();
   await page.getByRole("link",{name:"Beginner · Python fundamentals",exact:false}).waitFor();
-  if(process.env.KAIZ_SCREENSHOTS)await page.screenshot({path:join(process.env.KAIZ_SCREENSHOTS,"my-learning-authenticated.png"),fullPage:true,animations:"disabled"});
+  assert.ok(await page.evaluate(()=>window.scrollY)>0,"Opening the off-screen disclosure scrolls the viewport");
+  assert.equal(Math.round((await header.boundingBox()).y),0,"The sticky header stays at the viewport top while scrolled");
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+  await page.waitForFunction(()=>window.scrollY===0);
+  await page.mouse.move(0,0);
+  assert.equal(Math.round((await header.boundingBox()).y),0,"Restored viewport starts with the header");
+  if(process.env.KAIZ_SCREENSHOTS){
+    await page.screenshot({path:join(process.env.KAIZ_SCREENSHOTS,"my-learning-authenticated.png"),fullPage:true,animations:"disabled"});
+    await page.screenshot({path:join(process.env.KAIZ_SCREENSHOTS,"my-learning-viewport.png"),animations:"disabled"});
+  }
+  const legacyBase=process.env.KAIZ_LEGACY_URL && new URL(process.env.KAIZ_LEGACY_URL);
+  if(legacyBase){
+    assert.ok(["localhost","127.0.0.1"].includes(legacyBase.hostname));
+    await signIn(legacyBase,"/dashboard");
+    await page.getByText("10 Learning XP",{exact:true}).first().waitFor();
+    assert.equal(await page.getByText("20 Learning XP",{exact:true}).count(),0,"Legacy UI counts the 40 legacy identities only");
+    const lesson="/roadmaps/beginner/lessons/python-algebra%3Apython-functions";
+    await page.goto(new URL(lesson,legacyBase).href);
+    await mark.click();
+    await undo.waitFor();
+    await undo.click();
+    await mark.waitFor();
+  }
   await page.goto(new URL(unit,base).href);
   await undo.click();
   await mark.waitFor();
@@ -72,7 +101,21 @@ try {
   await page.goto(new URL("/dashboard",base).href);
   assert.equal(await page.getByText("20 Learning XP",{exact:true}).count(),0);
   await page.getByText("Previous curriculum · 1 completed · 10 Learning XP",{exact:true}).waitFor();
-  console.log(JSON.stringify({status:"PASS",temporaryUsers:users.length,legacyXp:true,completionUndo:true,canonicalSpecializationXp:true,privateReadIsolation:true}));
+  for(const [id,track] of [["python-basics","foundation"],["khan-limits","mathematics"],["dls-embeddings","nlp"]]){
+    const lesson=getUnit(id);
+    const href=unitHref(lesson);
+    await page.goto(new URL(track==="nlp"?href.replace("/advanced/","/nlp/"):href,base).href);
+    assert.equal(decodeURIComponent(new URL(page.url()).pathname),decodeURIComponent(href));
+    await mark.click();
+    await undo.waitFor();
+    const saved=await owner.client.from("learning_progress").select("roadmap_id,completed_at").eq("lesson_id",`v2:${id}`).single();
+    assert.ifError(saved.error);
+    assert.equal(saved.data.roadmap_id,lesson.storageRoadmap);
+    assert.ok(saved.data.completed_at);
+    await undo.click();
+    await mark.waitFor();
+  }
+  console.log(JSON.stringify({status:"PASS",temporaryUsers:users.length,legacyXp:true,completionUndo:true,canonicalSpecializationXp:true,foundationAndMathematics:true,privateReadIsolation:true,settledHeader:true,oldApplication:Boolean(legacyBase)}));
 } finally {
   if(browser)await browser.close();
   for(const user of users)assert.ifError((await admin.auth.admin.deleteUser(user.id)).error);

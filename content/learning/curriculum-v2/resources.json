@@ -776,5 +776,77 @@
     "coverage": "Practice by topic.",
     "exercises": "Public task archive.",
     "reviewed": "2026-11-30"
+  },
+  {
+    "id": "python-tutorial",
+    "title": "The Python Tutorial",
+    "url": "https://docs.python.org/3/tutorial/",
+    "publisher": "Python Software Foundation",
+    "language": "English",
+    "status": "content-inspected",
+    "access": "Free public material",
+    "coverage": "Python literals, control flow, functions and collections.",
+    "exercises": "Examples and local programming practice.",
+    "reviewed": "2026-11-30"
+  },
+  {
+    "id": "jupyterlite",
+    "title": "Try JupyterLab",
+    "url": "https://jupyter.org/try-jupyter/lab/",
+    "publisher": "Project Jupyter",
+    "language": "English",
+    "status": "content-inspected",
+    "access": "Free public material",
+    "coverage": "Public browser-based JupyterLab demo.",
+    "exercises": "Run and restart a small Python notebook.",
+    "reviewed": "2026-11-30"
+  },
+  {
+    "id": "numpy-guide",
+    "title": "NumPy: the absolute basics for beginners",
+    "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+    "publisher": "NumPy",
+    "language": "English",
+    "status": "content-inspected",
+    "access": "Free public material",
+    "coverage": "Covers array construction, indexing, axes, aggregation and broadcasting.",
+    "exercises": "Runnable examples and NumPy 100 practice.",
+    "reviewed": "2026-11-30"
+  },
+  {
+    "id": "pandas-guide",
+    "title": "pandas getting-started tutorials",
+    "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html",
+    "publisher": "pandas",
+    "language": "English",
+    "status": "content-inspected",
+    "access": "Free public material",
+    "coverage": "Covers tabular I/O, selecting, deriving columns, summary statistics, reshaping and combining tables.",
+    "exercises": "Worked examples for independent checks.",
+    "reviewed": "2026-11-30"
+  },
+  {
+    "id": "google-mlcc",
+    "title": "Machine Learning Crash Course",
+    "url": "https://developers.google.com/machine-learning/crash-course",
+    "publisher": "Google for Developers",
+    "language": "English",
+    "status": "content-inspected",
+    "access": "Free public material",
+    "coverage": "Covers linear regression, logistic regression, thresholds and generalization.",
+    "exercises": "Public explanations and exercises.",
+    "reviewed": "2026-11-30"
+  },
+  {
+    "id": "seaborn-guide",
+    "title": "seaborn user guide and tutorial",
+    "url": "https://seaborn.pydata.org/tutorial.html",
+    "publisher": "seaborn",
+    "language": "English",
+    "status": "content-inspected",
+    "access": "Free public material",
+    "coverage": "Covers distributions, relationships and categorical data.",
+    "exercises": "Runnable example plots with public example datasets.",
+    "reviewed": "2026-11-30"
   }
 ]

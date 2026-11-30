@@ -30,7 +30,7 @@ export function RoadmapProgressList({ records, signedIn, error, includeMathemati
           {ready ? <div id={`roadmap-${path.id}-progress`}>
             <p className={styles.progressLabel}><span>{progress.count} / {progress.total} units completed</span><strong>{progress.percent}%</strong></p>
             <progress className={styles.bar} max={progress.total} value={progress.count} aria-label={`${path.title} completion`}/>
-            <p className={styles.status}>{progress.count * 10} Learning XP</p>
+            <p className={styles.status}>{progress.coreCount} / {progress.coreTotal} core · {progress.extendedCount} / {progress.extendedTotal} extended · {progress.count * 10} Learning XP</p>
           </div> : <span className={styles.status}>{error ? "Progress unavailable" : path.description}</span>}
           <Link className={`${product.action} ${styles.rowDirection}`} href={href} prefetch={false}
             aria-label={`${action} ${path.title} roadmap`} aria-describedby={ready ? `roadmap-${path.id}-progress` : undefined}>

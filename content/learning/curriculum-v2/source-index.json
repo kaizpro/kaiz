@@ -10,117 +10,140 @@
       "C3": {
         "resources": [
           "andrew-ng"
-        ]
+        ],
+        "scope": "Full Andrew Ng playlist"
       },
       "D3": {
         "resources": [
           "kaggle-intro-to-machine-learning"
-        ]
+        ],
+        "scope": "Complete Intro to Machine Learning"
       },
       "E3": {
         "resources": [
           "kaggle-intermediate-machine-learning"
-        ]
+        ],
+        "scope": "Complete Intermediate Machine Learning"
       },
       "F3": {
         "resources": [
           "kaggle-data-visualization"
-        ]
+        ],
+        "scope": "Complete Data Visualization"
       },
       "G3": {
         "resources": [
           "kaggle-time-series"
-        ]
+        ],
+        "scope": "Complete Time Series"
       },
       "H3": {
-        "resources": []
+        "resources": [],
+        "scope": "YSDA reference without an identified course"
       },
       "F4": {
         "resources": [
           "kaggle-feature-engineering"
-        ]
+        ],
+        "scope": "Complete Feature Engineering"
       },
       "B7": {
         "resources": [
           "khan-limits",
           "khan-derivatives-1"
-        ]
+        ],
+        "scope": "Limits unit 1 and differentiation unit 2"
       },
       "C7": {
         "resources": [
           "khan-derivatives-2"
-        ]
+        ],
+        "scope": "Differentiation unit 3"
       },
       "D7": {
         "resources": [
           "khan-derivatives-analysis"
-        ]
+        ],
+        "scope": "Differentiation unit 5"
       },
       "E7": {
         "resources": [
           "khan-multi-derivatives"
-        ]
+        ],
+        "scope": "Multivariable calculus unit 2"
       },
       "F7": {
         "resources": [
           "khan-multi-applications"
-        ]
+        ],
+        "scope": "Multivariable calculus unit 3"
       },
       "G7": {
         "resources": [
           "khan-multi-applications"
-        ]
+        ],
+        "scope": "Repeat multivariable calculus unit 3"
       },
       "B8": {
         "resources": [
           "calculus-3b1b"
-        ]
+        ],
+        "scope": "Full Essence of Calculus series"
       },
       "C8": {
         "resources": [
           "khan-derivatives-context"
-        ]
+        ],
+        "scope": "Differentiation unit 4"
       },
       "D8": {
         "resources": [
           "khan-multi-functions"
-        ]
+        ],
+        "scope": "Multivariable calculus unit 1"
       },
       "B9": {
         "resources": [
           "linear-3b1b"
-        ]
+        ],
+        "scope": "Full Essence of Linear Algebra series"
       },
       "B12": {
         "resources": [
           "stepik-python"
-        ]
+        ],
+        "scope": "Stepik Python through chapter 13"
       },
       "C12": {
         "resources": [
           "kaggle-python"
-        ]
+        ],
+        "scope": "Complete Kaggle Python"
       },
       "D12": {
         "resources": [
           "numpy-keith",
           "pandas-keith"
-        ]
+        ],
+        "scope": "Watch NumPy and pandas materials"
       },
       "E12": {
         "resources": [
           "leetcode-pandas"
-        ]
+        ],
+        "scope": "Solve the easy and medium pandas sets"
       },
       "F12": {
         "resources": [
           "leetcode-pandas"
-        ]
+        ],
+        "scope": "Solve the hard pandas set"
       },
       "D13": {
         "resources": [
           "kaggle-pandas"
-        ]
+        ],
+        "scope": "Complete Kaggle Pandas"
       }
     },
     "sourceNotes": {
@@ -141,279 +164,342 @@
       "B3": {
         "resources": [
           "teach-in"
-        ]
+        ],
+        "scope": "Algebra, June Week 1"
       },
       "C3": {
         "resources": [
           "teach-in"
-        ]
+        ],
+        "scope": "Algebra, June Week 2"
       },
       "D3": {
         "resources": [
           "khan-ap"
-        ]
+        ],
+        "scope": "Khan limits and MIT 1.A"
       },
       "E3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT 1.A, 1.B and exam"
       },
       "F3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT 2.A and 2.B"
       },
       "G3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT 2.C and exam"
       },
       "H3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT 3.A and 3.B"
       },
       "I3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT 3.C and exam"
       },
       "J3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT 4.A and 4.B"
       },
       "K3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT 4.C and exam"
       },
       "L3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT 5.A and 5.B"
       },
       "M3": {
         "resources": [
           "mit-single"
-        ]
+        ],
+        "scope": "MIT final exam"
       },
       "B5": {
         "resources": [
           "stepik-python-summer"
-        ]
+        ],
+        "scope": "Python chapters 1–8"
       },
       "C5": {
         "resources": [
           "stepik-python-summer"
-        ]
+        ],
+        "scope": "Python chapters 9–16"
       },
       "D5": {
         "resources": [
           "numpy-ru"
-        ]
+        ],
+        "scope": "NumPy study"
       },
       "E5": {
         "resources": [
           "pandas-ru"
-        ]
+        ],
+        "scope": "Pandas study"
       },
       "F5": {
         "resources": [
           "andrew-ng"
-        ]
+        ],
+        "scope": "Andrew Ng videos 1–40"
       },
       "G5": {
         "resources": [
           "micrograd-video"
-        ]
+        ],
+        "scope": "One Micrograd video"
       },
       "H5": {
         "resources": [
           "central-university"
-        ]
+        ],
+        "scope": "Central University lessons 6–10"
       },
       "I5": {
         "resources": [
           "central-university"
-        ]
+        ],
+        "scope": "Central University lessons 11–15"
       },
       "J5": {
         "resources": [
           "central-university"
-        ]
+        ],
+        "scope": "Central University lessons 16–19"
       },
       "K5": {
         "resources": [
           "pytorch-paid"
-        ]
+        ],
+        "scope": "PyTorch course"
       },
       "L5": {
-        "resources": []
+        "resources": [],
+        "scope": "DLS semester 1, computer vision"
       },
       "C6": {
         "resources": [
           "kaggle-python"
-        ]
+        ],
+        "scope": "Kaggle Python"
       },
       "D6": {
         "resources": [
           "numpy-100"
-        ]
+        ],
+        "scope": "100 NumPy problems"
       },
       "E6": {
         "resources": [
           "kaggle-pandas"
-        ]
+        ],
+        "scope": "Kaggle Pandas"
       },
       "F6": {
         "resources": [
           "kaggle-intro-to-machine-learning"
-        ]
+        ],
+        "scope": "Kaggle Intro to Machine Learning"
       },
       "G6": {
         "resources": [
           "central-university"
-        ]
+        ],
+        "scope": "Central University lessons 1, 2.4, 3–5"
       },
       "H6": {
         "resources": [
           "deep-ml"
-        ]
+        ],
+        "scope": "Deep-ML practice, July Week 3"
       },
       "I6": {
         "resources": [
           "deep-ml"
-        ]
+        ],
+        "scope": "Deep-ML practice, July Week 4"
       },
       "J6": {
         "resources": [
           "deep-ml"
-        ]
+        ],
+        "scope": "Deep-ML practice, August Week 1"
       },
       "D7": {
-        "resources": []
+        "resources": [],
+        "scope": "Note pointing to the NumPy problem set"
       },
       "F7": {
         "resources": [
           "kaggle-intermediate-machine-learning"
-        ]
+        ],
+        "scope": "Kaggle Intermediate Machine Learning"
       },
       "G7": {
         "resources": [
           "deep-ml"
-        ]
+        ],
+        "scope": "Deep-ML practice, July Week 2"
       },
       "N3": {
         "resources": [
           "mit-vectors"
-        ]
+        ],
+        "scope": "MIT multivariable 1.A and 1.B"
       },
       "O3": {
         "resources": [
           "mit-vectors"
-        ]
+        ],
+        "scope": "MIT multivariable 1.C and exam"
       },
       "P3": {
         "resources": [
           "mit-vectors"
-        ]
+        ],
+        "scope": "MIT multivariable 2.A and 2.B"
       },
       "Q3": {
         "resources": [
           "mit-partial"
-        ]
+        ],
+        "scope": "MIT multivariable 2.C and exam"
       },
       "N5": {
-        "resources": []
+        "resources": [],
+        "scope": "Computer Vision and NLP plan section"
       },
       "O8": {
         "resources": [
           "dls-1"
-        ]
+        ],
+        "scope": "DLS semester 1"
       },
       "P8": {
-        "resources": []
+        "resources": [],
+        "scope": "Theory flag for O8: included"
       },
       "Q8": {
-        "resources": []
+        "resources": [],
+        "scope": "Practice flag for O8: included"
       },
       "T8": {
         "resources": [
           "dls-2"
-        ]
+        ],
+        "scope": "DLS semester 2"
       },
       "U8": {
-        "resources": []
+        "resources": [],
+        "scope": "Theory flag for T8: included"
       },
       "V8": {
-        "resources": []
+        "resources": [],
+        "scope": "Practice flag for T8: included"
       },
       "O9": {
         "resources": [
           "stanford-cv"
-        ]
+        ],
+        "scope": "Stanford CS231N"
       },
       "P9": {
-        "resources": []
+        "resources": [],
+        "scope": "Theory flag for O9: included"
       },
       "Q9": {
-        "resources": []
+        "resources": [],
+        "scope": "Practice flag for O9: included"
       },
       "T9": {
         "resources": [
           "ysda-nlp"
-        ]
+        ],
+        "scope": "YSDA NLP"
       },
       "U9": {
-        "resources": []
+        "resources": [],
+        "scope": "Theory flag for T9: included"
       },
       "V9": {
-        "resources": []
+        "resources": [],
+        "scope": "Practice flag for T9: included"
       },
       "O10": {
         "resources": [
           "cv-gml"
-        ]
+        ],
+        "scope": "CV-GML"
       },
       "P10": {
-        "resources": []
+        "resources": [],
+        "scope": "Theory flag for O10: included"
       },
       "Q10": {
-        "resources": []
+        "resources": [],
+        "scope": "Practice flag for O10: excluded"
       },
       "T10": {
         "resources": [
           "stanford-nlp"
-        ]
+        ],
+        "scope": "Stanford CS224N"
       },
       "U10": {
-        "resources": []
+        "resources": [],
+        "scope": "Theory flag for T10: included"
       },
       "V10": {
-        "resources": []
+        "resources": [],
+        "scope": "Practice flag for T10: included"
       },
       "O11": {
         "resources": [
           "ysda-cv"
-        ]
+        ],
+        "scope": "YSDA computer vision homework"
       },
       "P11": {
-        "resources": []
+        "resources": [],
+        "scope": "Theory flag for O11: excluded"
       },
       "Q11": {
-        "resources": []
+        "resources": [],
+        "scope": "Practice flag for O11: included"
       },
       "T11": {
         "resources": [
           "voita-nlp"
-        ]
+        ],
+        "scope": "NLP Course"
       },
       "U11": {
-        "resources": []
+        "resources": [],
+        "scope": "Theory flag for T11: included"
       },
       "V11": {
-        "resources": []
+        "resources": [],
+        "scope": "Practice flag for T11: included"
       }
     },
     "sourceNotes": {

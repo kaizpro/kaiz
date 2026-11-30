@@ -54,6 +54,10 @@ select throws_ok($$select public.set_learning_completion('advanced','v2:khan-lim
 select is((select count(*)*10 from public.learning_progress where completed_at is not null),40::bigint,'legacy XP remains credited alongside three V2 units');
 select lives_ok($$select public.set_learning_completion('advanced','v2:dls-cnn',false)$$,'owner can undo Advanced completion');
 select is((select count(*)*10 from public.learning_progress where completed_at is not null),30::bigint,'Undo removes only the shared unit XP');
+select lives_ok($$select public.set_learning_completion('advanced','v2:dls-embeddings',true)$$,'owner can complete NLP under its Advanced key');
+select throws_ok($$select public.set_learning_completion('nlp','v2:dls-embeddings',true)$$,'22023',null,'NLP alias cannot earn separate XP');
+select lives_ok($$select public.set_learning_completion('mathematics','v2:khan-limits',false)$$,'owner can undo Mathematics');
+select is((select count(*)*10 from public.learning_progress where completed_at is not null),30::bigint,'NLP adds one credit and Mathematics undo removes one');
 select set_config('request.jwt.claim.sub','91000000-0000-4000-8000-000000000002',true);
 select is((select count(*) from public.learning_progress where lesson_id like 'v2:%'),0::bigint,'other user cannot read V2 progress');
 reset role;

@@ -1,4 +1,5 @@
 import { resource as r, type ModuleDraft, type SourceRef, type UnitDraft } from "./model";
+import { openStudy } from "./open-study";
 import mit from "../../../content/learning/curriculum-v2/mit-sections.json";
 
 const khan = [
@@ -12,14 +13,22 @@ const khan = [
   ["multi-applications", "Applications of multivariable derivatives", "A:F7", "Compare two gradient steps from the same point and explain the difference."],
 ] as const;
 
+const openSingleVariable = (id: string, scope: string) =>
+  openStudy("mit-single", scope, mit.single.find(section => section.id === id)!.url);
+const openDifferentiation = [
+  openSingleVariable("1A", "MIT · limits and continuity readings and problems"),
+  openSingleVariable("1A", "MIT · definition of the derivative and basic rules"),
+  openSingleVariable("1B", "MIT · chain rule, implicit differentiation and inverse functions"),
+];
+
 const khanUnits: UnitDraft[] = khan.map(([id, title, source, practice], index) => ({
-  id: `khan-${id}`, title, description: "Use the Khan Academy unit’s videos and interactive exercises to practice one piece of calculus at a time.",
-  outcomes: [practice], practice: `Complete the unit exercises. ${practice}`,
-  completion: "Finish the assigned unit and check your reasoning on one new example.",
+  id: `khan-${id}`, title, description: "Use the Khan Academy unit or the open MIT material where listed. Check the idea on a new example.",
+  outcomes: [practice], practice: `Try a selection of the linked exercises. ${practice}`,
+  completion: "Show your reasoning for the practice check and solve one new exercise independently.",
   evidence: "publisher exercises", workload: [80, 115], extended: index > 2,
   recommended: index ? [`khan-${khan[index - 1][0]}`] : ["school-algebra"], topics: [index === 0 ? "limits" : index > 4 ? "multivariable-calculus" : "derivatives"],
   source: index === 7 ? [source, "A:G7"] : [source],
-  resources: [r(`khan-${id}`, "course section", `Unit ${index > 4 ? index - 4 : index + 1} · ${title}`)],
+  resources: [r(`khan-${id}`, "course section", `Unit ${index > 4 ? index - 4 : index + 1} · ${title}`), ...openDifferentiation.slice(index, index + 1)],
 }));
 
 const mitWeeks = [

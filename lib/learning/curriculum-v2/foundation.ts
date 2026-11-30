@@ -1,14 +1,22 @@
 import { resource as r, type ModuleDraft, type UnitDraft } from "./model";
+import { openStudy } from "./open-study";
 import programming from "../../../content/learning/curriculum-v2/programming.json";
 import python from "../../../content/learning/curriculum-v2/python-sections.json";
 
+const pythonIntro = openStudy("python-tutorial", "Read Python expressions, variables and string examples", "https://docs.python.org/3/tutorial/introduction.html");
+const pythonControl = openStudy("python-tutorial", "Study branches, loops and function definitions", "https://docs.python.org/3/tutorial/controlflow.html");
+const pythonCollections = openStudy("python-tutorial", "Study lists, dictionaries and looping techniques", "https://docs.python.org/3/tutorial/datastructures.html");
+
 function pythonUnit(id: string, title: string, from: number, through: number, practice: string, completion: string, topics: string[], required: string[], theory: number, handsOn: number): UnitDraft {
   return {
-    id, title, description: "Work through these Stepik chapters in order and solve the embedded programming exercises.",
+    id, title, description: "Use the assigned Stepik chapters or the Python documentation, then solve the practical check.",
     outcomes: [completion], practice, completion, evidence: "code", workload: [theory, handsOn], topics, required,
     source: [`A:B12`, from < 9 ? "B:B5" : "B:C5"],
-    resources: python.filter(section => section.position >= from && section.position <= through)
-      .map(section => r("stepik-python", "course section", `${section.position}. ${section.title}`, { url: section.url })),
+    resources: [
+      ...python.filter(section => section.position >= from && section.position <= through)
+        .map(section => r("stepik-python", "course section", `${section.position}. ${section.title}`, { url: section.url })),
+      ...(from <= 5 ? [pythonIntro, pythonControl] : [pythonCollections, pythonControl]),
+    ],
   };
 }
 
@@ -16,8 +24,8 @@ export const foundation = [
   {
     id: "python-programming", title: "Python programming", stage: "foundation", units: [
       pythonUnit("python-basics", "Write and trace short programs", 1, 4, "Build a unit converter and test it with zero, a negative input and a decimal.", "Read input, branch on a condition and explain the value and type of each intermediate expression.", ["python-fundamentals", "python-control-flow"], [], 100, 180),
-      pythonUnit("python-loops", "Loops and string processing", 5, 8, "Read a string and count its digits without using a regular expression. Test empty input, then finish the chapter exam.", "Trace a loop, spot an off-by-one error and solve the publisher’s exercises through chapter 8.", ["python-control-flow"], ["python-basics"], 120, 240),
-      pythonUnit("python-collections", "Lists, strings and functions", 9, 13, "Read one line of integers, write a function that returns the even values, and test it with repeated and negative integers.", "Complete Stepik through chapter 13, the scope of Prep for IOAI Gold.", ["python-collections", "python-functions"], ["python-loops"], 150, 300),
+      pythonUnit("python-loops", "Loops and string processing", 5, 8, "Read a string and count its digits without using a regular expression. Test empty input and a mix of letters and digits. If using Stepik, take the chapter exam.", "Trace a loop, spot an off-by-one error and explain all three results.", ["python-control-flow"], ["python-basics"], 120, 240),
+      pythonUnit("python-collections", "Lists, strings and functions", 9, 13, "Read one line of integers, write a function that returns the even values, and test it with repeated and negative integers.", "Show that your function handles repeated and negative values, then explain each test. Prep for IOAI Gold assigns Stepik through chapter 13.", ["python-collections", "python-functions"], ["python-loops"], 150, 300),
       {
         ...pythonUnit("python-review", "Finish the Summer Plan Python assignment", 14, 16, "Rework two missed exercises without opening your old solutions and finish the mini-project chapters.", "Complete chapters 14–16 to finish the Summer Plan’s 9–16 block.", ["python-functions"], ["python-collections"], 60, 180),
         source: ["B:C5"], extended: true,
@@ -25,10 +33,10 @@ export const foundation = [
       {
         id: "kaggle-python", title: "Use Python in a notebook", description: "Move from console programs to the notebook workflow used throughout the ML roadmaps.",
         outcomes: ["Run a notebook top to bottom and use functions, collections and imports to solve small data exercises."],
-        practice: "Complete all Kaggle exercise notebooks. Restart the session and run your final notebook from the first cell.",
-        completion: "Finish the full Kaggle Python course and fix any exercise that depends on variables from a previous run.",
+        practice: "Use the Kaggle notebooks or create three cells in JupyterLite: define a function that returns a mean, test it on two lists, then compare it with statistics.mean. Restart the kernel and run every cell.",
+        completion: "Show that the notebook runs cleanly from the first cell. The source assignment is the complete Kaggle Python course.",
         evidence: "publisher exercises", workload: [120, 210], required: ["python-basics"], recommended: ["python-collections"], topics: ["python-functions", "python-collections"], source: ["A:C12", "B:C6"],
-        resources: [r("kaggle-python", "full course", "All seven lessons and exercises"), ...[
+        resources: [r("kaggle-python", "full course", "All seven lessons and exercises"), openStudy("jupyterlite", "Open a public Python notebook for the practice check"), pythonControl, ...[
           ["Hello, Python", "hello-python"], ["Functions and Getting Help", "functions-and-getting-help"],
           ["Booleans and Conditionals", "booleans-and-conditionals"], ["Lists", "lists"], ["Loops and List Comprehensions", "loops-and-list-comprehensions"],
           ["Strings and Dictionaries", "strings-and-dictionaries"], ["Working with External Libraries", "working-with-external-libraries"],
@@ -40,7 +48,8 @@ export const foundation = [
     id: "implementation-practice", title: "Programming practice", stage: "foundation",
     units: programming.map((set, index) => ({
       id: set.id, title: set.title, description: set.description, outcomes: [set.outcome],
-      practice: set.practice, completion: set.completion, evidence: "code" as const, workload: [35, 120] as const,
+      practice: set.practice, completion: `${set.completion} A local solution with hand-checked test cases also counts.`, evidence: "code" as const, workload: [35, 120] as const,
+      extended: index >= 4,
       required: [index < 2 ? "python-basics" : "python-collections"], recommended: index ? [programming[index - 1].id] : [],
       topics: set.topics, resources: set.problems.map(problem => r("codeforces", "problem set", `${problem.id} · ${problem.name} · ${problem.rating ?? "unrated"}`, { url: problem.url, extended: (problem.rating ?? 0) > 1300 })),
     })),

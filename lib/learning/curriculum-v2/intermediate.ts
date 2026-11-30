@@ -1,5 +1,7 @@
 import { resource as r, type ModuleDraft, type SourceRef } from "./model";
 
+import { openStudy, pytorchBasics } from "./open-study";
+
 const microgradSteps = [
   ["micrograd-graphs", "Build a scalar computation graph", "Implement a scalar value object that remembers operands for addition and multiplication. Draw the graph of a three-operation expression.", "Evaluate the expression and compare the graph against a hand-written trace.", ["calculus-intuition"], ["derivatives", "forward-propagation"]],
   ["micrograd-backprop", "Propagate gradients backward", "Implement reverse traversal. Use a shared operand twice and check that gradient contributions add.", "Match a finite-difference estimate for a graph with a reused value.", ["micrograd-graphs"], ["chain-rule", "backpropagation"]],
@@ -12,6 +14,13 @@ const weeks = [
   ["July Week 4", "11–15", "I5", "I6", "Backpropagation with arrays", [[883, "Implement a Linear Layer Forward Pass with Matrix Multiplication"], [898, "Backprop a Linear Layer by Hand"]], "Write down the shape of each intermediate result and compare your analytic gradients with a numerical gradient."],
   ["August Week 1", "16–19", "J5", "J6", "Train and check a model step", [[1219, "One Training Step"], [1076, "Backpropagation Gradients for a Dense Layer"]], "Run one training step on a fixed mini-batch. Record the initial loss, the gradient shape and a test that catches an incorrect reduction."],
 ] as const;
+
+const olympiadTheory = [
+  [openStudy("dls-public-1", "Review matrix multiplication in the DLS NumPy and linear algebra module", "https://github.com/DLSchool/deep-learning-school/tree/fall_2021_part1/02_Linear_Algebra_Numpy_and_Matplotlib"), pytorchBasics("buildmodel", "Trace a linear layer and activation")],
+  [openStudy("google-mlcc", "Study regression loss and a gradient update", "https://developers.google.com/machine-learning/crash-course/linear-regression"), openStudy("kaiz-gradients", "Work through an example gradient update")],
+  [pytorchBasics("autogradqs", "Read how autograd propagates gradients"), pytorchBasics("buildmodel", "Review linear layers and feature dimensions")],
+  [pytorchBasics("optimization", "Trace loss, gradient reset and parameter updates"), pytorchBasics("autogradqs", "Check a gradient on a small tensor")],
+];
 
 export const intermediate = [
   {
@@ -31,13 +40,12 @@ export const intermediate = [
     units: weeks.map(([week, scope, courseCell, practiceCell, title, problems, practice], index) => ({
       id: `olympiad-week-${index + 1}`, title, description: `${week} in the Summer Plan. The Central University lesson numbers are preserved. Use the KAIZ alternatives if you cannot access that version.`,
       outcomes: ["Implement the assigned methods and explain how you checked their behavior."],
-      practice, completion: "Solve the linked Deep-ML exercises and write one test for a boundary case. Use the Central University lessons if you have access to the historical edition.",
+      practice, completion: "Solve the two Deep-ML problems or implement the same tasks locally. Verify a boundary case and show your expected result before running the code.",
       evidence: "code", workload: [90, 160], recommended: [index ? `olympiad-week-${index}` : "micrograd-graphs"], source: [`B:${courseCell}`, `B:${practiceCell}`] as SourceRef[],
       topics: [index === 0 ? "matrix-operations" : index === 1 ? "regression" : "backpropagation"],
       resources: [
         r("central-university", "course section", `${week} · lessons ${scope} · historical numbering unresolved`),
-        r("kaiz-gradients", "reading", "KAIZ alternative · gradient descent and worked examples", { role: "alternative" }),
-        r("kaiz-sklearn", "reading", "KAIZ alternative · scikit-learn supervised learning guide", { role: "alternative" }),
+        ...olympiadTheory[index],
         ...problems.map(([problem, name]) => r("deep-ml", "exercise", name, { url: `https://www.deep-ml.com/problems/${problem}` })),
       ],
     })),
@@ -51,7 +59,7 @@ export const intermediate = [
         practice: "Check a two-feature regression gradient numerically. Wrap the examples in a Dataset and inspect a batch from DataLoader.",
         completion: "Explain why a gradient was missing, how to reset it and where batch dimensions come from.",
         evidence: "notebook", workload: [100, 140], recommended: ["numpy-arrays", "micrograd-backprop"], topics: ["pytorch", "backpropagation"], source: ["B:K5"],
-        resources: [r("pytorch-official", "course section", "Tensors, Datasets & DataLoaders, and Autograd"), r("pytorch-paid", "full course", "Original Summer Plan assignment · paid", { role: "supplementary", extended: true })],
+        resources: [r("pytorch-official", "course section", "Tensors, Datasets & DataLoaders, and Autograd"), pytorchBasics("tensorqs", "Try tensor operations and inspect dtype and shape"), pytorchBasics("data", "Build a Dataset and DataLoader"), pytorchBasics("autogradqs", "Compare autograd and numerical derivatives"), r("pytorch-paid", "full course", "Original Summer Plan assignment · paid", { role: "supplementary", extended: true })],
       },
       {
         id: "pytorch-training", title: "Train, validate and reload a model", description: "Build a reproducible training loop with a distinct evaluation path.",
@@ -59,7 +67,7 @@ export const intermediate = [
         practice: "Train a small classifier and save a checkpoint. Reload it, verify the same predictions and diagnose one shape or dtype error.",
         completion: "Log train and validation loss separately and explain when to use model.eval() and torch.no_grad().",
         evidence: "notebook", workload: [100, 180], required: ["pytorch-tensors"], topics: ["pytorch", "neural-networks", "model-evaluation"], source: ["B:K5"],
-        resources: [r("pytorch-official", "course section", "Build Model, Optimization and Save & Load Model"), r("pytorch-paid", "full course", "Original Stepik course · four sections", { role: "supplementary", extended: true })],
+        resources: [r("pytorch-official", "course section", "Build Model, Optimization and Save & Load Model"), pytorchBasics("buildmodel", "Define a small model"), pytorchBasics("optimization", "Run training and evaluation loops"), pytorchBasics("saveloadrun", "Save and reload model weights"), r("pytorch-paid", "full course", "Original Stepik course · four sections", { role: "supplementary", extended: true })],
       },
     ],
   },

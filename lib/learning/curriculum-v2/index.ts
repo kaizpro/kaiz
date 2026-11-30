@@ -60,9 +60,10 @@ export function currentProgress(records: readonly LessonProgress[], view?: Roadm
   const count = completed.length;
   const coreCount = completed.filter(unit => !unit.extended).length;
   const coreTotal = list.filter(unit => !unit.extended).length;
-  const next = list.find(unit => !unit.extended && !done.has(keyFor(unit.id)))
-    ?? list.find(unit => !done.has(keyFor(unit.id)));
-  return { count, total: list.length, coreCount, coreTotal, percent: Math.floor(100 * count / list.length), done, next };
+  const nextCore = list.find(unit => !unit.extended && !done.has(keyFor(unit.id)));
+  const nextExtended = list.find(unit => unit.extended && !done.has(keyFor(unit.id)));
+  const next = nextCore ?? nextExtended;
+  return { count, total: list.length, coreCount, coreTotal, nextCore, nextExtended, extendedCount: count - coreCount, extendedTotal: list.length - coreTotal, percent: Math.floor(100 * count / list.length), done, next };
 }
 export const legacyLessons = journeys.flatMap(path => courseFor(path).flatMap(module => module.lessons.map(lesson => ({
   ...lesson, roadmap: path.level, path: path.title, href: lessonHref(path.level, lesson.id),

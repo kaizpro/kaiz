@@ -54,9 +54,11 @@ function WorkLinks({ links }: { links: readonly AssignedResource[] }) {
 }
 
 function UnitWork({ unit }: { unit: Unit }) {
-  const core = unit.resources.filter(item => !item.extended && item.role === "primary");
   const alternatives = unit.resources.filter(item => !item.extended && item.role === "alternative");
-  const extended = unit.resources.filter(item => item.extended || item.role === "supplementary");
+  const originalOrExtended = (item: AssignedResource) => item.extended || item.role === "supplementary" ||
+    (item.role === "primary" && alternatives.length > 0 && ["partially-accessible", "login-required", "paid", "historical-assignment-unresolved", "inaccessible"].includes(resources[item.resource].status));
+  const core = unit.resources.filter(item => item.role === "primary" && !originalOrExtended(item));
+  const extended = unit.resources.filter(originalOrExtended);
   return <>
     <section className={lesson.section}><h2>What you’ll learn</h2><ul className={styles.compactList}>{unit.outcomes.map(outcome => <li key={outcome}>{outcome}</li>)}</ul></section>
     {(unit.required.length > 0 || unit.recommended.length > 0) && <section className={lesson.section}><h2>Before you start</h2>
@@ -64,8 +66,8 @@ function UnitWork({ unit }: { unit: Unit }) {
       {unit.recommended.length > 0 && <><p>Helpful preparation</p><LinksToPrerequisites ids={unit.recommended}/></>}
     </section>}
     {unit.resources.length > 0 && <section className={lesson.section}><h2>Study and exercises</h2>
-      {core.length > 0 && <WorkLinks links={core}/>}
       {alternatives.length > 0 && <><h3 className={styles.sectionTitle}>Open alternatives</h3><WorkLinks links={alternatives}/></>}
+      {core.length > 0 && <WorkLinks links={core}/>}
       {extended.length > 0 && <details className={styles.notices}><summary>Extended study and original assignments</summary><WorkLinks links={extended}/></details>}
       <details className={styles.notices}><summary>Publisher access and verification</summary>
         <ul className={styles.compactList}>{[...new Set(unit.resources.map(item => item.resource))].map(id => {
@@ -80,7 +82,7 @@ function UnitWork({ unit }: { unit: Unit }) {
 
 export function CurriculumRoadmap({ view, state }: { view: RoadmapView; state: ProgressState }) {
   const path = getRoadmap(view)!;
-  const { next, count, total, coreCount, coreTotal, done, percent } = currentProgress(state.records, view);
+  const { next, count, total, coreCount, coreTotal, nextCore, extendedCount, extendedTotal, done, percent } = currentProgress(state.records, view);
   const signedIn = Boolean(state.user) && !state.error;
   const moduleList = modulesFor(view);
   const title = view === "mathematics" || view === "computer-vision" || view === "nlp" ? path.title : `${path.title} AI Olympiad Roadmap`;
@@ -99,10 +101,12 @@ export function CurriculumRoadmap({ view, state }: { view: RoadmapView; state: P
         {state.error ? <ProgressUnavailable message={state.error}/> : signedIn ?
           <><p>{count} / {total} units complete · {percent}% · {count * 10} Learning XP</p><progress className={course.bar} value={count} max={total} aria-label={`${path.title} completion`}/></> :
           <p>{total} units in {moduleList.length} modules. <Link className={styles.resourceLink} href={`/auth/login?next=${encodeURIComponent(roadmapHref(view))}`}>Sign in</Link> to save your progress.</p>}
-        {signedIn && coreTotal > 0 && coreTotal < total && <p>{coreCount === coreTotal ? "Core study complete. Extended study is available below." : `${coreCount} / ${coreTotal} core units complete. Extended units are available at any time.`}</p>}
-        {next ? <div className={styles.progressActions}><Link prefetch={false} className={`${product.action} ${product.primary}`} href={unitHref(next)}>
-          {state.error ? "Explore unit" : signedIn && count ? "Continue learning" : "Start learning"} · {next.title}<ArrowRight size={16} aria-hidden="true"/>
-        </Link></div> : <p>Roadmap complete. Open any unit to review your work.</p>}
+        {!state.error && view !== "advanced" && <p>{signedIn ? `${coreCount} / ${coreTotal} core · ${extendedCount} / ${extendedTotal} extended` : `${coreTotal} core · ${extendedTotal} extended`}. Extended study is optional.</p>}
+        {view === "advanced" && <p>Choose Computer Vision, NLP, or both. The Advanced total includes both specializations. Each specialization shows its own core readiness.</p>}
+        {view === "mathematics" && <p>Study mathematics alongside the main roadmaps at your own pace.</p>}
+        {view !== "advanced" && (next ? <div className={styles.progressActions}><Link prefetch={false} className={`${product.action} ${product.primary}`} href={unitHref(next)}>
+          {state.error ? "Explore unit" : !nextCore ? "Explore extended study" : signedIn && count ? "Continue learning" : "Start learning"} · {next.title}<ArrowRight size={16} aria-hidden="true"/>
+        </Link></div> : <p>Roadmap complete. Open any unit to review your work.</p>)}
       </section>
       {(view === "advanced" || view === "computer-vision" || view === "nlp") &&
         <nav className={`${product.actions} ${styles.specializations}`} aria-label="Advanced specializations">
@@ -148,7 +152,7 @@ export function CurriculumLesson({ unit, state }: { unit: Unit; state: ProgressS
   const completed = done.has(keyFor(unit.id));
   const trackUnits = modulesFor(view).flatMap(item => item.units);
   const index = trackUnits.findIndex(item => item.id === unit.id);
-  const next = trackUnits[index + 1];
+  const next = trackUnits.slice(index + 1).find(candidate => unit.extended || !candidate.extended);
   const previous = trackUnits[index - 1];
   return <article className={lesson.page}>
     <nav className={lesson.actions} aria-label="Lesson context"><Link prefetch={false} href={roadmapHref(view)} className={lesson.button}>← {getRoadmap(view)!.title}</Link></nav>

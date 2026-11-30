@@ -9,6 +9,7 @@ const {getTopics}=load("lib/learning/curriculum.ts");
 const read=name=>JSON.parse(readFileSync(`content/learning/curriculum-v2/${name}.json`));
 
 test("the versioned graph covers every stage, has valid references and has no cycles",()=>{
+  assert.equal(units.length,91);
   assert.equal(new Set(units.map(unit=>unit.id)).size,units.length);
   assert.equal(new Set(modules.map(module=>module.id)).size,modules.length);
   assert.equal(getTopics().length,85);
@@ -51,7 +52,8 @@ test("every linked source assignment and CV/NLP role is accounted for",()=>{
   const seen=new Set();
   for(const source of snapshots){
     const urls=new Set();
-    for(const [cell,{resources:linked}] of Object.entries(source.assignments)){
+    for(const [cell,{resources:linked,scope}] of Object.entries(source.assignments)){
+      assert.ok(scope,`Missing assignment scope ${source.key}:${cell}`);
       const ref=`${source.key}:${cell}`;
       assert.ok(units.some(unit=>unit.source.includes(ref)),`Missing provenance ${ref}`);
       for(const id of linked){assert.ok(resources[id]); urls.add(resources[id].url); seen.add(id);}
@@ -109,4 +111,42 @@ test("historical XP and V2 units are independent, including specialization alias
   assert.equal(currentProgress(records,"computer-vision").count,1);
   assert.equal(currentProgress(records,"nlp").count,0);
   assert.equal(currentProgress([history,row("advanced",key,null)]).count,0);
+});
+
+test("core readiness is independent of extended study and the other specialization",()=>{
+  const row=unit=>({roadmap_id:unit.storageRoadmap,lesson_id:keyFor(unit.id),completed_at:"2026-11-30"});
+  for(const root of units.filter(unit=>!unit.extended)){
+    const pending=[...root.required], visited=new Set();
+    while(pending.length){
+      const id=pending.pop();
+      if(visited.has(id))continue;
+      visited.add(id);
+      const prerequisite=getUnit(id);
+      assert.ok(!prerequisite.extended,`${root.id} requires extended ${id}`);
+      if(root.track!=="mathematics")assert.notEqual(prerequisite.track,"mathematics",`${root.id} blocks on the parallel track`);
+      if(["computer-vision","nlp"].includes(root.track))assert.ok(prerequisite.track==="core"||prerequisite.track===root.track,`${root.id} requires the other specialization`);
+      pending.push(...prerequisite.required);
+    }
+  }
+  const cv=units.filter(unit=>unit.track==="computer-vision"&&!unit.extended).map(row);
+  assert.equal(currentProgress(cv,"computer-vision").coreCount,7);
+  assert.equal(currentProgress(cv,"computer-vision").nextCore,undefined);
+  assert.ok(currentProgress(cv,"computer-vision").nextExtended.extended);
+  assert.equal(currentProgress(cv,"nlp").coreCount,0);
+  assert.equal(currentProgress(cv,"advanced").count,7);
+  assert.equal(currentProgress([]).coreTotal,54);
+  assert.equal(currentProgress([]).extendedTotal,37);
+});
+
+test("core units with limited primary materials provide open study and a practical check",()=>{
+  const limited=new Set(["partially-accessible","login-required","paid","historical-assignment-unresolved","inaccessible"]);
+  const theory=new Set(["reading","course section","full course","video","playlist segment"]);
+  const affected=units.filter(unit=>!unit.extended&&unit.resources.some(link=>link.role==="primary"&&limited.has(resources[link.resource].status)));
+  assert.ok(affected.length>=23);
+  for(const unit of affected){
+    const material=unit.resources.find(link=>link.role==="alternative"&&theory.has(link.kind)&&resources[link.resource].status==="content-inspected"&&!link.extended);
+    assert.ok(material,`${unit.id} needs open theory`);
+    assert.ok(unit.practice.length>40&&unit.completion.length>30,`${unit.id} needs a check`);
+    assert.ok(unit.workload.every(minutes=>minutes<=360),`${unit.id} needs budgetable study and practice estimates`);
+  }
 });
