@@ -20,9 +20,26 @@ try{
  const files=(await readdir('supabase/migrations')).filter(f=>f.endsWith('.sql')).sort();
  // Test the complete current schema, not historical policy states. Filename
  // ordering also keeps future additive migrations after their prerequisites.
- for(const file of files)await client.query(await readFile('supabase/migrations/'+file,'utf8'));
+ for(const file of files){
+  const currentCurriculum=file==='202611300001_curriculum_v2_registry.sql';
+  const historicalUser='92000000-0000-4000-8000-000000000002';
+  const readLegacy=async()=> (await client.query("select * from public.learning_progress where user_id=$1",[historicalUser])).rows;
+  if(currentCurriculum){
+   await client.query("insert into auth.users(id,email) values($1,'existing@example.test')",[historicalUser]);
+   await client.query("set role authenticated; select set_config('request.jwt.claim.sub','92000000-0000-4000-8000-000000000002',false); select public.set_learning_completion('beginner','python-algebra:python-fundamentals',true); reset role");
+  }
+  if(currentCurriculum){
+   await client.query("set role authenticated");
+   await assert.rejects(client.query("select public.set_learning_completion('foundation','v2:python-basics',true)"),{code:'22023'});
+   await client.query("reset role");
+  }
+  const historical=currentCurriculum?await readLegacy():null;
+  await client.query(await readFile('supabase/migrations/'+file,'utf8'));
+  if(historical)assert.deepEqual(await readLegacy(),historical,'The additive migration preserves pre-existing rows and timestamps');
+ }
  const load=loadTypescript();const {journeys}=load('lib/learning/journeys.ts');const {courseFor}=load('lib/learning/course.ts');
- const expected=journeys.flatMap(p=>courseFor(p).flatMap(m=>m.lessons.map(l=>p.level+'/'+l.id))).sort();
+ const {units,keyFor}=load('lib/learning/curriculum-v2/index.ts');
+ const expected=[...journeys.flatMap(p=>courseFor(p).flatMap(m=>m.lessons.map(l=>p.level+'/'+l.id))),...units.map(u=>u.storageRoadmap+'/'+keyFor(u.id))].sort();
  const actual=(await client.query('select roadmap_id,lesson_id from public.learning_lesson_keys where active')).rows.map(r=>r.roadmap_id+'/'+r.lesson_id).sort();
  assert.deepEqual(actual,Array.from(expected),'Database registry exactly matches the real curriculum');
  let assertions=0;
@@ -47,6 +64,6 @@ try{
   assert.equal((await client.query('select count(*)::int as n from public.learning_progress where completed_at is not null')).rows[0].n,0,'Undo persists to the other session');
   await Promise.all([client.query(complete),second.query(complete)]);assert.equal((await read()).n,1);
  }finally{await second.end();}
- console.log(JSON.stringify({status:'PASS',version,assertions,registryLessons:actual.length,persistenceNewConnection:true,concurrentRetryAndUndo:true,migrations:files.length,productionAccess:false,managedAuthOrStorageVerified:false}));
+ console.log(JSON.stringify({status:'PASS',version,assertions,registryLessons:actual.length,persistenceNewConnection:true,concurrentRetryAndUndo:true,unmigratedV2WriteRejected:true,migrations:files.length,productionAccess:false,managedAuthOrStorageVerified:false}));
 }catch(error){console.error(JSON.stringify({status:'FAIL',type:error.name,sqlState:error.code??null,message:error.message}));process.exitCode=1;}
 finally{if(client)await client.end();await pg.stop();}

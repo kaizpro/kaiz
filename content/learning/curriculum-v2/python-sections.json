@@ -1,0 +1,505 @@
+[
+  {
+    "id": 110207,
+    "position": 1,
+    "title": "Общая информация о курсе",
+    "exam": false,
+    "url": "https://stepik.org/lesson/290248/step/1?unit=271724",
+    "lessons": [
+      {
+        "title": "О курсе",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/290248/step/1?unit=271724"
+      },
+      {
+        "title": "Как проходить курс",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/363342/step/1?unit=348083"
+      },
+      {
+        "title": "Для преподавателей и работы в группах",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/1086413/step/1?unit=1096875"
+      },
+      {
+        "title": "Достижения курсов Поколения 🏆",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/1602702/step/1?unit=1624380"
+      }
+    ]
+  },
+  {
+    "id": 101099,
+    "position": 2,
+    "title": "Ввод-вывод данных",
+    "exam": false,
+    "url": "https://stepik.org/lesson/284315/step/1?unit=265660",
+    "lessons": [
+      {
+        "title": "Введение. Знакомство с Python",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/284315/step/1?unit=265660"
+      },
+      {
+        "title": "Команды print() и input(), переменные",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265077/step/1?unit=246025"
+      },
+      {
+        "title": "Параметры sep и end, PEP8",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/275252/step/1?unit=256355"
+      },
+      {
+        "title": "Целочисленная арифметика. Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265079/step/1?unit=246027"
+      },
+      {
+        "title": "Целочисленная арифметика. Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/284816/step/1?unit=266160"
+      }
+    ]
+  },
+  {
+    "id": 108969,
+    "position": 3,
+    "title": "Итоговая работа на ввод-вывод данных",
+    "exam": true,
+    "url": "https://stepik.org/lesson/287220/step/1?unit=268605",
+    "lessons": [
+      {
+        "title": "Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/287220/step/1?unit=268605"
+      },
+      {
+        "title": "Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/291000/step/1?unit=272483"
+      }
+    ]
+  },
+  {
+    "id": 101102,
+    "position": 4,
+    "title": "Условный оператор",
+    "exam": false,
+    "url": "https://stepik.org/lesson/265081/step/1?unit=246029",
+    "lessons": [
+      {
+        "title": "Выбор из двух",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265081/step/1?unit=246029"
+      },
+      {
+        "title": "Логические операции",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265083/step/1?unit=246031"
+      },
+      {
+        "title": "Вложенные и каскадные условия",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265082/step/1?unit=246030"
+      }
+    ]
+  },
+  {
+    "id": 110834,
+    "position": 5,
+    "title": "Итоговая работа на условный оператор",
+    "exam": true,
+    "url": "https://stepik.org/lesson/292172/step/1?unit=273659",
+    "lessons": [
+      {
+        "title": "Задачи на программирование",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/292172/step/1?unit=273659"
+      }
+    ]
+  },
+  {
+    "id": 101113,
+    "position": 6,
+    "title": "Типы данных",
+    "exam": false,
+    "url": "https://stepik.org/lesson/265105/step/1?unit=246053",
+    "lessons": [
+      {
+        "title": "Числовые типы данных: int, float",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265105/step/1?unit=246053"
+      },
+      {
+        "title": "Строковый тип данных",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265115/step/1?unit=246063"
+      },
+      {
+        "title": "Модуль math",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265110/step/1?unit=246058"
+      }
+    ]
+  },
+  {
+    "id": 101118,
+    "position": 7,
+    "title": "Циклы for и while",
+    "exam": false,
+    "url": "https://stepik.org/lesson/265118/step/1?unit=246067",
+    "lessons": [
+      {
+        "title": "Цикл for",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265118/step/1?unit=246067"
+      },
+      {
+        "title": "Цикл for: функция range",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265120/step/1?unit=246069"
+      },
+      {
+        "title": "Частые сценарии. Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/1987893/step/1?unit=2029448"
+      },
+      {
+        "title": "Частые сценарии. Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/294243/step/1?unit=275922"
+      },
+      {
+        "title": "Цикл while",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265121/step/1?unit=246070"
+      },
+      {
+        "title": "Обработка цифр числа",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/265122/step/1?unit=246071"
+      },
+      {
+        "title": "break, continue и else",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/298794/step/1?unit=280621"
+      },
+      {
+        "title": "Поиск ошибок и ревью кода",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/311433/step/1?unit=293861"
+      },
+      {
+        "title": "Вложенные циклы. Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/298795/step/1?unit=280622"
+      },
+      {
+        "title": "Вложенные циклы. Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/298796/step/1?unit=280623"
+      }
+    ]
+  },
+  {
+    "id": 101119,
+    "position": 8,
+    "title": "Итоговая работа на циклы",
+    "exam": true,
+    "url": "https://stepik.org/lesson/294079/step/1?unit=275758",
+    "lessons": [
+      {
+        "title": "Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/294079/step/1?unit=275758"
+      },
+      {
+        "title": "Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/294080/step/1?unit=275759"
+      }
+    ]
+  },
+  {
+    "id": 101125,
+    "position": 9,
+    "title": "Строковый тип данных",
+    "exam": false,
+    "url": "https://stepik.org/lesson/284101/step/1?unit=265440",
+    "lessons": [
+      {
+        "title": "Индексация",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/284101/step/1?unit=265440"
+      },
+      {
+        "title": "Срезы",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/302627/step/1?unit=284520"
+      },
+      {
+        "title": "Методы строк. Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/296416/step/1?unit=278136"
+      },
+      {
+        "title": "Методы строк. Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/303083/step/1?unit=284990"
+      },
+      {
+        "title": "Методы строк. Часть 3",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/303084/step/1?unit=284991"
+      },
+      {
+        "title": "Форматирование строк",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/1209103/step/1?unit=1289613"
+      },
+      {
+        "title": "Строки в памяти компьютера, таблица символов Unicode",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/313439/step/1?unit=295959"
+      },
+      {
+        "title": "Сравнение строк",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/1402735/step/1?unit=1419697"
+      }
+    ]
+  },
+  {
+    "id": 118336,
+    "position": 10,
+    "title": "Итоговая работа на строки",
+    "exam": true,
+    "url": "https://stepik.org/lesson/313232/step/1?unit=295749",
+    "lessons": [
+      {
+        "title": "Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/313232/step/1?unit=295749"
+      },
+      {
+        "title": "Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/313233/step/1?unit=295750"
+      }
+    ]
+  },
+  {
+    "id": 101123,
+    "position": 11,
+    "title": "Списки",
+    "exam": false,
+    "url": "https://stepik.org/lesson/324750/step/1?unit=307926",
+    "lessons": [
+      {
+        "title": "Введение в списки",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/324750/step/1?unit=307926"
+      },
+      {
+        "title": "Основы работы со списками",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/296419/step/1?unit=278139"
+      },
+      {
+        "title": "Методы списков. Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/327207/step/1?unit=310501"
+      },
+      {
+        "title": "Вывод элементов списка",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/328948/step/1?unit=312239"
+      },
+      {
+        "title": "Методы строк: split(), join()",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/324755/step/1?unit=307931"
+      },
+      {
+        "title": "Методы списков. Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/324754/step/1?unit=307930"
+      },
+      {
+        "title": "Списочные выражения",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/326725/step/1?unit=310010"
+      },
+      {
+        "title": "Сортировка списков",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/310445/step/1?unit=292748"
+      }
+    ]
+  },
+  {
+    "id": 123566,
+    "position": 12,
+    "title": "Итоговая работа на списки",
+    "exam": true,
+    "url": "https://stepik.org/lesson/327220/step/1?unit=310519",
+    "lessons": [
+      {
+        "title": "Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/327220/step/1?unit=310519"
+      },
+      {
+        "title": "Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/327221/step/1?unit=310520"
+      }
+    ]
+  },
+  {
+    "id": 101141,
+    "position": 13,
+    "title": "Функции",
+    "exam": false,
+    "url": "https://stepik.org/lesson/331750/step/1?unit=315129",
+    "lessons": [
+      {
+        "title": "Функции без параметров",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/331750/step/1?unit=315129"
+      },
+      {
+        "title": "Функции с параметрами",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/333525/step/1?unit=316953"
+      },
+      {
+        "title": "Локальные и глобальные переменные",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/331753/step/1?unit=315132"
+      },
+      {
+        "title": "Функции с возвратом значения. Часть 1",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/331754/step/1?unit=315133"
+      },
+      {
+        "title": "Функции с возвратом значения. Часть 2",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/334150/step/1?unit=317559"
+      },
+      {
+        "title": "Функции с возвратом значения. Часть 3",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/334314/step/1?unit=317733"
+      }
+    ]
+  },
+  {
+    "id": 125790,
+    "position": 14,
+    "title": "Итоговая работа на функции",
+    "exam": true,
+    "url": "https://stepik.org/lesson/334152/step/1?unit=317561",
+    "lessons": [
+      {
+        "title": "Задачи на программирование",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/334152/step/1?unit=317561"
+      }
+    ]
+  },
+  {
+    "id": 122001,
+    "position": 15,
+    "title": "Работа над мини-проектом",
+    "exam": false,
+    "url": "https://stepik.org/lesson/338530/step/1?unit=322038",
+    "lessons": [
+      {
+        "title": "Модуль random",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/338530/step/1?unit=322038"
+      },
+      {
+        "title": "Числовая угадайка",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/349845/step/1?unit=333700"
+      },
+      {
+        "title": "Магический шар 8",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/349846/step/1?unit=333701"
+      },
+      {
+        "title": "Генератор безопасных паролей",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/349848/step/1?unit=333703"
+      },
+      {
+        "title": "Шифр Цезаря",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/352860/step/1?unit=336821"
+      },
+      {
+        "title": "Калькулятор систем счисления",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/349851/step/1?unit=333706"
+      },
+      {
+        "title": "Угадайка слов",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/349847/step/1?unit=333702"
+      }
+    ]
+  },
+  {
+    "id": 753625,
+    "position": 16,
+    "title": "Новые возможности Python",
+    "exam": false,
+    "url": "https://stepik.org/lesson/2584819",
+    "lessons": [
+      {
+        "title": "Об этом модуле",
+        "isPublic": false,
+        "url": "https://stepik.org/lesson/2584819"
+      },
+      {
+        "title": "Python 3.14",
+        "isPublic": false,
+        "url": "https://stepik.org/lesson/2584820"
+      },
+      {
+        "title": "Python 3.15",
+        "isPublic": false,
+        "url": "https://stepik.org/lesson/2584821"
+      }
+    ]
+  },
+  {
+    "id": 135496,
+    "position": 17,
+    "title": "Заключение",
+    "exam": false,
+    "url": "https://stepik.org/lesson/363345/step/1?unit=348085",
+    "lessons": [
+      {
+        "title": "Заключительный урок",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/363345/step/1?unit=348085"
+      },
+      {
+        "title": "О команде курса",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/363346/step/1?unit=348086"
+      },
+      {
+        "title": "Оглавление",
+        "isPublic": true,
+        "url": "https://stepik.org/lesson/982609/step/1?unit=989881"
+      }
+    ]
+  }
+]

@@ -1,0 +1,509 @@
+[
+  {
+    "id": "practice-io",
+    "title": "Input, output and decisions",
+    "description": "Translate short statements into a precise input and output contract.",
+    "outcome": "Parse inputs, choose a branch and check boundary cases.",
+    "practice": "Write two hand tests before each submission. Include equality and the smallest valid input.",
+    "completion": "Solve at least five problems without using an editorial.",
+    "topics": [
+      "python-fundamentals",
+      "python-control-flow"
+    ],
+    "problems": [
+      {
+        "id": "4A",
+        "name": "Watermelon",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/4/A",
+        "tags": [
+          "brute force",
+          "math"
+        ]
+      },
+      {
+        "id": "231A",
+        "name": "Team",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/231/A",
+        "tags": [
+          "brute force",
+          "greedy"
+        ]
+      },
+      {
+        "id": "158A",
+        "name": "Next Round",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/158/A",
+        "tags": [
+          "*special",
+          "implementation"
+        ]
+      },
+      {
+        "id": "50A",
+        "name": "Domino piling",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/50/A",
+        "tags": [
+          "greedy",
+          "math"
+        ]
+      },
+      {
+        "id": "617A",
+        "name": "Elephant",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/617/A",
+        "tags": [
+          "math"
+        ]
+      },
+      {
+        "id": "791A",
+        "name": "Bear and Big Brother",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/791/A",
+        "tags": [
+          "implementation"
+        ]
+      },
+      {
+        "id": "271A",
+        "name": "Beautiful Year",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/271/A",
+        "tags": [
+          "brute force"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "practice-loops",
+    "title": "Loops, functions and debugging",
+    "description": "Look for a repeatable operation and make the stopping condition explicit.",
+    "outcome": "Use a loop invariant and isolate repeated logic in a function.",
+    "practice": "Trace one loop on paper. If a submission fails, reduce the failing case to the smallest example you can explain.",
+    "completion": "Solve at least five problems and show a hand trace for a boundary case.",
+    "topics": [
+      "python-control-flow",
+      "python-functions"
+    ],
+    "problems": [
+      {
+        "id": "282A",
+        "name": "Bit++",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/282/A",
+        "tags": [
+          "implementation"
+        ]
+      },
+      {
+        "id": "59A",
+        "name": "Word",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/59/A",
+        "tags": [
+          "implementation",
+          "strings"
+        ]
+      },
+      {
+        "id": "977A",
+        "name": "Wrong Subtraction",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/977/A",
+        "tags": [
+          "implementation"
+        ]
+      },
+      {
+        "id": "266B",
+        "name": "Queue at the School",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/266/B",
+        "tags": [
+          "constructive algorithms",
+          "graph matchings",
+          "implementation",
+          "shortest paths"
+        ]
+      },
+      {
+        "id": "734A",
+        "name": "Anton and Danik",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/734/A",
+        "tags": [
+          "implementation",
+          "strings"
+        ]
+      },
+      {
+        "id": "546A",
+        "name": "Soldier and Bananas",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/546/A",
+        "tags": [
+          "brute force",
+          "implementation",
+          "math"
+        ]
+      },
+      {
+        "id": "263A",
+        "name": "Beautiful Matrix",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/263/A",
+        "tags": [
+          "implementation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "practice-sequences",
+    "title": "Arrays and strings",
+    "description": "Practice indexing, iteration, character comparisons and case normalization.",
+    "outcome": "Manipulate a sequence without accidental mutation or indexing errors.",
+    "practice": "Include duplicate items, one-element sequences and mixed case in a local test suite.",
+    "completion": "Solve at least five problems and explain the time cost of one solution.",
+    "topics": [
+      "python-collections",
+      "data-structures"
+    ],
+    "problems": [
+      {
+        "id": "71A",
+        "name": "Way Too Long Words",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/71/A",
+        "tags": [
+          "strings"
+        ]
+      },
+      {
+        "id": "112A",
+        "name": "Petya and Strings",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/112/A",
+        "tags": [
+          "implementation",
+          "strings"
+        ]
+      },
+      {
+        "id": "281A",
+        "name": "Word Capitalization",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/281/A",
+        "tags": [
+          "implementation",
+          "strings"
+        ]
+      },
+      {
+        "id": "236A",
+        "name": "Boy or Girl",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/236/A",
+        "tags": [
+          "brute force",
+          "implementation",
+          "strings"
+        ]
+      },
+      {
+        "id": "339A",
+        "name": "Helpful Maths",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/339/A",
+        "tags": [
+          "greedy",
+          "implementation",
+          "sortings",
+          "strings"
+        ]
+      },
+      {
+        "id": "41A",
+        "name": "Translation",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/41/A",
+        "tags": [
+          "implementation",
+          "strings"
+        ]
+      },
+      {
+        "id": "266A",
+        "name": "Stones on the Table",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/266/A",
+        "tags": [
+          "implementation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "practice-counting",
+    "title": "Dictionaries, sets and frequencies",
+    "description": "Replace repeated searches with a frequency map or a set.",
+    "outcome": "Count occurrences and distinguish deduplication from frequency counting.",
+    "practice": "Solve one problem twice with repeated scanning and with a dictionary. Compare the costs.",
+    "completion": "Solve at least five problems and justify the data structure in each.",
+    "topics": [
+      "python-collections",
+      "complexity"
+    ],
+    "problems": [
+      {
+        "id": "443A",
+        "name": "Anton and Letters",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/443/A",
+        "tags": [
+          "constructive algorithms",
+          "implementation"
+        ]
+      },
+      {
+        "id": "520A",
+        "name": "Pangram",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/520/A",
+        "tags": [
+          "implementation",
+          "strings"
+        ]
+      },
+      {
+        "id": "228A",
+        "name": "Is your horseshoe on the other hoof?",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/228/A",
+        "tags": [
+          "implementation"
+        ]
+      },
+      {
+        "id": "1520A",
+        "name": "Do Not Be Distracted!",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/1520/A",
+        "tags": [
+          "brute force",
+          "implementation"
+        ]
+      },
+      {
+        "id": "1669B",
+        "name": "Triple",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/1669/B",
+        "tags": [
+          "implementation",
+          "sortings"
+        ]
+      },
+      {
+        "id": "1800A",
+        "name": "Is It a Cat?",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/1800/A",
+        "tags": [
+          "implementation",
+          "strings"
+        ]
+      },
+      {
+        "id": "1742B",
+        "name": "Increasing",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/1742/B",
+        "tags": [
+          "greedy",
+          "implementation",
+          "sortings"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "practice-search",
+    "title": "Sorting and binary search",
+    "description": "Read problem constraints before choosing between scanning, sorting and searching a monotone condition.",
+    "outcome": "Use Python sorting and binary search and state their costs.",
+    "practice": "Implement a boundary search in addition to using bisect. Test equal values and a target outside the array.",
+    "completion": "Solve at least four problems, including two binary-search problems.",
+    "topics": [
+      "sorting-searching",
+      "complexity"
+    ],
+    "problems": [
+      {
+        "id": "230A",
+        "name": "Dragons",
+        "rating": 1000,
+        "url": "https://codeforces.com/problemset/problem/230/A",
+        "tags": [
+          "greedy",
+          "sortings"
+        ]
+      },
+      {
+        "id": "405A",
+        "name": "Gravity Flip",
+        "rating": 900,
+        "url": "https://codeforces.com/problemset/problem/405/A",
+        "tags": [
+          "greedy",
+          "implementation",
+          "sortings"
+        ]
+      },
+      {
+        "id": "337A",
+        "name": "Puzzles",
+        "rating": 900,
+        "url": "https://codeforces.com/problemset/problem/337/A",
+        "tags": [
+          "greedy"
+        ]
+      },
+      {
+        "id": "160A",
+        "name": "Twins",
+        "rating": 900,
+        "url": "https://codeforces.com/problemset/problem/160/A",
+        "tags": [
+          "greedy",
+          "sortings"
+        ]
+      },
+      {
+        "id": "706B",
+        "name": "Interesting drink",
+        "rating": 1100,
+        "url": "https://codeforces.com/problemset/problem/706/B",
+        "tags": [
+          "binary search",
+          "dp",
+          "implementation"
+        ]
+      },
+      {
+        "id": "474B",
+        "name": "Worms",
+        "rating": 1200,
+        "url": "https://codeforces.com/problemset/problem/474/B",
+        "tags": [
+          "binary search",
+          "implementation"
+        ]
+      },
+      {
+        "id": "702C",
+        "name": "Cellular Network",
+        "rating": 1500,
+        "url": "https://codeforces.com/problemset/problem/702/C",
+        "tags": [
+          "binary search",
+          "implementation",
+          "two pointers"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "practice-prefix-greedy",
+    "title": "Prefix sums and greedy choices",
+    "description": "Reuse partial sums to answer range queries. For a greedy solution, explain why the next choice is safe.",
+    "outcome": "Build prefix sums and defend a simple greedy decision.",
+    "practice": "Compare a prefix-sum answer with a brute-force sum, then explain why sorting enables one of your greedy solutions.",
+    "completion": "Solve at least four problems including two using prefix sums and one with a written greedy argument.",
+    "topics": [
+      "sorting-searching",
+      "complexity"
+    ],
+    "problems": [
+      {
+        "id": "363B",
+        "name": "Fence",
+        "rating": 1100,
+        "url": "https://codeforces.com/problemset/problem/363/B",
+        "tags": [
+          "brute force",
+          "dp"
+        ]
+      },
+      {
+        "id": "433B",
+        "name": "Kuriyama Mirai's Stones",
+        "rating": 1200,
+        "url": "https://codeforces.com/problemset/problem/433/B",
+        "tags": [
+          "dp",
+          "implementation",
+          "sortings"
+        ]
+      },
+      {
+        "id": "313B",
+        "name": "Ilya and Queries",
+        "rating": 1100,
+        "url": "https://codeforces.com/problemset/problem/313/B",
+        "tags": [
+          "dp",
+          "implementation"
+        ]
+      },
+      {
+        "id": "466C",
+        "name": "Number of Ways",
+        "rating": 1700,
+        "url": "https://codeforces.com/problemset/problem/466/C",
+        "tags": [
+          "binary search",
+          "brute force",
+          "data structures",
+          "dp",
+          "two pointers"
+        ]
+      },
+      {
+        "id": "25A",
+        "name": "IQ test",
+        "rating": 1300,
+        "url": "https://codeforces.com/problemset/problem/25/A",
+        "tags": [
+          "brute force"
+        ]
+      },
+      {
+        "id": "1399B",
+        "name": "Gifts Fixing",
+        "rating": 800,
+        "url": "https://codeforces.com/problemset/problem/1399/B",
+        "tags": [
+          "greedy"
+        ]
+      },
+      {
+        "id": "1490C",
+        "name": "Sum of Cubes",
+        "rating": 1100,
+        "url": "https://codeforces.com/problemset/problem/1490/C",
+        "tags": [
+          "binary search",
+          "brute force",
+          "math"
+        ]
+      }
+    ]
+  }
+]

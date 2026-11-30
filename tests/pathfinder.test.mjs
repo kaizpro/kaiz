@@ -5,6 +5,7 @@ import { dirname, posix } from "node:path";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
+import { loadTypescript } from "./helpers/load-typescript.mjs";
 
 const nativeRequire = createRequire(import.meta.url);
 const React = nativeRequire("react");
@@ -143,10 +144,10 @@ test("one archive page applies the same source filter to internal and external i
 });
 
 test("topic rows keep source order, unspecified levels and resource disclosure without fabricated lessons", () => {
-  const load = modules(); const { SourceTopicRow } = load("components/learning/source-topic-row.tsx");
+  const { SourceTopicRow } = loadTypescript()("components/learning/source-topic-row.tsx");
   const html = renderToStaticMarkup(React.createElement(SourceTopicRow, { entry: sourceTopics.topics[0] }));
   assert.match(html, /<details/); assert.match(html, /Level not supplied/); assert.match(html, /Topics!B4/); assert.match(html, /\/learn\/vectors/);
-  assert.match(html, /materials/); assert.doesNotMatch(html, /\d+%|lesson complete/i);
+  assert.match(html, /materials/); assert.match(html, /\/roadmaps\/foundation/); assert.doesNotMatch(html, /\d+%|lesson complete/i);
 });
 
 test("official directory renders shared table and GET filters using only published official sets", async () => {

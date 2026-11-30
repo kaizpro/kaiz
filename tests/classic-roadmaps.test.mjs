@@ -8,6 +8,7 @@ const {journeys}=load('lib/learning/journeys.ts');
 const {courseFor,courseProgress,lessonHref,learningSummary}=load('lib/learning/course.ts');
 const {classicModules,classicNext}=load('lib/learning/classic-roadmap.ts');
 const {beginnerCore}=load('lib/learning/beginner-learning.ts');
+const {stages,modulesFor,keyFor}=load('lib/learning/curriculum-v2/index.ts');
 const row=(roadmap,id)=>({roadmap_id:roadmap,lesson_id:id,completed_at:'2026-10-20T00:00:00Z',started_at:'2026-10-20T00:00:00Z',updated_at:'2026-10-20T00:00:00Z'});
 
 test('premium page visuals stay decorative; roadmap cards retain actual counts without guest progress',()=>{
@@ -19,7 +20,7 @@ test('premium page visuals stay decorative; roadmap cards retain actual counts w
  }
  const {RoadmapProgressList}=load('components/learning/roadmap-progress-list.tsx');
  const guest=renderToStaticMarkup(React.createElement(RoadmapProgressList,{records:[],signedIn:false,error:null}));
- assert.equal((guest.match(/curriculum lessons/g)??[]).length,3);
+ assert.equal((guest.match(/units · [0-9]+ modules/g)??[]).length,stages.length);
  assert.doesNotMatch(guest,/<progress|0%|0 Learning XP/);
  const empty=renderToStaticMarkup(React.createElement(ProductEmptyState,{title:'No results'},'Nothing published.'));
  assert.match(empty,/<h2>No results<\/h2>/);assert.doesNotMatch(empty,/<table/);
@@ -43,17 +44,17 @@ test('classic module projection preserves all 40 original identities and only ad
 
 test('each whole roadmap row is one keyboard-native link with live progress and no nested controls',()=>{
  const {RoadmapProgressList}=load('components/learning/roadmap-progress-list.tsx');
- const html=renderToStaticMarkup(React.createElement(RoadmapProgressList,{records:[row('beginner',beginnerCore[0].lessonId)],signedIn:true,error:null}));
- assert.equal((html.match(/<a /g)??[]).length,3);
- assert.equal((html.match(/<progress /g)??[]).length,3);
+ const html=renderToStaticMarkup(React.createElement(RoadmapProgressList,{records:[row('beginner',keyFor('numpy-arrays'))],signedIn:true,error:null}));
+ assert.equal((html.match(/<a /g)??[]).length,stages.length);
+ assert.equal((html.match(/<progress /g)??[]).length,stages.length);
  assert.match(html,/<section[^>]*Beginner roadmap progress[^>]*>.*?<a[^>]*href="\/roadmaps\/beginner"/);
  assert.match(html,/aria-label="Continue Beginner roadmap"/);
  assert.match(html,/aria-describedby="roadmap-beginner-progress"/);
- assert.match(html,/1 \/ 15 lessons completed/);assert.match(html,/10 Learning XP/);
+ assert.ok(html.includes(`1 / ${modulesFor('beginner').flatMap(m=>m.units).length} units completed`));assert.match(html,/10 Learning XP/);
  assert.doesNotMatch(html,/<button|tabindex|role="button"/i);
  const guest=renderToStaticMarkup(React.createElement(RoadmapProgressList,{records:[],signedIn:false,error:null}));
- for(const path of journeys)assert.ok(guest.includes(`aria-label="Start ${path.title} roadmap"`));
- assert.equal((guest.match(/lucide-arrow-right/g)??[]).length,3);
+ for(const path of stages)assert.ok(guest.includes(`aria-label="Start ${path.title} roadmap"`));
+ assert.equal((guest.match(/lucide-arrow-right/g)??[]).length,stages.length);
  assert.doesNotMatch(guest,/smallAction|>Browse|<button/);
 });
 
@@ -147,22 +148,24 @@ test('shared Analysis completion is scoped to its original roadmap, renders once
  assert.equal(courseProgress(journeys[0],records).xp,0);
  assert.equal(learningSummary(records).xp,10);
 });
-test('classic landing uses three compact levels; overview has visible saved progress and an optional Atlas',async()=>{
+test('the current landing uses four stages and preserves the previous roadmap and Atlas views',async()=>{
  const pageLoad=loadTypescript({
   '@/lib/data/learning-progress':{getOwnLearningState:async()=>({user:{id:'fixture'},records:[row('beginner',beginnerCore[0].lessonId)],error:null})},
   '@/components/learning/journey-competitions':{JourneyCompetitions:()=>null},
   'next/navigation':{useRouter:()=>({refresh(){}}),notFound(){throw Error('not found');}},
  });
  const landing=renderToStaticMarkup(await pageLoad('app/start/page.tsx').default());
- for(const path of journeys)assert.ok(landing.includes(`${path.title} roadmap progress`));
+ for(const path of stages)assert.ok(landing.includes(`${path.title} roadmap progress`));
  assert.doesNotMatch(landing,/Small steps|data-entry-profile|entryCards/);
  const Page=pageLoad('app/start/[level]/page.tsx').default;
- const html=renderToStaticMarkup(await Page({params:Promise.resolve({level:'beginner'})}));
- assert.match(html,/Beginner AI Olympiad Roadmap/);assert.match(html,/Continue learning · Python Practice/);
+ const current=renderToStaticMarkup(await Page({params:Promise.resolve({level:'beginner'})}));
+ assert.match(current,/Beginner AI Olympiad Roadmap/);assert.match(current,/NumPy and Pandas/);assert.match(current,/0 Learning XP/);
+ const html=renderToStaticMarkup(await Page({params:Promise.resolve({level:'beginner'}),searchParams:Promise.resolve({view:'legacy'})}));
+ assert.match(html,/Previous Beginner roadmap/);assert.match(html,/Continue learning · Python Practice/);
  assert.match(html,/1 \/ 15 lessons/);assert.match(html,/10 Learning XP/);
  assert.equal((html.match(/data-course-module=/g)??[]).length,4);
  assert.doesNotMatch(html,/data-atlas-root|data-course-area|Your saved progress/);
  assert.match(html,/Explore Skill Atlas/);
  const atlas=renderToStaticMarkup(await Page({params:Promise.resolve({level:'beginner'}),searchParams:Promise.resolve({view:'map'})}));
- assert.match(atlas,/data-atlas-root/);assert.match(atlas,/Back to roadmap/);
+ assert.match(atlas,/data-atlas-root/);assert.match(atlas,/Current roadmap/);
 });

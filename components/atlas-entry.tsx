@@ -4,20 +4,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowRight, MoveRight } from "lucide-react";
-import type { JourneyLevel } from "@/lib/learning/journeys";
+import type { Stage } from "@/lib/learning/curriculum-v2/model";
 
-type Entry = { level: JourneyLevel; title: string; lesson: string | null; href: string };
-const segments = [
-  { end: [374, 210], path: "M104 297 C156 287 168 271 223 271 S258 241 314 228 Q358 219 374 210" },
-  { end: [602, 129], path: "M374 210 C426 170 499 195 548 165 C570 151 576 136 602 129" },
-  { end: [696, 38], path: "M602 129 C652 123 630 104 667 88 S679 57 696 38" },
-];
+type Entry = { level: Stage; title: string; lesson: string | null; href: string; mapHref: string };
+const segments = {
+  foundation: { end: [223, 271], path: "M104 297 C156 287 168 271 223 271" },
+  beginner: { end: [374, 210], path: "M223 271 C278 271 258 241 314 228 Q358 219 374 210" },
+  intermediate: { end: [602, 129], path: "M374 210 C426 170 499 195 548 165 C570 151 576 136 602 129" },
+  advanced: { end: [696, 38], path: "M602 129 C652 123 630 104 667 88 S679 57 696 38" },
+} satisfies Record<Stage, { end: [number, number]; path: string }>;
 
 export function AtlasEntry({ paths, progressError }: { paths: Entry[]; progressError: string | null }) {
   const [selected, setSelected] = useState(0);
   const controls = useRef<HTMLFieldSetElement>(null);
   const current = paths[selected];
-  const segment = segments[selected];
+  const segment = segments[current.level];
   return <div className="atlas-entry">
     <section className="atlas-intro" aria-labelledby="home-title">
       <h1 id="home-title">Train for AI<br/>olympiads.</h1>
@@ -35,7 +36,7 @@ export function AtlasEntry({ paths, progressError }: { paths: Entry[]; progressE
       </div>
     </section>
     <h2 className="atlas-heading" id="skill-atlas">Skill Atlas</h2>
-    <Link className="atlas-terrain" href={`/roadmaps/${current.level}?view=map`} aria-label={`Explore the ${current.title} Skill Atlas map`}>
+    <Link className="atlas-terrain" href={current.mapHref} prefetch={false} aria-label={`Explore the ${current.title} Skill Atlas map`}>
       <Image src="/atlas/terrain.webp" width={1254} height={627} sizes="(max-width: 680px) 88vw, 57vw" alt="" preload/>
       <svg viewBox="0 0 800 400" aria-hidden="true"><g key={current.level}>
         <path d={segment.path} pathLength="1" className="atlas-route"/>
@@ -46,7 +47,7 @@ export function AtlasEntry({ paths, progressError }: { paths: Entry[]; progressE
       {paths.map((path, index) => <button key={path.level} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>{path.title}</button>)}
     </fieldset>
     <div className="atlas-next" aria-live="polite" aria-atomic="true">
-      <Link href={current.href}><span className="atlas-level-name">{current.title}</span><MoveRight aria-hidden="true" className="atlas-divider-arrow"/><strong>{current.lesson ?? "Review your roadmap"}</strong><span className="atlas-open">{current.lesson ? "Open lesson" : "Open roadmap"}</span><ArrowRight aria-hidden="true"/></Link>
+      <Link href={current.href} prefetch={false}><span className="atlas-level-name">{current.title}</span><MoveRight aria-hidden="true" className="atlas-divider-arrow"/><strong>{current.lesson ?? "Review your roadmap"}</strong><span className="atlas-open">{current.lesson ? "Open lesson" : "Open roadmap"}</span><ArrowRight aria-hidden="true"/></Link>
       {progressError && <p role="status">{progressError}</p>}
     </div>
   </div>;

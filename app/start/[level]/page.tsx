@@ -12,23 +12,30 @@ import { CourseModules } from "@/components/learning/course-modules";
 import { IoaiOverview } from "@/components/learning/ioai-overview";
 import { JourneyCompetitions } from "@/components/learning/journey-competitions";
 import { PracticeSources } from "@/components/learning/practice-sources";
+import { CurriculumRoadmap } from "@/components/learning/curriculum-v2";
+import { getRoadmap, roadmaps } from "@/lib/learning/curriculum-v2";
 import { ProgressUnavailable } from "@/components/learning/progress-unavailable";
 import { ProductIllustration } from "@/components/product/page-hero";
 import product from "@/components/product/product.module.css";
 import styles from "@/components/learning/course.module.css";
 
 type Props = { params: Promise<{ level: string }>; searchParams?: Promise<{ area?: string | string[]; view?: string | string[] }> };
-export function generateStaticParams() { return journeys.map(path => ({ level: path.level })); }
+export function generateStaticParams() { return roadmaps.map(path => ({ level: path.id })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const path = getJourney((await params).level);
-  return path ? { title: `${path.title} AI Olympiad Roadmap`, description: path.summary, alternates: { canonical: `https://kaizpro.com/roadmaps/${path.level}` } } : { title: "Roadmap not found" };
+  const path = getRoadmap((await params).level);
+  return path ? { title: `${path.title} · AI Olympiad Roadmaps`, description: path.description, alternates: { canonical: `https://kaizpro.com/roadmaps/${path.id}` } } : { title: "Roadmap not found" };
 }
 
 export default async function JourneyPage({ params, searchParams }: Props) {
-  const path = getJourney((await params).level);
-  if (!path) notFound();
-  const query = await searchParams, area = readArea(query?.area), map = query?.view === "map";
-  const state = await getOwnLearningState(), ready = Boolean(state.user) && !state.error;
+  const { level } = await params;
+  const current = getRoadmap(level);
+  if (!current) notFound();
+  const query = await searchParams;
+  const area = readArea(query?.area), map = query?.view === "map";
+  const path = getJourney(level);
+  const state = await getOwnLearningState();
+  if (!path || !(map || area || query?.view === "legacy")) return <CurriculumRoadmap view={current.id} state={state}/>;
+  const ready = Boolean(state.user) && !state.error;
   const recommendation = classicNext(path, state.records, ready);
   const practiceHref = path.practiceQuery ? `/problems?${new URLSearchParams({ q: path.practiceQuery })}` : "/problems";
   const action = recommendation.next ? <Link className={`${product.action} ${product.primary}`} data-classic-next href={recommendation.next.href}>
@@ -39,15 +46,16 @@ export default async function JourneyPage({ params, searchParams }: Props) {
     <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
       <Link href="/roadmaps">Roadmaps</Link><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">{path.title}</span>
     </nav>
-    <h1>{map ? `${path.title} Skill Atlas` : `${path.title} AI Olympiad Roadmap`}</h1>
-    <p>{path.audience}</p>
+    <h1>{map ? `${path.title} Skill Atlas` : `Previous ${path.title} roadmap`}</h1>
+    <p>{map ? path.audience : "Review the previous curriculum and its saved lesson progress."}</p>
     <nav className={styles.levels} aria-label="Roadmap levels">
-      {journeys.map(profile => <Link key={profile.level} className={product.action} href={`/roadmaps/${profile.level}`}
+      {journeys.map(profile => <Link key={profile.level} className={product.action} href={`/roadmaps/${profile.level}?view=${map ? "map" : "legacy"}`}
         aria-current={profile.level === path.level ? "page" : undefined}>{profile.title}</Link>)}
       <Link className={product.action} href={`/roadmaps/${path.level}${map ? "" : "?view=map"}`}>
-        <Layers3 size={16} aria-hidden="true"/>{map ? "Back to roadmap" : "Explore Skill Atlas"}
+        <Layers3 size={16} aria-hidden="true"/>{map ? "Current roadmap" : "Explore Skill Atlas"}
       </Link>
     </nav>
+    {!map && <Link className={product.action} href={`/roadmaps/${path.level}`}>Open the current roadmap</Link>}
     {map && <nav className={product.actions} aria-label="Roadmap shortcuts"><Link href="/learn/topics" className={product.action}>AI Topics</Link><Link href={practiceHref} className={product.action}>Practice</Link></nav>}
   </header>;
 

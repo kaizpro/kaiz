@@ -1,0 +1,176 @@
+{
+  "single": [
+    {
+      "id": "E1",
+      "title": "Exam 1",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/1.-differentiation/exam-1/"
+    },
+    {
+      "id": "1A",
+      "title": "1A \u00b7 Definition and basic rules",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/1.-differentiation/part-a-definition-and-basic-rules/"
+    },
+    {
+      "id": "1B",
+      "title": "1B \u00b7 Implicit differentiation and inverse functions",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/1.-differentiation/part-b-implicit-differentiation-and-inverse-functions/"
+    },
+    {
+      "id": "EF",
+      "title": "Final Exam",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/final-exam/"
+    },
+    {
+      "id": "E2",
+      "title": "Exam 2",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-2-applications-of-differentiation/exam-2/"
+    },
+    {
+      "id": "2A",
+      "title": "2A \u00b7 Approximation and curve sketching",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-2-applications-of-differentiation/part-a-approximation-and-curve-sketching/"
+    },
+    {
+      "id": "2B",
+      "title": "2B \u00b7 Optimization related rates and newtons method",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-2-applications-of-differentiation/part-b-optimization-related-rates-and-newtons-method/"
+    },
+    {
+      "id": "2C",
+      "title": "2C \u00b7 Mean value theorem antiderivatives and differential equations",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-2-applications-of-differentiation/part-c-mean-value-theorem-antiderivatives-and-differential-equations/"
+    },
+    {
+      "id": "E3",
+      "title": "Exam 3",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-3-the-definite-integral-and-its-applications/exam-3/"
+    },
+    {
+      "id": "3A",
+      "title": "3A \u00b7 Definition of the definite integral and first fundamental theorem",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-3-the-definite-integral-and-its-applications/part-a-definition-of-the-definite-integral-and-first-fundamental-theorem/"
+    },
+    {
+      "id": "3B",
+      "title": "3B \u00b7 Second fundamental theorem areas volumes",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-3-the-definite-integral-and-its-applications/part-b-second-fundamental-theorem-areas-volumes/"
+    },
+    {
+      "id": "3C",
+      "title": "3C \u00b7 Average value probability and numerical integration",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-3-the-definite-integral-and-its-applications/part-c-average-value-probability-and-numerical-integration/"
+    },
+    {
+      "id": "E4",
+      "title": "Exam 4",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/exam-4/"
+    },
+    {
+      "id": "4A",
+      "title": "4A \u00b7 Trigonometric powers trigonometric substitution and completing the square",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/part-a-trigonometric-powers-trigonometric-substitution-and-completing-the-square/"
+    },
+    {
+      "id": "4B",
+      "title": "4B \u00b7 Partial fractions integration by parts arc length and surface area",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/part-b-partial-fractions-integration-by-parts-arc-length-and-surface-area/"
+    },
+    {
+      "id": "4C",
+      "title": "4C \u00b7 Parametric equations and polar coordinates",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/part-c-parametric-equations-and-polar-coordinates/"
+    },
+    {
+      "id": "5A",
+      "title": "5A \u00b7 Lhospitals rule and improper integrals",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-5-exploring-the-infinite/part-a-lhospitals-rule-and-improper-integrals/"
+    },
+    {
+      "id": "5B",
+      "title": "5B \u00b7 Taylor series",
+      "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-5-exploring-the-infinite/part-b-taylor-series/"
+    }
+  ],
+  "multivariable": [
+    {
+      "id": "E1",
+      "title": "Exam 1",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/1.-vectors-and-matrices/exam-1/"
+    },
+    {
+      "id": "1A",
+      "title": "1A \u00b7 Vectors determinants and planes",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/1.-vectors-and-matrices/part-a-vectors-determinants-and-planes/"
+    },
+    {
+      "id": "1B",
+      "title": "1B \u00b7 Matrices and systems of equations",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/1.-vectors-and-matrices/part-b-matrices-and-systems-of-equations/"
+    },
+    {
+      "id": "1C",
+      "title": "1C \u00b7 Parametric equations for curves",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/1.-vectors-and-matrices/part-c-parametric-equations-for-curves/"
+    },
+    {
+      "id": "E2",
+      "title": "Exam 2",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/2.-partial-derivatives/exam-2/"
+    },
+    {
+      "id": "2A",
+      "title": "2A \u00b7 Functions of two variables tangent approximation and optimization",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/2.-partial-derivatives/part-a-functions-of-two-variables-tangent-approximation-and-optimization/"
+    },
+    {
+      "id": "2B",
+      "title": "2B \u00b7 Chain rule gradient and directional derivatives",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/2.-partial-derivatives/part-b-chain-rule-gradient-and-directional-derivatives/"
+    },
+    {
+      "id": "2C",
+      "title": "2C \u00b7 Lagrange multipliers and constrained differentials",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/2.-partial-derivatives/part-c-lagrange-multipliers-and-constrained-differentials/"
+    },
+    {
+      "id": "E3",
+      "title": "Exam 3",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/3.-double-integrals-and-line-integrals-in-the-plane/exam-3/"
+    },
+    {
+      "id": "3A",
+      "title": "3A \u00b7 Double integrals",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/3.-double-integrals-and-line-integrals-in-the-plane/part-a-double-integrals/"
+    },
+    {
+      "id": "3B",
+      "title": "3B \u00b7 Vector fields and line integrals",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/3.-double-integrals-and-line-integrals-in-the-plane/part-b-vector-fields-and-line-integrals/"
+    },
+    {
+      "id": "3C",
+      "title": "3C \u00b7 Greens theorem",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/3.-double-integrals-and-line-integrals-in-the-plane/part-c-greens-theorem/"
+    },
+    {
+      "id": "E4",
+      "title": "Exam 4",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/4.-triple-integrals-and-surface-integrals-in-3-space/exam-4/"
+    },
+    {
+      "id": "4A",
+      "title": "4A \u00b7 Triple integrals",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/4.-triple-integrals-and-surface-integrals-in-3-space/part-a-triple-integrals/"
+    },
+    {
+      "id": "4B",
+      "title": "4B \u00b7 Flux and the divergence theorem",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/4.-triple-integrals-and-surface-integrals-in-3-space/part-b-flux-and-the-divergence-theorem/"
+    },
+    {
+      "id": "4C",
+      "title": "4C \u00b7 Line integrals and stokes theorem",
+      "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/4.-triple-integrals-and-surface-integrals-in-3-space/part-c-line-integrals-and-stokes-theorem/"
+    }
+  ]
+}

@@ -50,7 +50,7 @@ try{
  }
  const c=await browser.newContext();const p=await c.newPage();
  await p.goto(base.origin+'/');await p.getByRole('link',{name:'Choose your level',exact:true}).click();
- await p.getByRole('link',{name:/Beginner.*Python Basics/}).click();await p.waitForURL('**/roadmaps/beginner/lessons/**');
+ await p.getByRole('link',{name:/Foundation.*Write and trace short programs/}).click();await p.waitForURL('**/roadmaps/foundation/lessons/**');
  await p.goto(base.origin+'/learn/python-fundamentals');
  assert.ok(await p.getByRole('link',{name:/Open material/}).count()>0);
  await p.goto(base.origin+'/problems');assert.ok(await p.locator('#practice-sources a[target="_blank"]').count()>0);

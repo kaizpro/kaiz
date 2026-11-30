@@ -78,7 +78,7 @@ test('migration protects ownership and trusted timestamps without competitive co
 test('disposable SQL runner applies every migration canonically before discovering all current-schema suites',()=>{
  const runner=readFileSync(new URL('./learning-progress.postgres.mjs',import.meta.url),'utf8');
  assert.match(runner,/readdir\('supabase\/migrations'\)\)\.filter\(f=>f\.endsWith\('\.sql'\)\)\.sort\(\)/);
- assert.match(runner,/for\(const file of files\)await client\.query\(await readFile\('supabase\/migrations\/\'\+file,'utf8'\)\)/);
+ assert.match(runner,/for\(const file of files\)\{[\s\S]*?await client\.query\(await readFile\('supabase\/migrations\/\'\+file,'utf8'\)\)/);
  assert.match(runner,/readdir\('supabase\/tests'\)\)\.filter\(f=>f\.endsWith\('\.test\.sql'\)\)\.sort\(\)/);
  assert.ok(runner.indexOf('for(const file of files)')<runner.indexOf('for(const file of suites)'));
  assert.doesNotMatch(runner,/files\.filter|files\.includes|const privacy=|const external=/);

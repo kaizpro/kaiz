@@ -463,7 +463,7 @@
   .atlas-action { min-height: 2.75rem; flex: 1 1 auto; gap: .45rem; font-size: .875rem; }
   .atlas-heading { padding-block: .75rem 0; }
   .atlas-terrain { width: min(92%, 27rem); justify-self: end; margin-block: -.35rem .65rem; }
-  .atlas-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; border: 0; }
+  .atlas-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; border: 0; }
   .atlas-levels button { padding-inline: .23rem; font-size: .8rem; }
   .atlas-next a { min-height: 3.75rem; padding-inline: 0; border-width: 0; background: transparent; }
   .atlas-open { display: none; }
@@ -482,4 +482,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .atlas-route { animation: none; }
+}
+
+@media (max-width: 420px) {
+  .atlas-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+  .atlas-levels button:nth-of-type(n) { border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); overflow-wrap: anywhere; }
+  .atlas-levels button[aria-pressed="true"] { border-color: var(--atlas-blue); }
+  .atlas-next a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .55rem; }
+  .atlas-level-name { grid-column: 1 / -1; font-size: .875rem; }
+  .atlas-divider-arrow { display: none; }
+  .atlas-next a > svg:last-child { margin-inline-start: 0; }
 }

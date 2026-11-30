@@ -17,12 +17,13 @@ export function loadTypescript(overrides={}){
    if(name in overrides)return overrides[name];
    if(name==='server-only')return {};
    if(name.endsWith('.module.css'))return {default:new Proxy({},{get:(_,key)=>String(key)})};
-   if(name==='next/link')return {default:({children,scroll,...props})=>{void scroll;return native('react').createElement('a',props,children);}};
-   if(name.startsWith('@/')){
-    if(name.endsWith('.json'))return {default:JSON.parse(readFileSync(resolve(root,name.slice(2)),'utf8'))};
-    return load(name.slice(2)+(name.startsWith('@/components/')?'.tsx':'.ts'));
+   if(name==='next/link')return {default:({children,scroll,prefetch,...props})=>{void scroll;void prefetch;return native('react').createElement('a',props,children);}};
+   if(name.startsWith('@/')||name.startsWith('./')||name.startsWith('../')){
+    const base=name.startsWith('@/')?resolve(root,name.slice(2)):resolve(dirname(full),name);
+    if(name.endsWith('.json'))return {default:JSON.parse(readFileSync(base,'utf8'))};
+    const target=[base+'.ts',base+'.tsx',resolve(base,'index.ts')].find(existsSync);
+    return load(target??base);
    }
-   if(name.startsWith('./')||name.startsWith('../')){const base=resolve(dirname(full),name);return load(existsSync(base+'.ts')?base+'.ts':base+'.tsx');}
    return native(name);
   }});
   return exports;
