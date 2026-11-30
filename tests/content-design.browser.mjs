@@ -31,7 +31,7 @@ try{
    if(width===360&&theme==='dark'&&zoom===200&&['/','/roadmaps/beginner','/learn/topics','/problems','/leaderboards'].includes(path))await page.screenshot({path:join(output,path.replaceAll('/','-')+`-${width}-${theme}-${zoom}.png`)});
    if(width===1440&&theme==='light'&&zoom===100&&['/roadmaps','/learn/vectors','/problems','/leaderboards'].includes(path))await page.screenshot({path:join(output,path.replaceAll('/','-')+`-${width}-${theme}-${zoom}.png`)});
   }
-  // Verify actual GET forms and a keyboard-operable, four-destination primary menu.
+  // Verify actual GET forms and keyboard access to the shared navigation.
   await page.goto(base.origin+'/learn/topics');
   await page.getByLabel('Search topics',{exact:true}).fill('HuBERT');await page.getByRole('button',{name:'Apply filters'}).click();
   await page.getByRole('heading',{name:'Pre-trained Audio Encoders: HuBERT',exact:true}).waitFor();
@@ -45,7 +45,7 @@ try{
   assert.equal(await primary.isVisible(),width>1024);
   await page.getByLabel('More navigation',{exact:true}).focus();await page.keyboard.press('Enter');
   const more=page.getByRole('navigation',{name:'More destinations',exact:true});
-  assert.equal((await more.getByRole('link').allTextContents()).join('|'),width>1024?'Roadmaps|Leaderboards|Personal AI Strategist':'Learn|Practice|Olympiads|Community|Roadmaps|Leaderboards|Personal AI Strategist');
+  assert.equal((await more.getByRole('link').allTextContents()).join('|'),width>1024?'Leaderboards|Personal AI Strategist':'Learn|Roadmaps|Practice|Olympiads|Community|Leaderboards|Personal AI Strategist');
   await context.close();console.log(`CHECKED ${width}px ${theme}: ${routes.length} routes at 100/200% text, filters and keyboard navigation`);
  }
  const c=await browser.newContext();const p=await c.newPage();

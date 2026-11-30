@@ -12,9 +12,12 @@ assert.ok(email && password, 'Provide a disposable learner with saved Beginner p
 const { chromium } = await import(pathToFileURL(process.env.KAIZ_PLAYWRIGHT_MODULE).href);
 const output = process.env.KAIZ_SCREENSHOTS ?? 'work/header-release';
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch(process.env.KAIZ_CHROMIUM
+  ? { executablePath: process.env.KAIZ_CHROMIUM } : { channel: 'chrome' });
 const errors = [];
 const source = '/problems/sources/source-a-problem-20';
+const primaryDestinations = ['Learn', 'Roadmaps', 'Practice', 'Olympiads', 'Community'];
+const otherDestinations = ['Leaderboards', 'Personal AI Strategist'];
 let cases = 0;
 
 async function setLayout(page, width, scale) {
@@ -57,6 +60,39 @@ async function checkTiming(page, theme) {
   }
 }
 
+async function checkRoadmaps(page, width, theme, signedIn) {
+  const header = page.getByRole('banner');
+  const menu = header.getByLabel('More navigation');
+  const compact = width === 390;
+  const nav = header.getByRole('navigation', { name: compact ? 'More destinations' : 'Primary navigation' });
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(site.origin + '/learn');
+  if (compact) await menu.press('Enter');
+  assert.deepEqual(await nav.locator('[aria-current="page"]').allTextContents(), ['Learn']);
+  await nav.getByRole('link', { name: 'Roadmaps', exact: true }).press('Enter');
+  await page.waitForURL(site.origin + '/roadmaps');
+
+  for (const [path, heading] of [
+    ['/roadmaps', 'AI Olympiad Roadmaps'],
+    ['/roadmaps/foundation', 'Foundation AI Olympiad Roadmap'],
+    ['/roadmaps/foundation/lessons/v2%3Apython-basics', 'Write and trace short programs'],
+    ['/start', 'AI Olympiad Roadmaps'],
+    ['/start/foundation', 'Foundation AI Olympiad Roadmap'],
+  ]) {
+    if (path !== '/roadmaps') await page.goto(site.origin + path);
+    await page.getByRole('heading', { level: 1, name: heading, exact: true }).waitFor();
+    if (compact) await menu.press('Enter');
+    assert.deepEqual(await nav.locator('[aria-current="page"]').allTextContents(), ['Roadmaps'], path);
+    assert.equal(await header.getByRole('link', { name: 'Roadmaps', exact: true }).count(), 1, path);
+    if (path === '/roadmaps' && !signedIn) {
+      await page.evaluate(() => document.fonts.ready);
+      if (!compact) await page.locator('main img[src="/platform/learning.webp"]').evaluate(img => img.decode());
+      await page.screenshot({ path: join(output, `primary-roadmaps-${width}-${theme}.png`) });
+    }
+    if (compact) await menu.press('Escape');
+  }
+}
+
 try {
   for (const theme of ['light', 'dark']) for (const signedIn of [false, true]) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' });
@@ -78,19 +114,27 @@ try {
       await page.screenshot({ path: join(output, `my-learning-390-${theme}-menu.png`) });
       await menu.press('Escape');
       await page.screenshot({ path: join(output, `my-learning-390-${theme}.png`) });
-      await page.goto(site.origin + '/roadmaps/beginner');
       await setLayout(page, 1440, 100);
       const xp = page.getByText('How Learning XP works', { exact: true });
       await xp.press('Enter');
-      await page.getByText('Each completed lesson earns 10 Learning XP.', { exact: false }).waitFor();
-      await page.screenshot({ path: join(output, `roadmap-xp-1440-${theme}.png`) });
+      await page.getByText('Each completed unit earns 10 Learning XP once', { exact: false }).waitFor();
+      await page.screenshot({ path: join(output, `dashboard-xp-1440-${theme}.png`) });
     }
+    for (const width of [390, 1440]) await checkRoadmaps(page, width, theme, signedIn);
     await page.goto(site.origin + source);
-    for (const width of [320, 390, 768, 1440]) for (const scale of [100, 200]) {
+    for (const scale of [100, 200]) for (const width of [320, 390, 768, 1440, 1024 * scale / 100, 1024 * scale / 100 + 1]) {
       await setLayout(page, width, scale);
       const compact = width <= 1024 * scale / 100;
       const label = `source-collection-${width}-${theme}-${scale}text-${signedIn ? 'member' : 'guest'}`;
-      assert.equal(await header.getByRole('navigation', { name: 'Primary navigation' }).isVisible(), !compact, label);
+      const primary = header.getByRole('navigation', { name: 'Primary navigation' });
+      assert.equal(await primary.isVisible(), !compact, label);
+      if (compact) assert.equal(await header.getByRole('link', { name: signedIn ? 'My learning' : 'Sign in', exact: true }).count(), 0, label);
+      else {
+        await header.getByRole('link', { name: signedIn ? 'My learning' : 'Sign in', exact: true }).waitFor();
+        if (signedIn) await header.getByRole('link', { name: 'Profile', exact: true }).waitFor();
+        assert.deepEqual(await primary.getByRole('link').allTextContents(), primaryDestinations, label);
+        assert.deepEqual(await primary.locator('[aria-current="page"]').allTextContents(), ['Practice'], label);
+      }
       const dimensions = await header.evaluate(banner => {
         const brand = banner.querySelector('.atlas-brand');
         const bar = banner.querySelector('.atlas-bar').getBoundingClientRect();
@@ -99,21 +143,31 @@ try {
         range.selectNodeContents(word);
         const rects = [...range.getClientRects()].filter(rect => rect.width > 0);
         const tools = banner.querySelector('.atlas-tools').getBoundingClientRect();
+        const nav = banner.querySelector('.atlas-primary');
+        const primary = nav.getBoundingClientRect();
+        const singleLineLinks = [...nav.querySelectorAll('a')].every(link => {
+          range.selectNodeContents(link);
+          return range.getClientRects().length === 1;
+        });
         return { lines: rects.length, wordRight: rects.at(-1)?.right, toolsLeft: tools.left, height: bar.height,
+          toolsRight: tools.right, barRight: bar.right, brandRight: brand.getBoundingClientRect().right,
+          primaryLeft: primary.left, primaryRight: primary.right, singleLineLinks,
           bottom: bar.bottom, headingTop: document.querySelector('main h1').getBoundingClientRect().top,
           scroll: document.documentElement.scrollWidth, viewport: innerWidth };
       });
       assert.equal(dimensions.lines, 1, label);
       assert.ok(dimensions.wordRight <= dimensions.toolsLeft, label);
-      assert.ok(dimensions.height <= 100 && dimensions.headingTop >= dimensions.bottom, JSON.stringify({ label, ...dimensions }));
+      assert.ok(dimensions.height <= Math.max(100, 84 * scale / 100 + 1) && dimensions.headingTop >= dimensions.bottom, JSON.stringify({ label, ...dimensions }));
       assert.ok(dimensions.scroll <= dimensions.viewport + 1, label);
-      if (compact) assert.equal(await header.getByRole('link', { name: signedIn ? 'My learning' : 'Sign in', exact: true }).count(), 0, label);
-      else await header.getByRole('link', { name: signedIn ? 'My learning' : 'Sign in', exact: true }).waitFor();
+      assert.ok(dimensions.toolsRight <= dimensions.barRight + 1, JSON.stringify({ label, ...dimensions }));
+      if (!compact) {
+        assert.ok(dimensions.singleLineLinks, label);
+        assert.ok(dimensions.brandRight <= dimensions.primaryLeft && dimensions.primaryRight <= dimensions.toolsLeft, JSON.stringify({ label, ...dimensions }));
+      }
       await page.screenshot({ path: join(output, label + '.png') });
 
       await menu.press('Enter');
-      const destinations = compact ? ['Learn', 'Practice', 'Olympiads', 'Community', 'Roadmaps', 'Leaderboards', 'Personal AI Strategist']
-        : ['Roadmaps', 'Leaderboards', 'Personal AI Strategist'];
+      const destinations = compact ? [...primaryDestinations, ...otherDestinations] : otherDestinations;
       assert.deepEqual(await navigation.getByRole('link').allTextContents(), destinations, label);
       if (compact) {
         assert.equal(await navigation.getByRole('link', { name: 'Practice' }).getAttribute('aria-current'), 'page');

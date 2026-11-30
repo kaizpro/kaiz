@@ -56,8 +56,8 @@ try{
   assert.equal(await nav.isVisible(),width>1024);
   await page.getByLabel('More navigation',{exact:true}).focus();await page.keyboard.press('Enter');
   const more=page.getByRole('navigation',{name:'More destinations',exact:true});
-  assert.equal((await more.getByRole('link').allTextContents()).join('|'),width>1024?'Roadmaps|Leaderboards|Personal AI Strategist':'Learn|Practice|Olympiads|Community|Roadmaps|Leaderboards|Personal AI Strategist');
-  await more.getByRole('link',{name:'Roadmaps',exact:true}).focus();assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-current')),'page');
+  assert.equal((await more.getByRole('link').allTextContents()).join('|'),width>1024?'Leaderboards|Personal AI Strategist':'Learn|Roadmaps|Practice|Olympiads|Community|Leaderboards|Personal AI Strategist');
+  await (width>1024?nav:more).getByRole('link',{name:'Roadmaps',exact:true}).focus();assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-current')),'page');
   if(width===1440){const links=await nav.locator('a').evaluateAll(elements=>elements.map(e=>e.getBoundingClientRect().toJSON()));for(let i=1;i<links.length;i++)assert.ok(links[i].left-links[i-1].right>=7,'Navigation gaps improved');}
   await context.close();console.log(`CHECKED ${width}px ${theme}: 12 routes at 100/200% text, unified filters, disclosure and keyboard`);
  }

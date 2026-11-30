@@ -58,14 +58,33 @@ test('each whole roadmap row is one keyboard-native link with live progress and 
  assert.doesNotMatch(guest,/smallAction|>Browse|<button/);
 });
 
-test('navigation surfaces four entry points and retains the three additional destinations',()=>{
+test('navigation surfaces five entry points and retains both additional destinations',()=>{
  const {MainNav,MobileNav}=loadTypescript({'next/navigation':{usePathname:()=>'/strategist/preparation'}})('components/main-nav.tsx');
  const primary=renderToStaticMarkup(React.createElement(MainNav));
  const more=renderToStaticMarkup(React.createElement(MobileNav));
- assert.deepEqual([...primary.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/problems','/competitions','/discussions']);
- assert.deepEqual([...more.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/problems','/competitions','/discussions','/roadmaps','/leaderboards','/strategist']);
+ assert.deepEqual([...primary.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/roadmaps','/problems','/competitions','/discussions']);
+ assert.deepEqual([...more.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),['/learn','/roadmaps','/problems','/competitions','/discussions','/leaderboards','/strategist']);
  assert.match(more,/<a[^>]*aria-current="page"[^>]*href="\/strategist"[^>]*>Personal AI Strategist<\/a>/);
  assert.match(more,/<summary[^>]*aria-label="More navigation"/);
+});
+
+test('Roadmaps owns its section and start aliases in both navigation layouts',()=>{
+ let pathname;
+ const {MainNav,MobileNav}=loadTypescript({'next/navigation':{usePathname:()=>pathname}})('components/main-nav.tsx');
+ for(const [path,active] of [
+  ['/roadmaps','/roadmaps'],['/roadmaps/foundation','/roadmaps'],
+  ['/roadmaps/foundation/lessons/v2%3Apython-basics','/roadmaps'],
+  ['/start','/roadmaps'],['/start/foundation','/roadmaps'],
+  ['/learn','/learn'],['/learn/python-fundamentals','/learn'],
+  ['/starter',null],['/roadmaps-guide',null],
+ ]){
+  pathname=path;
+  for(const Nav of [MainNav,MobileNav]){
+   const html=renderToStaticMarkup(React.createElement(Nav));
+   const matches=[...html.matchAll(/<a[^>]*aria-current="page"[^>]*href="([^"]+)"/g)];
+   assert.deepEqual(matches.map(([,href])=>href),active?[active]:[],path);
+  }
+ }
 });
 
 test('all 40 lessons retain one completion control, compact actions and complete collapsed instruction content',async()=>{
