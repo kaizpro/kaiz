@@ -1,5 +1,5 @@
 "use client";
-import NextLink from "next/link";
+import NextLink from "@/components/navigation-link";
 import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";

@@ -60,12 +60,12 @@ test('stored completions render checkmarks/module counts without completing exte
  assert.doesNotMatch(html,/onClick=|localStorage|award.*rating/i);
 });
 test('DAL derives authenticated ownership, does not cache and fails closed',async()=>{
- let calls=[],authenticated=false,fail=false;
- const client={rpc:async(name,args)=>{calls.push({name,args});return {error:fail?{}:null};},from(){return {select(){return this;},eq(column,id){calls.push({column,id});return Promise.resolve({data:[],error:fail?{}:null});}};}};
- const dal=loadTypescript({'@/lib/auth':{getCurrentUser:async()=>authenticated?{id:'owner'}:null},'@/lib/supabase/env':{hasSupabaseEnv:()=>true},'@/lib/supabase/server':{createClient:async()=>client}})('lib/data/learning-progress.ts');
+ let calls=[],authenticated=false,fail=false,retryEnabled;
+ const client={rpc:async(name,args)=>{calls.push({name,args});return {error:fail?{}:null};},from(){return {select(){return this;},eq(column,id){calls.push({column,id});return this;},retry(enabled){retryEnabled=enabled;return this;},then(resolve){resolve({data:[],error:fail?{}:null});}};}};
+ const dal=loadTypescript({'@/lib/auth':{getCurrentUser:async()=>authenticated?{id:'owner'}:null,getVerifiedAuth:async()=>({user:authenticated?{id:'owner'}:null,error:null})},'@/lib/supabase/env':{hasSupabaseEnv:()=>true},'@/lib/supabase/server':{createClient:async()=>client}})('lib/data/learning-progress.ts');
  assert.ok((await dal.writeOwnCompletion('beginner','x',true)).error);assert.equal(calls.length,0);
  authenticated=true;assert.ok((await dal.writeOwnCompletion('beginner','x',true)).success);assert.equal('user_id' in calls[0].args,false);
- fail=true;assert.ok((await dal.getOwnLearningState()).error);assert.deepEqual(calls.at(-1),{column:'user_id',id:'owner'});
+ fail=true;assert.ok((await dal.getOwnLearningState()).error);assert.deepEqual(calls.at(-1),{column:'user_id',id:'owner'});assert.equal(retryEnabled,false);
  authenticated=false;assert.equal((await dal.getOwnLearningState()).user,null);
 });
 test('migration protects ownership and trusted timestamps without competitive counters',()=>{

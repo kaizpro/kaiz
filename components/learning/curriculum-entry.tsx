@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ArrowRight } from "lucide-react";
 import product from "@/components/product/product.module.css";
 import styles from "./curriculum-v2.module.css";

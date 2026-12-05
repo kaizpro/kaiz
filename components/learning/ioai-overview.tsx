@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ArrowRight, Braces, BrainCircuit, Check, ChevronDown, Compass, Flag, Layers, Minus, Network, Table2 } from "lucide-react";
 import { courseProgress, type LessonProgress } from "@/lib/learning/course";
 import { journeys, type JourneyLevel } from "@/lib/learning/journeys";
@@ -84,7 +84,7 @@ export function IoaiOverview({ profile = "beginner", area, records = [], canSave
     {lessons.length > 0 && <ol className={atlas.lessons} aria-label={`${areaTitles[current.number - 1]} lessons`}>{lessons.map((item, index) => {
       const completed = canSave && records.some(row => row.roadmap_id === item.roadmap && row.lesson_id === item.id && row.completed_at !== null);
       const recommended = next?.id === item.id && next.roadmap === item.roadmap;
-      return <li key={item.id}><Link href={item.href} className={atlas.lessonLink} data-next-lesson={recommended || undefined}>
+      return <li key={item.id}><Link prefetch={false} href={item.href} className={atlas.lessonLink} data-next-lesson={recommended || undefined}>
         <span className={atlas.lessonOrb}>{completed ? <Check size={16} aria-hidden="true" /> : String(index + 1).padStart(2, "0")}</span>
         <span><strong>{getLearningStep(item.topic.id)?.title ?? item.topic.title}</strong><small>{completed ? "Completed · self-reported" : recommended ? "Recommended next" : item.guided ? "Learn · Practice" : "Selected materials"}</small></span>
         <ArrowRight size={18} aria-hidden="true" />
@@ -98,7 +98,7 @@ export function IoaiOverview({ profile = "beginner", area, records = [], canSave
   return <section className={atlas.board} aria-label={course ? "Course" : "Learning areas"}>
     {!course && <div className={atlas.boardBar}><span>{current ? `${String(current.number).padStart(2, "0")} / ${current.title}` : "YOUR SKILL ATLAS"}</span>{!current && next ? <Link className={atlas.nextLesson} data-next-lesson href={next.href}><span>Recommended next<strong>{getLearningStep(next.topic.id)?.title ?? next.topic.title}</strong></span><ArrowRight size={18} aria-hidden="true"/></Link> : <span>Explore any area</span>}</div>}
     {course ? content : <SkillAtlasCanvas area={current?.number}>{content}</SkillAtlasCanvas>}
-    <footer className={atlas.footer}><span>Suggested order · no locked steps</span><Link href="/learn?track=mathematics">Mathematics<ArrowRight size={14} aria-hidden="true"/></Link></footer>
+    <footer className={atlas.footer}><span>Suggested order · no locked steps</span><Link prefetch={false} href="/learn?track=mathematics">Mathematics<ArrowRight size={14} aria-hidden="true"/></Link></footer>
   </section>;
 }
 

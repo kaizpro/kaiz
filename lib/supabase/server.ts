@@ -1,9 +1,10 @@
 import "server-only";
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getSupabaseEnv } from "./env";
 
-export async function createClient() {
+export const createClient = cache(async function createClient() {
   const cookieStore = await cookies();
   const { url, key } = getSupabaseEnv();
   return createServerClient(url, key, {
@@ -14,4 +15,4 @@ export async function createClient() {
       },
     },
   });
-}
+});

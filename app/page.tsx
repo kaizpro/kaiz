@@ -10,19 +10,23 @@ export const metadata: Metadata = {
   description: "AI olympiad lessons, practice and competitions for students in Kazakhstan.",
 };
 
-export default async function HomePage() {
+async function recommendations() {
   const { user, records, error } = await getOwnLearningState();
-  const paths = stages.map(({ id: level, title }) => {
-    const lesson = recommendedStageUnit(level, user && !error ? records : []);
-    return {
-      level, title,
-      lesson: lesson?.title ?? null,
-      href: lesson ? unitHref(lesson) : `/roadmaps/${level}`,
-      mapHref: level === "foundation" ? "/learn?track=coding-ai" : `/roadmaps/${level}?view=map`,
-    };
-  });
+  return {
+    byStage: Object.fromEntries(stages.map(({ id }) => {
+      const lesson = error ? null : recommendedStageUnit(id, user ? records : []);
+      return [id, lesson ? { title: lesson.title, href: unitHref(lesson) } : null];
+    })),
+    error,
+  };
+}
+
+export default function HomePage() {
+  const paths = stages.map(({ id: level, title }) => ({
+    level, title, mapHref: level === "foundation" ? "/learn?track=coding-ai" : `/roadmaps/${level}?view=map`,
+  }));
   return <div className="atlas-page"><div className="atlas-frame">
-    <AtlasEntry paths={paths} progressError={error}/>
+    <AtlasEntry paths={paths} recommendations={recommendations()}/>
     <div className="atlas-shelf">
       <HomePractice/>
       <Suspense fallback={<p role="status">Loading olympiads…</p>}><HomeCompetitions/></Suspense>

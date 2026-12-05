@@ -11,7 +11,7 @@
 .unit > summary::-webkit-details-marker { display: none; }
 .unit > summary svg { flex: none; color: var(--muted-foreground); }
 .unit[open] > summary svg:first-child { transform: rotate(90deg); }
-.unit[data-next="true"] > summary { color: var(--primary); }
+.unit > summary:has([data-recommended-unit]) { color: var(--primary); }
 .unitTitle { flex: 1 1 12rem; }
 .unitContent { padding: .15rem .35rem 1rem 1.5rem; display: grid; gap: .6rem; font-size: .875rem; line-height: 1.55; }
 .unitContent > a { justify-self: start; }

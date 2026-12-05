@@ -35,14 +35,14 @@
 .guestNote { color: var(--muted-foreground); font-size: .8125rem; margin-bottom: .65rem; }
 .roadmapList { display: grid; gap: .65rem; }
 .roadmap { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; align-items: center; gap: .85rem 1.75rem; min-width: 0; padding: 1.15rem 1.25rem; border: 1px solid var(--border); border-radius: var(--platform-radius); background: var(--card); }
-.roadmap[data-in-progress="true"], .roadmap:hover { border-color: var(--primary); background: var(--platform-tint); }
+.roadmap:has(> [data-in-progress="true"]), .roadmap:hover { border-color: var(--primary); background: var(--platform-tint); }
 .roadmapIntro { display: flex; align-items: start; gap: .75rem; min-width: 0; }
 .roadmapIcon { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--platform-radius); color: var(--primary); background: var(--platform-tint); }
 .roadmapTitle { font-size: 1.225rem; font-weight: 750; letter-spacing: -.02em; line-height: 1.25; }
 .roadmapAudience { margin-block: .3rem; font-size: .875rem; line-height: 1.5; color: var(--muted-foreground); }
 .curriculumCount, .status { font-size: .75rem; color: var(--muted-foreground); }
 .rowDirection { justify-self: end; color: var(--primary); }
-.roadmap[data-in-progress="true"] .rowDirection { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
+.roadmap:has(> [data-in-progress="true"]) .rowDirection { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
 .rowDirection::after { content: ""; position: absolute; inset: 0; }
 .rowDirection svg { flex: none; }
 .progressLabel { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem; font-size: .8125rem; }

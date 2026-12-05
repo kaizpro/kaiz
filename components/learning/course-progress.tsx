@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import type { ReactNode } from "react";
 import { courseProgress, lessonHref, type LessonProgress } from "@/lib/learning/course";
 import type { Journey } from "@/lib/learning/journeys";

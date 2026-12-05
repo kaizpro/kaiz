@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeaderAccountControls, HeaderAccountProvider } from "@/components/header-account";
 import { MainNav, MobileNav } from "@/components/main-nav";

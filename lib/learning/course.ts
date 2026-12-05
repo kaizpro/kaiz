@@ -3,7 +3,7 @@ import { getTopicBySlug } from "./curriculum";
 
 // Durable identities, independent of displayed titles and numbering. Do not
 // rename a released key: retire it in the registry and migrate explicitly.
-export type LessonProgress = { roadmap_id: string; lesson_id: string; completed_at: string | null; updated_at: string; started_at: string };
+export type LessonProgress = { roadmap_id: string; lesson_id: string; completed_at: string | null; updated_at: string };
 export function courseFor(path: Journey) {
   return path.steps.map((step, index) => ({
     ...step, number: index + 1,

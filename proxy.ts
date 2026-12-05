@@ -16,7 +16,15 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  const publicLearningRead = (request.method === "GET" || request.method === "HEAD") &&
+    /^\/(?:$|(?:roadmaps|start)(?:\/|$))/.test(request.nextUrl.pathname);
+  if (publicLearningRead) {
+    // Let Supabase renew expiring sessions and forward its cookies. Identity is
+    // verified inside the private read, never from the session value here.
+    await supabase.auth.getSession();
+  } else {
+    await supabase.auth.getUser();
+  }
   return response;
 }
 // Public, build-time Learn content must bypass the proxy itself, not merely

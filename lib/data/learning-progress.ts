@@ -1,5 +1,6 @@
 import "server-only";
-import { getCurrentUser } from "@/lib/auth";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
+import { getCurrentUser, getVerifiedAuth } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import type { LessonProgress } from "@/lib/learning/course";
@@ -11,18 +12,31 @@ function reportFailure(operation: "read" | "complete", error: unknown) {
   console.error("[learning-progress]", { operation, code: ["PGRST205", "PGRST202", "42P01", "42501", "57014"].includes(code) ? code : "unknown" });
 }
 
-export async function getOwnLearningState() {
-  const user = hasSupabaseEnv() ? await getCurrentUser() : null;
-  if (!user) return { user: null, records: [] as LessonProgress[], error: null };
+export type LearningState = { user: { id: string } | null; records: LessonProgress[]; error: string | null };
+type ProgressScope = { roadmapId: string; lessonId?: string };
+
+export async function getOwnLearningState(scope?: ProgressScope): Promise<LearningState> {
+  if (!hasSupabaseEnv()) return { user: null, records: [], error: null };
+  const { user, error: authError } = await getVerifiedAuth();
+  if (authError && !isAuthSessionMissingError(authError)) {
+    reportFailure("read", authError);
+    return { user: null, records: [], error: unavailable };
+  }
+  if (!user) return { user: null, records: [], error: null };
+  const owner = { id: user.id };
+  const client = await createClient();
   try {
-    const client = await createClient();
-    const { data, error } = await client.from("learning_progress")
-      .select("roadmap_id,lesson_id,completed_at,started_at,updated_at").eq("user_id", user.id);
-    if (error) { reportFailure("read", error); return { user: { id: user.id }, records: [] as LessonProgress[], error: unavailable }; }
-    return { user: { id: user.id }, records: (data ?? []) as LessonProgress[], error: null };
+    const query = client.from("learning_progress")
+      .select("roadmap_id,lesson_id,completed_at,updated_at").eq("user_id", owner.id)
+      .retry(false);
+    if (scope) query.eq("roadmap_id", scope.roadmapId);
+    if (scope?.lessonId) query.eq("lesson_id", scope.lessonId);
+    const { data, error } = await query;
+    if (error) throw error;
+    return { user: owner, records: data ?? [], error: null };
   } catch (error) {
     reportFailure("read", error);
-    return { user: { id: user.id }, records: [] as LessonProgress[], error: unavailable };
+    return { user: owner, records: [], error: unavailable };
   }
 }
 

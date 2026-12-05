@@ -1,3 +1,4 @@
+import { renderSettled } from "./helpers/render-settled.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -41,7 +42,7 @@ test('all 40 lessons use structured objectives, ordered materials and one explic
  const {beginnerStep}=lessonLoad('lib/learning/beginner-learning.ts');
  let count=0;
  for(const path of journeys)for(const lesson of courseFor(path).flatMap(m=>m.lessons)){
-  const html=renderToStaticMarkup(await Page({params:Promise.resolve({level:path.level,lesson:encodeURIComponent(lesson.id)})}));count++;
+  const html=await renderSettled(await Page({params:Promise.resolve({level:path.level,lesson:encodeURIComponent(lesson.id)})}));count++;
   const guided=path.level==='beginner'?beginnerStep(lesson.topic.id):getLearningStep(lesson.topic.id);
   for(const heading of ['What you’ll learn','Recommended learning sequence','Lesson completion'])assert.ok(html.includes(heading));
   for(const heading of guided?['<h2>Learn</h2>','<h2>Practice</h2>','<h2>Next</h2>']:['Materials &amp; exercises','Task instructions'])assert.ok(html.includes(heading));
@@ -58,9 +59,9 @@ test('all 40 lessons use structured objectives, ordered materials and one explic
  assert.equal(count,40);
  const params=Promise.resolve({level:'beginner',lesson:'python-algebra:python-fundamentals'});
  state={user:{id:'unit-owner'},records:rows(journeys[0]).slice(0,1),error:null};
- let html=renderToStaticMarkup(await Page({params}));assert.match(html,/Undo completion of lesson 1.1/);assert.match(html,/Next: Python Practice/);assert.match(html,/10 Learning XP/);
- state={user:null,records:[],error:null};html=renderToStaticMarkup(await Page({params}));assert.match(html,/Sign in to save progress/);assert.doesNotMatch(html,/Mark completed:|<progress|\d+ Learning XP/);
- state={user:{id:'unit-owner'},records:[],error:'Progress unavailable'};html=renderToStaticMarkup(await Page({params}));assert.match(html,/Retry saved progress/);assert.doesNotMatch(html,/Mark completed:|<progress|\d+ Learning XP/);
+ let html=await renderSettled(await Page({params}));assert.match(html,/Undo completion of lesson 1.1/);assert.match(html,/Next: Python Practice/);assert.match(html,/10 Learning XP/);
+ state={user:null,records:[],error:null};html=await renderSettled(await Page({params}));assert.match(html,/Sign in to save progress/);assert.doesNotMatch(html,/Mark completed:|<progress|\d+ Learning XP/);
+ state={user:{id:'unit-owner'},records:[],error:'Progress unavailable'};html=await renderSettled(await Page({params}));assert.match(html,/Retry saved progress/);assert.doesNotMatch(html,/Mark completed:|<progress|\d+ Learning XP/);
  await assert.rejects(()=>Page({params:Promise.resolve({level:'beginner',lesson:'forged'})}),/Not found/);
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import Link from "@/components/navigation-link";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/app/auth/actions";
@@ -10,10 +10,12 @@ import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { readHeaderAccount, type HeaderAccount } from "@/lib/auth/header-account";
 
 const AccountContext = createContext<HeaderAccount>({ status: "pending" });
+const canChangeProfile = (path: string) => path === "/onboarding" || path === "/settings/profile";
 
 export function HeaderAccountProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [verified, setVerified] = useState<{ pathname: string; account: HeaderAccount }>();
+  const member = useRef<{ token: string; pathname: string; account: HeaderAccount } | null>(null);
 
   useEffect(() => {
     if (!hasSupabaseEnv()) return;
@@ -23,8 +25,34 @@ export function HeaderAccountProvider({ children }: { children: ReactNode }) {
     let scheduled: ReturnType<typeof setTimeout>;
     async function refresh() {
       const current = ++revision;
-      const next = await readHeaderAccount(client);
-      if (active && current === revision) setVerified({ pathname, account: next });
+      const isCurrent = () => active && current === revision;
+      try {
+        // The browser session only detects cookie changes. A new identity is
+        // always verified by readHeaderAccount before showing member controls.
+        const { data, error } = await client.auth.getSession();
+        if (!isCurrent()) return;
+        if (error) throw error;
+        const token = data.session?.access_token;
+        const previous = member.current;
+        if (previous && token === previous.token && !canChangeProfile(previous.pathname) && !canChangeProfile(pathname)) {
+          setVerified({ pathname, account: previous.account });
+          return;
+        }
+        member.current = null;
+        if (!token) {
+          setVerified({ pathname, account: { status: "guest" } });
+          return;
+        }
+        setVerified({ pathname, account: { status: "pending" } });
+        const account = await readHeaderAccount(client);
+        if (!isCurrent()) return;
+        if (account.status === "member") member.current = { token, pathname, account };
+        setVerified({ pathname, account });
+      } catch {
+        if (!isCurrent()) return;
+        member.current = null;
+        setVerified({ pathname, account: { status: "unavailable" } });
+      }
     }
     function schedule() {
       // Leave the Supabase Auth callback/lock before making async Auth calls.
@@ -37,8 +65,12 @@ export function HeaderAccountProvider({ children }: { children: ReactNode }) {
       if (event === "SIGNED_OUT") {
         revision++;
         clearTimeout(scheduled);
+        member.current = null;
         if (active) setVerified({ pathname, account: { status: "guest" } });
-      } else schedule();
+      } else {
+        if (event === "USER_UPDATED") member.current = null;
+        schedule();
+      }
     });
     schedule();
     return () => { active = false; revision++; clearTimeout(scheduled); subscription.unsubscribe(); };
