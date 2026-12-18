@@ -1,6 +1,6 @@
 "use client";
 import NextLink from "@/components/navigation-link";
-import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -11,11 +11,10 @@ const isActive = (path: string, href: string) => path === href || path.startsWit
   || (href === "/roadmaps" && (path === "/start" || path.startsWith("/start/")))
   || (href === "/leaderboards" && path === "/leaderboard");
 
-// Keep navigation markup/style independent of the public-page cache policy.
-// Loading-boundary destinations otherwise prefetch server work from Learn.
-function Link(props: ComponentProps<typeof NextLink>) {
-  const pathname = usePathname();
-  return <NextLink {...props} prefetch={isActive(pathname, "/learn") ? false : props.prefetch}/>;
+// Only the static Learn index can prefetch from the shared header. Other
+// destinations can run the Auth proxy, even during a speculative RSC request.
+function headerPrefetch(pathname: string, href: string) {
+  return href === "/learn" && !isActive(pathname, "/learn") ? undefined : false;
 }
 
 function primaryDestination(pathname: string) {
@@ -24,7 +23,8 @@ function primaryDestination(pathname: string) {
 }
 
 export function MainNav() {
-  const activeHref = primaryDestination(usePathname());
+  const pathname = usePathname();
+  const activeHref = primaryDestination(pathname);
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
@@ -48,7 +48,7 @@ export function MainNav() {
   }, [activeHref]);
 
   return <nav ref={navRef} className="atlas-primary" aria-label="Primary navigation">
-    {links.map(([label, href]) => <Link aria-current={href === activeHref ? "page" : undefined} href={href} key={href}>{label}</Link>)}
+    {links.map(([label, href]) => <NextLink prefetch={headerPrefetch(pathname, href)} aria-current={href === activeHref ? "page" : undefined} href={href} key={href}>{label}</NextLink>)}
     {activeHref && <span ref={indicatorRef} aria-hidden="true" className="atlas-nav-indicator"/>}
   </nav>;
 }
@@ -94,8 +94,8 @@ export function MobileNav({ account }: { account?: ReactNode }) {
       <nav aria-label="More destinations">
         {[...links, ...otherLinks].map(([label, href]) => {
           const primary = links.some(([, destination]) => destination === href);
-          return <Link aria-current={href === active ? "page" : undefined} className={cn(primary && "atlas-menu-primary")}
-            href={href} key={href} onClick={() => { if (menuRef.current) menuRef.current.open = false; }}>{label}</Link>;
+          return <NextLink prefetch={headerPrefetch(pathname, href)} aria-current={href === active ? "page" : undefined} className={cn(primary && "atlas-menu-primary")}
+            href={href} key={href} onClick={() => { if (menuRef.current) menuRef.current.open = false; }}>{label}</NextLink>;
         })}
       </nav>
       <div className="atlas-menu-account" aria-label="Account controls" role="group">{account}</div>

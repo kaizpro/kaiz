@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import Image from "next/image";
 import { MoveRight, MessageCircle } from "lucide-react";
 import { listCompetitions } from "@/lib/data/competitions";
@@ -20,7 +20,7 @@ export async function HomeCompetitions() {
   const edition = [...competitions].sort((a, b) => Number(b.country === "Kazakhstan") - Number(a.country === "Kazakhstan") || b.start_date.localeCompare(a.start_date))[0];
   if (!edition) return <DirectoryNotice title="Olympiads" href="/competitions" message="No competition editions listed yet"/>;
   const archived = edition.status === "completed" || edition.end_date.slice(0,10) < new Date().toISOString().slice(0,10);
-  return <section className="atlas-feature"><Link href={`/competitions/${edition.slug}`}>
+  return <section className="atlas-feature"><Link prefetch={false} href={`/competitions/${edition.slug}`}>
     <div><h2>Olympiads</h2><h3>{edition.title}</h3><p>{formatDate(edition.start_date)} · {formatCompetitionFormat(edition.format)} · {archived ? "Archive" : edition.status}</p>
     <span className="atlas-deep-link">View olympiad <MoveRight aria-hidden="true"/></span></div>
     <span className="atlas-feature-art atlas-feature-globe">
@@ -30,12 +30,12 @@ export async function HomeCompetitions() {
 }
 
 function DirectoryNotice({ title, href, message }: { title: string; href: string; message: string }) {
-  return <section className="atlas-notice"><h2>{title}</h2><p>{message}.</p><Link className="atlas-deep-link" href={href}>Browse {title.toLowerCase()} <MoveRight aria-hidden="true"/></Link></section>;
+  return <section className="atlas-notice"><h2>{title}</h2><p>{message}.</p><Link prefetch={false} className="atlas-deep-link" href={href}>Browse {title.toLowerCase()} <MoveRight aria-hidden="true"/></Link></section>;
 }
 
 export function HomeDiscussions() {
   return <section className="atlas-community">
-    <Link href="/discussions">
+    <Link prefetch={false} href="/discussions">
       <MessageCircle aria-hidden="true"/>
       <h2>Browse discussions</h2>
       <MoveRight aria-hidden="true"/>

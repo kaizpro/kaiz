@@ -74,10 +74,13 @@ async function instrument(context, page, profile) {
   if (profile) await cdp.send("Network.emulateNetworkConditions", { offline: false, ...profile });
   const requests = new Map();
   cdp.on("Network.requestWillBeSent", event => {
+    const headers = new Set(Object.keys(event.request.headers).map(key => key.toLowerCase()));
     requests.set(event.requestId, {
       startedAt: event.timestamp,
       kind: event.type,
-      nextRsc: Object.keys(event.request.headers).some(key => key.toLowerCase() === "rsc"),
+      nextRsc: headers.has("rsc"),
+      prefetch: headers.has("next-router-prefetch") || headers.has("next-router-segment-prefetch"),
+      initiator: event.initiator.type,
       fromDisk: false,
       redirect: Boolean(event.redirectResponse),
       url: event.request.url,
@@ -87,6 +90,7 @@ async function instrument(context, page, profile) {
     const request = requests.get(event.requestId);
     if (!request) return;
     request.kind = event.type;
+    request.status = event.response.status;
     request.fromDisk = event.response.fromDiskCache;
     request.cache = event.response.headers["Cache-Control"] ?? event.response.headers["cache-control"];
     request.ttfbMs = (event.timestamp - request.startedAt) * 1000;
@@ -131,6 +135,9 @@ function summarizeNetwork(requests) {
     cached: entries.filter(item => item.fromDisk || item.bytes === 0).length,
     redirects: entries.filter(item => item.redirect).length,
     rscRequests: rsc.length,
+    rscDestinations: rsc.map(({ url, prefetch, initiator, status }) => ({
+      path: new URL(url).pathname, prefetch, initiator, status,
+    })),
     lessonRscRequests: rsc.filter(item => item.url.includes("/lessons/")).length,
     lessonRsc: rsc.filter(item => item.url.includes("/lessons/")).map(({ ttfbMs, durationMs, cache }) => ({ ttfbMs, durationMs, cache })),
   };
@@ -152,8 +159,9 @@ async function trackClick(page, heading, privateControl) {
     window.kaizClick = stats;
     window.addEventListener("click", () => {
       const start = performance.now();
-      const read = (now) => {
-        const elapsed = now - start;
+      const read = () => {
+        // The frame timestamp can precede the click in the same frame.
+        const elapsed = performance.now() - start;
         if (stats.feedback === null && (hint() || lesson())) stats.feedback = elapsed;
         if (stats.content === null && lesson()) stats.content = elapsed;
         if (stats.content !== null && settled()) stats.complete = elapsed;
@@ -212,6 +220,8 @@ async function trial(origin, profileName, user, plan, { warm = false, trace = fa
       await page.screenshot({ path: join(screenshots, screenshot), fullPage: true, animations: "disabled" });
     }
     await page.waitForFunction(() => window.kaizClick?.complete !== null, { timeout: 35_000 });
+    // Snapshot the click before recovery runs another navigation on purpose.
+    const network = summarizeNetwork(metrics.requests);
     const backend = await control();
     const click = await page.evaluate(() => window.kaizClick);
     if (expectedFailure) {
@@ -225,14 +235,18 @@ async function trial(origin, profileName, user, plan, { warm = false, trace = fa
     if (regression && (plan.auth?.ms || plan.progress?.ms) >= 2_000) {
       const injected = Math.max(plan.auth?.ms ?? 0, plan.progress?.ms ?? 0);
       assert.ok(click.content < injected * 0.7, `Public content waited on the backend: ${JSON.stringify(click)}`);
-      assert.ok(click.feedback <= 150, `Delayed feedback: ${JSON.stringify(click)}`);
+      assert.ok(click.feedback !== null && click.feedback >= 0 && click.feedback <= 150, `Delayed feedback: ${JSON.stringify(click)}`);
       assert.ok(click.complete > click.content, "Private controls must settle after public content");
     }
     if (regression && user && !warm) {
-      assert.equal(backend.filter(call => call.endpoint === "auth" && !call.browser).length, 1, "One server verification for the lesson");
+      const destinations = network.rscDestinations.filter(({ path }) => path !== "/learn");
+      assert.deepEqual(destinations.map(({ path, prefetch }) => [path, prefetch]), [[lessonPath, false]],
+        `Only the clicked lesson can trigger an Auth-bound RSC request: ${JSON.stringify(destinations)}`);
+      assert.equal(backend.filter(call => call.endpoint === "auth" && !call.browser).length, 1,
+        `One server verification for the lesson: ${JSON.stringify({ destinations, backend })}`);
       assert.equal(backend.filter(call => call.endpoint === "progress" && call.scopedRoadmap && call.scopedLesson).length, plan.auth?.fail ? 0 : 1);
     }
-    return { initial, ...click, ...summarizeNetwork(metrics.requests), scriptMs: (await metrics.scriptMs()) - scriptBefore, backend };
+    return { initial, ...click, ...network, scriptMs: (await metrics.scriptMs()) - scriptBefore, backend };
   } finally {
     if (trace) await context.tracing.stop({ path: join(screenshots, "slow-lesson-trace.zip") });
     await context.close();

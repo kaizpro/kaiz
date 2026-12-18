@@ -58,11 +58,5 @@ main :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
   inset: 0 0 auto;
   height: 3px;
   pointer-events: none;
-  opacity: 0;
   background: var(--primary);
-  animation: kaiz-navigation-visible 1ms linear 50ms forwards;
-}
-
-@keyframes kaiz-navigation-visible {
-  to { opacity: 1; }
 }
