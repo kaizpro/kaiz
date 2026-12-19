@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ArrowRight, Route, Trophy } from "lucide-react";
 import { StrategyPaths } from "@/components/strategist/strategy-paths";
 import styles from "./strategist.module.css";
@@ -12,15 +12,15 @@ export default function StrategistPage() {
       <StrategyPaths className={styles.motif}/>
     </header>
     <nav className={styles.choices} aria-label="Strategy options">
-      <Link href="/strategist/olympiads" className={styles.option}>
+      <Link prefetch={false} href="/strategist/olympiads" className={styles.option}>
         <div className={styles.optionTop}><Trophy size={24} aria-hidden="true"/><span className={styles.availability}>Coming soon</span></div>
         <h2>Strategy for Olympiads</h2><p>A focused plan for your next competition.</p><ArrowRight className={styles.arrow} size={22} aria-hidden="true"/>
       </Link>
-      <Link href="/strategist/preparation" className={styles.option}>
+      <Link prefetch={false} href="/strategist/preparation" className={styles.option}>
         <div className={styles.optionTop}><Route size={24} aria-hidden="true"/><span className={styles.availability}>Coming soon</span></div>
         <h2>Preparation Strategy</h2><p>A study and practice path shaped around your goals.</p><ArrowRight className={styles.arrow} size={22} aria-hidden="true"/>
       </Link>
     </nav>
-    <Link className={styles.back} href="/roadmaps">Explore Roadmaps <ArrowRight size={16} aria-hidden="true"/></Link>
+    <Link prefetch={false} className={styles.back} href="/roadmaps">Explore Roadmaps <ArrowRight size={16} aria-hidden="true"/></Link>
   </div>;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { StrategyPaths } from "@/components/strategist/strategy-paths";
@@ -15,10 +15,10 @@ export default async function StrategistFocusPage({ params }: Props) {
   const { focus } = await params;
   if (!Object.hasOwn(titles, focus)) notFound();
   return <div className={styles.page}>
-    <Link className={styles.back} href="/strategist"><ArrowLeft size={16} aria-hidden="true"/> Personal AI Strategist</Link>
+    <Link prefetch={false} className={styles.back} href="/strategist"><ArrowLeft size={16} aria-hidden="true"/> Personal AI Strategist</Link>
     <header className={`${styles.hero} ${styles.destination}`}>
       <div><p className={styles.soon}>Coming soon</p><h1>{titles[focus]}</h1><p>{focus === "olympiads" ? "Competition-specific planning is on the way." : "Personalized study and practice planning is on the way."}</p>
-      <Link className={styles.primary} href="/roadmaps">Explore Roadmaps <ArrowRight size={18} aria-hidden="true"/></Link></div>
+      <Link prefetch={false} className={styles.primary} href="/roadmaps">Explore Roadmaps <ArrowRight size={18} aria-hidden="true"/></Link></div>
       <StrategyPaths className={styles.motif}/>
     </header>
   </div>;

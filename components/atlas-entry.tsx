@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useRef, useState } from "react";
+import Link from "@/components/navigation-link";
+import { Suspense, use, useRef, useState } from "react";
 import { ArrowRight, MoveRight } from "lucide-react";
 import type { Stage } from "@/lib/learning/curriculum-v2/model";
 
-type Entry = { level: Stage; title: string; lesson: string | null; href: string; mapHref: string };
+type Entry = { level: Stage; title: string; mapHref: string };
+type Recommendation = { title: string; href: string };
+type Recommendations = { byStage: Record<string, Recommendation | null>; error: string | null };
 const segments = {
   foundation: { end: [223, 271], path: "M104 297 C156 287 168 271 223 271" },
   beginner: { end: [374, 210], path: "M223 271 C278 271 258 241 314 228 Q358 219 374 210" },
@@ -14,7 +16,7 @@ const segments = {
   advanced: { end: [696, 38], path: "M602 129 C652 123 630 104 667 88 S679 57 696 38" },
 } satisfies Record<Stage, { end: [number, number]; path: string }>;
 
-export function AtlasEntry({ paths, progressError }: { paths: Entry[]; progressError: string | null }) {
+export function AtlasEntry({ paths, recommendations }: { paths: Entry[]; recommendations: Promise<Recommendations> }) {
   const [selected, setSelected] = useState(0);
   const controls = useRef<HTMLFieldSetElement>(null);
   const current = paths[selected];
@@ -47,8 +49,25 @@ export function AtlasEntry({ paths, progressError }: { paths: Entry[]; progressE
       {paths.map((path, index) => <button key={path.level} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>{path.title}</button>)}
     </fieldset>
     <div className="atlas-next" aria-live="polite" aria-atomic="true">
-      <Link href={current.href} prefetch={false}><span className="atlas-level-name">{current.title}</span><MoveRight aria-hidden="true" className="atlas-divider-arrow"/><strong>{current.lesson ?? "Review your roadmap"}</strong><span className="atlas-open">{current.lesson ? "Open lesson" : "Open roadmap"}</span><ArrowRight aria-hidden="true"/></Link>
-      {progressError && <p role="status">{progressError}</p>}
+      <Suspense fallback={<AtlasEntryLink current={current} pending/>}>
+        <AtlasRecommendation current={current} recommendations={recommendations}/>
+      </Suspense>
     </div>
   </div>;
+}
+
+function AtlasRecommendation({ current, recommendations }: { current: Entry; recommendations: Promise<Recommendations> }) {
+  const { byStage, error } = use(recommendations);
+  return <>
+    <AtlasEntryLink current={current} recommendation={byStage[current.level]}/>
+    {error && <p role="status">{error}</p>}
+  </>;
+}
+
+function AtlasEntryLink({ current, recommendation, pending }: { current: Entry; recommendation?: Recommendation | null; pending?: boolean }) {
+  return <Link href={recommendation?.href ?? `/roadmaps/${current.level}`} prefetch={false}>
+    <span className="atlas-level-name">{current.title}</span><MoveRight aria-hidden="true" className="atlas-divider-arrow"/>
+    <strong>{recommendation?.title ?? (pending ? "Explore your roadmap" : "Review your roadmap")}</strong>
+    <span className="atlas-open">{recommendation ? "Open lesson" : "Open roadmap"}</span><ArrowRight aria-hidden="true"/>
+  </Link>;
 }

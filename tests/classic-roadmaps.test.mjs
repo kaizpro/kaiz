@@ -1,3 +1,4 @@
+import { renderSettled } from "./helpers/render-settled.mjs";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
@@ -101,7 +102,7 @@ test('all 40 lessons retain one completion control, compact actions and complete
  for(const path of journeys) for(const unit of courseFor(path)) for(const item of unit.lessons){
   calls.length=0;
   assert.ok(Object.hasOwn(lessonPracticeLinks,item.topic.id),`explicit practice audit: ${item.topic.id}`);
-  const html=renderToStaticMarkup(await Page({params:Promise.resolve({level:path.level,lesson:item.id})}));
+  const html=await renderSettled(await Page({params:Promise.resolve({level:path.level,lesson:item.id})}));
   assert.equal(calls.length,1);assert.equal(calls[0].roadmap,path.level);assert.equal(calls[0].lesson,item.id);
   assert.equal((html.match(/aria-label="Lesson completion"/g)??[]).length,1);
   assert.equal((html.match(/data-practice-actions=/g)??[]).length,1);
@@ -177,14 +178,14 @@ test('the current landing uses four stages and preserves the previous roadmap an
  for(const path of stages)assert.ok(landing.includes(`${path.title} roadmap progress`));
  assert.doesNotMatch(landing,/Small steps|data-entry-profile|entryCards/);
  const Page=pageLoad('app/start/[level]/page.tsx').default;
- const current=renderToStaticMarkup(await Page({params:Promise.resolve({level:'beginner'})}));
+ const current=await renderSettled(await Page({params:Promise.resolve({level:'beginner'})}));
  assert.match(current,/Beginner AI Olympiad Roadmap/);assert.match(current,/NumPy and Pandas/);assert.match(current,/0 Learning XP/);
- const html=renderToStaticMarkup(await Page({params:Promise.resolve({level:'beginner'}),searchParams:Promise.resolve({view:'legacy'})}));
+ const html=await renderSettled(await Page({params:Promise.resolve({level:'beginner'}),searchParams:Promise.resolve({view:'legacy'})}));
  assert.match(html,/Previous Beginner roadmap/);assert.match(html,/Continue learning · Python Practice/);
  assert.match(html,/1 \/ 15 lessons/);assert.match(html,/10 Learning XP/);
  assert.equal((html.match(/data-course-module=/g)??[]).length,4);
  assert.doesNotMatch(html,/data-atlas-root|data-course-area|Your saved progress/);
  assert.match(html,/Explore Skill Atlas/);
- const atlas=renderToStaticMarkup(await Page({params:Promise.resolve({level:'beginner'}),searchParams:Promise.resolve({view:'map'})}));
+ const atlas=await renderSettled(await Page({params:Promise.resolve({level:'beginner'}),searchParams:Promise.resolve({view:'map'})}));
  assert.match(atlas,/data-atlas-root/);assert.match(atlas,/Current roadmap/);
 });

@@ -1,9 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/navigation-link";
+import { Suspense } from "react";
 import { ArrowRight, Check, ChevronDown, ChevronRight, ExternalLink, Target } from "lucide-react";
 import { getTopicBySlug, topicHref } from "@/lib/learning/curriculum";
 import { currentProgress, getRoadmap, getUnit, keyFor, modulesFor, resources, roadmapHref, stages, unitHref } from "@/lib/learning/curriculum-v2";
 import type { AssignedResource, RoadmapView, Unit } from "@/lib/learning/curriculum-v2/model";
-import type { LessonProgress } from "@/lib/learning/course";
+import { getOwnLearningState, type LearningState } from "@/lib/data/learning-progress";
 import { ProductIllustration } from "@/components/product/page-hero";
 import product from "@/components/product/product.module.css";
 import { CompletionControl } from "./completion-control";
@@ -12,7 +13,15 @@ import course from "./course.module.css";
 import lesson from "./lesson.module.css";
 import styles from "./curriculum-v2.module.css";
 
-type ProgressState = { user: { id: string } | null; records: LessonProgress[]; error: string | null };
+import { ProgressPending } from "./progress-pending";
+import { RecommendedUnit } from "./recommended-unit";
+
+type RoadmapProgress = Promise<{ state: LearningState; progress: ReturnType<typeof currentProgress> }>;
+
+async function readRoadmapProgress(view: RoadmapView, roadmapId: string) {
+  const state = await getOwnLearningState({ roadmapId });
+  return { state, progress: currentProgress(state.records, view) };
+}
 
 function SourceAttribution({ unit }: { unit?: Unit }) {
   const plans = unit ? new Set(unit.source.map(ref => ref[0])) : new Set(["A", "B"]);
@@ -80,11 +89,10 @@ function UnitWork({ unit }: { unit: Unit }) {
   </>;
 }
 
-export function CurriculumRoadmap({ view, state }: { view: RoadmapView; state: ProgressState }) {
+export function CurriculumRoadmap({ view }: { view: RoadmapView }) {
   const path = getRoadmap(view)!;
-  const { next, count, total, coreCount, coreTotal, nextCore, extendedCount, extendedTotal, done, percent } = currentProgress(state.records, view);
-  const signedIn = Boolean(state.user) && !state.error;
   const moduleList = modulesFor(view);
+  const progress = readRoadmapProgress(view, moduleList[0].units[0].storageRoadmap);
   const title = view === "mathematics" || view === "computer-vision" || view === "nlp" ? path.title : `${path.title} AI Olympiad Roadmap`;
   return <div className={product.page}><div className={course.layout}>
     <header className={course.heading}>
@@ -98,32 +106,32 @@ export function CurriculumRoadmap({ view, state }: { view: RoadmapView; state: P
     <div className={course.content}>
       <section className={course.summary} aria-label="Roadmap progress">
         <h2>{path.focus}</h2>
-        {state.error ? <ProgressUnavailable message={state.error}/> : signedIn ?
-          <><p>{count} / {total} units complete · {percent}% · {count * 10} Learning XP</p><progress className={course.bar} value={count} max={total} aria-label={`${path.title} completion`}/></> :
-          <p>{total} units in {moduleList.length} modules. <Link className={styles.resourceLink} href={`/auth/login?next=${encodeURIComponent(roadmapHref(view))}`}>Sign in</Link> to save your progress.</p>}
-        {!state.error && view !== "advanced" && <p>{signedIn ? `${coreCount} / ${coreTotal} core · ${extendedCount} / ${extendedTotal} extended` : `${coreTotal} core · ${extendedTotal} extended`}. Extended study is optional.</p>}
-        {view === "advanced" && <p>Choose Computer Vision, NLP, or both. The Advanced total includes both specializations. Each specialization shows its own core readiness.</p>}
-        {view === "mathematics" && <p>Study mathematics alongside the main roadmaps at your own pace.</p>}
-        {view !== "advanced" && (next ? <div className={styles.progressActions}><Link prefetch={false} className={`${product.action} ${product.primary}`} href={unitHref(next)}>
-          {state.error ? "Explore unit" : !nextCore ? "Explore extended study" : signedIn && count ? "Continue learning" : "Start learning"} · {next.title}<ArrowRight size={16} aria-hidden="true"/>
-        </Link></div> : <p>Roadmap complete. Open any unit to review your work.</p>)}
+        <Suspense fallback={<ProgressPending/>}>
+          <RoadmapSummary view={view} progress={progress}/>
+        </Suspense>
       </section>
       {(view === "advanced" || view === "computer-vision" || view === "nlp") &&
         <nav className={`${product.actions} ${styles.specializations}`} aria-label="Advanced specializations">
           {(["computer-vision", "nlp"] as const).map(track => <Link key={track} prefetch={false} className={product.action} href={roadmapHref(track)} aria-current={view === track ? "page" : undefined}>{getRoadmap(track)!.title}</Link>)}
         </nav>}
       <h2 className={styles.sectionTitle}>Study modules</h2>
-      {moduleList.map((module, index) => <details key={module.id} className={course.module} open={next ? module.id === next.module : index === 0}>
+      <div>
+      {moduleList.map((module, index) => <details key={module.id} className={course.module} open={index === 0} data-curriculum-module>
         <summary>
           <span className={course.moduleTitle}><span className={course.moduleNumber}>{index + 1}</span>{module.title}</span>
-          <span className={course.moduleMeter}>{signedIn ? `${module.units.filter(unit => done.has(keyFor(unit.id))).length} / ` : ""}{module.units.length} {module.units.length === 1 ? "unit" : "units"}</span>
+          <span className={course.moduleMeter}>
+            <Suspense fallback={null}><ModuleCompletions units={module.units} progress={progress}/></Suspense>
+            {module.units.length} {module.units.length === 1 ? "unit" : "units"}
+          </span>
           <ChevronDown size={17} className={course.moduleChevron} aria-hidden="true"/>
         </summary>
         <ol className={styles.moduleUnits}>{module.units.map(unit => <li key={unit.id}>
-          <details className={styles.unit} data-next={unit.id === next?.id}>
+          <details className={styles.unit}>
             <summary><ChevronRight size={16} aria-hidden="true"/><span className={styles.unitTitle}>{unit.title}</span>
-              {signedIn && done.has(keyFor(unit.id)) ? <><Check size={15} aria-hidden="true"/><span className={styles.meta}>Completed</span></> :
-                unit.extended ? <span className={styles.meta}>Extended</span> : null}</summary>
+              <Suspense fallback={<UnitClassification extended={unit.extended}/>}>
+                <UnitStatus unit={unit} progress={progress}/>
+              </Suspense>
+            </summary>
             <div className={styles.unitContent}>
               <p>{unit.description}</p><p><strong>Practice</strong> · {unit.practice}</p>
               <Link prefetch={false} className={product.action} href={unitHref(unit)}>Open unit<ArrowRight size={15} aria-hidden="true"/></Link>
@@ -131,6 +139,7 @@ export function CurriculumRoadmap({ view, state }: { view: RoadmapView; state: P
           </details>
         </li>)}</ol>
       </details>)}
+      </div>
       <SourceAttribution/>
     </div>
     <aside className={course.sidebar} aria-label="Roadmap resources">
@@ -145,11 +154,57 @@ export function CurriculumRoadmap({ view, state }: { view: RoadmapView; state: P
   </div></div>;
 }
 
-export function CurriculumLesson({ unit, state }: { unit: Unit; state: ProgressState }) {
+async function RoadmapSummary({ view, progress }: { view: RoadmapView; progress: RoadmapProgress }) {
+  const { state, progress: { next, count, total, coreCount, coreTotal, nextCore, extendedCount, extendedTotal, percent } } = await progress;
+  const path = getRoadmap(view)!;
+  const signedIn = Boolean(state.user) && !state.error;
+  return <>
+        {state.error ? <ProgressUnavailable message={state.error}/> : signedIn ?
+          <><p>{count} / {total} units complete · {percent}% · {count * 10} Learning XP</p><progress className={course.bar} value={count} max={total} aria-label={`${path.title} completion`}/></> :
+          <p>{total} units in {modulesFor(view).length} modules. <Link prefetch={false} className={styles.resourceLink} href={`/auth/login?next=${encodeURIComponent(roadmapHref(view))}`}>Sign in</Link> to save your progress.</p>}
+        {!state.error && view !== "advanced" && <p>{signedIn ? `${coreCount} / ${coreTotal} core · ${extendedCount} / ${extendedTotal} extended` : `${coreTotal} core · ${extendedTotal} extended`}. Extended study is optional.</p>}
+        {view === "advanced" && <p>Choose Computer Vision, NLP, or both. The Advanced total includes both specializations. Each specialization shows its own core readiness.</p>}
+        {view === "mathematics" && <p>Study mathematics alongside the main roadmaps at your own pace.</p>}
+        {view !== "advanced" && (next ? <div className={styles.progressActions}><Link prefetch={false} className={`${product.action} ${product.primary}`} href={unitHref(next)}>
+          {state.error ? "Explore unit" : !nextCore ? "Explore extended study" : signedIn && count ? "Continue learning" : "Start learning"} · {next.title}<ArrowRight size={16} aria-hidden="true"/>
+        </Link></div> : <p>Roadmap complete. Open any unit to review your work.</p>)}
+  </>;
+}
+
+async function ModuleCompletions({ units, progress }: { units: readonly Unit[]; progress: RoadmapProgress }) {
+  const { state, progress: { done } } = await progress;
+  return state.user && !state.error ? `${units.filter(unit => done.has(keyFor(unit.id))).length} / ` : null;
+}
+
+function UnitClassification({ extended }: { extended?: boolean }) {
+  return extended ? <span className={styles.meta}>Extended</span> : null;
+}
+
+async function UnitStatus({ unit, progress }: { unit: Unit; progress: RoadmapProgress }) {
+  const { state, progress: { done, next } } = await progress;
+  return <>
+    {!state.error && next?.id === unit.id && <RecommendedUnit/>}
+    {state.user && !state.error && done.has(keyFor(unit.id)) ?
+      <><Check size={15} aria-hidden="true"/><span className={styles.meta}>Completed</span></> :
+      <UnitClassification extended={unit.extended}/>}
+  </>;
+}
+
+async function UnitCompletion({ unit }: { unit: Unit }) {
+  const lessonId = keyFor(unit.id);
+  const state = await getOwnLearningState({ roadmapId: unit.storageRoadmap, lessonId });
+  if (state.error) return <ProgressUnavailable message={state.error}/>;
+  if (!state.user) return <Link prefetch={false} className={lesson.button} href={`/auth/login?next=${encodeURIComponent(unitHref(unit))}`}>Sign in to save progress</Link>;
+  const completed = state.records.some(record => record.completed_at);
+  return <>
+    <CompletionControl roadmap={unit.storageRoadmap} lesson={lessonId} number={unit.title} completed={completed}/>
+    <p className={`mt-2 ${styles.meta}`}>{completed ? "Completed · 10 Learning XP saved." : "Mark complete after the self-check · 10 Learning XP."}</p>
+  </>;
+}
+
+export function CurriculumLesson({ unit }: { unit: Unit }) {
   const lessonModule = modulesFor(unit.storageRoadmap).find(item => item.id === unit.module)!;
   const view = unit.track === "core" ? unit.storageRoadmap : unit.track;
-  const { done } = currentProgress(state.records);
-  const completed = done.has(keyFor(unit.id));
   const trackUnits = modulesFor(view).flatMap(item => item.units);
   const index = trackUnits.findIndex(item => item.id === unit.id);
   const next = trackUnits.slice(index + 1).find(candidate => unit.extended || !candidate.extended);
@@ -164,10 +219,7 @@ export function CurriculumLesson({ unit, state }: { unit: Unit; state: ProgressS
     <UnitWork unit={unit}/>
     <section className={lesson.completion} aria-label="Lesson completion">
       <h2>Your progress</h2>
-      {state.error ? <ProgressUnavailable message={state.error}/> : state.user ?
-        <><CompletionControl roadmap={unit.storageRoadmap} lesson={keyFor(unit.id)} number={unit.title} completed={completed}/>
-        <p className={`mt-2 ${styles.meta}`}>{completed ? "Completed · 10 Learning XP saved." : "Mark complete after the self-check · 10 Learning XP."}</p></> :
-        <Link className={lesson.button} href={`/auth/login?next=${encodeURIComponent(unitHref(unit))}`}>Sign in to save progress</Link>}
+      <Suspense fallback={<ProgressPending/>}><UnitCompletion unit={unit}/></Suspense>
     </section>
     {unit.topics.length > 0 && <details className={styles.notices}><summary>Related Learning Tree topics</summary><ul className={styles.compactList}>
       {unit.topics.map(id => { const topic = getTopicBySlug(id)!; return <li key={id}><Link prefetch={false} href={topicHref(topic)}>{topic.title}</Link></li>; })}

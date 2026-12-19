@@ -1,11 +1,20 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function getCurrentUser() {
+export const getVerifiedAuth = cache(async function getVerifiedAuth() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  return user;
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    return { user, error };
+  } catch (error) {
+    return { user: null, error };
+  }
+});
+
+export async function getCurrentUser() {
+  return (await getVerifiedAuth()).user;
 }
 
 export async function getCurrentProfile() {

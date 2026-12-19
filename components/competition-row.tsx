@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ArrowUpRight, CalendarClock, MapPin } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import styles from "@/components/product/product.module.css";
 import competitionStyles from "./product/competitions.module.css";
 
 export function CompetitionRow({ competition, featured = false }: { competition: Competition; featured?: boolean }) {
-  return <Link href={`/competitions/${competition.slug}`} className={`${styles.card} ${competitionStyles.edition}`}>
+  return <Link prefetch={false} href={`/competitions/${competition.slug}`} className={`${styles.card} ${competitionStyles.edition}`}>
     <div><div className="flex flex-wrap items-center gap-2"><h3 className={styles.cardTitle}>{competition.title}</h3>{competition.verified && <span className={styles.pill}>Verified</span>}</div><p className={styles.meta}>{competition.organizer}</p></div>
     <div className="flex items-center gap-2 text-muted-foreground"><CalendarClock aria-hidden="true"/><span className="tabular"><span className="sr-only">Starts: </span>{formatDate(competition.start_date)}</span></div>
     <div><span className="sr-only">Format: </span><Badge>{formatCompetitionFormat(competition.format)}</Badge></div>

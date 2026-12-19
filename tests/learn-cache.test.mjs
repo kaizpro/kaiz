@@ -62,7 +62,7 @@ test('dense learning links explicitly disable Next prefetch', () => {
   assert.equal(Link({href: '/learn/python-fundamentals'}).props.prefetch, false);
 });
 
-test('primary and additional navigation links retain Learn-only prefetch protection', () => {
+test('primary and additional navigation links only prefetch the static Learn index and disable it while on Learn', () => {
   for (const pathname of ['/learn', '/learn/python-fundamentals', '/roadmaps']) {
     const links = [];
     const {MainNav, MobileNav} = loadTypescript({
@@ -77,7 +77,7 @@ test('primary and additional navigation links retain Learn-only prefetch protect
     assert.deepEqual(links.map(link => link.href), ['/learn', '/roadmaps', '/problems', '/competitions', '/discussions']);
     renderToStaticMarkup(React.createElement(MobileNav));
     assert.equal(links.length, 12);
-    for (const link of links) assert.equal(link.prefetch, pathname.startsWith('/learn') ? false : undefined);
+    for (const link of links) assert.equal(link.prefetch, link.href === '/learn' && !pathname.startsWith('/learn') ? undefined : false);
   }
 });
 test('crawler inventory is public, canonical, finite and contains every real topic without query variants', () => {

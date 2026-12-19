@@ -221,17 +221,27 @@ test("recommendation empty/error states do not fabricate records or replace the 
 });
 
 test("homepage olympiads show empty and failed reads without leaking errors", async () => {
-  const empty = modules({ "@/lib/data/competitions": { listCompetitions: async () => [] } })("components/home-discovery.tsx");
+  const empty = loadTypescript({ "@/lib/data/competitions": { listCompetitions: async () => [] } })("components/home-discovery.tsx");
   assert.match(renderToStaticMarkup(await empty.HomeCompetitions()), /No competition editions listed/);
   const fail = async () => { throw Error("private provider diagnostic"); };
-  const failed = modules({ "@/lib/data/competitions": { listCompetitions: fail } })("components/home-discovery.tsx");
+  const failed = loadTypescript({ "@/lib/data/competitions": { listCompetitions: fail } })("components/home-discovery.tsx");
   const html = renderToStaticMarkup(await failed.HomeCompetitions());
   assert.match(html, /temporarily unavailable/);
   assert.doesNotMatch(html, /private provider diagnostic/);
 });
 
-test("homepage Community entry opens the discussion directory", () => {
-  const { HomeDiscussions } = modules({ "@/lib/data/competitions": { listCompetitions: async () => [] } })("components/home-discovery.tsx");
+test("homepage discovery waits for a click before fetching dynamic destinations", async () => {
+  const edition = {
+    slug: "qa-edition", title: "QA Edition", country: "Kazakhstan",
+    start_date: "2026-01-01", end_date: "2026-01-02", format: "online", status: "completed",
+  };
+  const { HomeCompetitions, HomeDiscussions } = loadTypescript({
+    "@/lib/data/competitions": { listCompetitions: async () => [edition] },
+  })("components/home-discovery.tsx");
+  const featuredLink = (await HomeCompetitions()).props.children;
+  assert.equal(featuredLink.props.href, "/competitions/qa-edition");
+  assert.equal(featuredLink.props.prefetch, false);
+  assert.equal(HomeDiscussions().props.children.props.prefetch, false);
   const html = renderToStaticMarkup(React.createElement(HomeDiscussions));
   assert.match(html, /href="\/discussions"/);
   assert.match(html, /Browse discussions/);

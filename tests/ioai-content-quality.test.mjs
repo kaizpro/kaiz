@@ -1,7 +1,7 @@
+import { renderSettled } from "./helpers/render-settled.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { renderToStaticMarkup } from "react-dom/server";
 import { loadTypescript } from "./helpers/load-typescript.mjs";
 const load = loadTypescript();
 const { learningSteps, getLearningStep } = load("lib/learning/learning-steps.ts");
@@ -39,7 +39,7 @@ test("all beginner lesson pages expose practice expectations without a code runn
     "next/navigation": { notFound() { throw Error("Not found"); }, useRouter: () => ({ refresh() {} }) },
   })("app/roadmaps/[level]/lessons/[lesson]/page.tsx");
   for (const lesson of courseFor(journeys[0]).flatMap(unit => unit.lessons)) {
-    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ level: "beginner", lesson: lesson.id }) }));
+    const html = await renderSettled(await Page({ params: Promise.resolve({ level: "beginner", lesson: lesson.id }) }));
     assert.match(html, /Expected outcome/); assert.match(html, /Optional hints/); assert.match(html, /Before you start/);
     assert.doesNotMatch(html, /<iframe|<textarea|Run code|<form/);
   }

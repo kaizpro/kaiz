@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowRight, ChevronDown, ChevronRight, Layers3, MessageCircle, Target, Trophy } from "lucide-react";
-import { getJourney, journeys } from "@/lib/learning/journeys";
+import { getJourney, journeys, type Journey } from "@/lib/learning/journeys";
 import { readArea } from "@/lib/learning/ioai-navigation";
 import { classicNext } from "@/lib/learning/classic-roadmap";
-import { getOwnLearningState } from "@/lib/data/learning-progress";
+import { getOwnLearningState, type LearningState } from "@/lib/data/learning-progress";
 import { CourseProgress } from "@/components/learning/course-progress";
 import { CourseModules } from "@/components/learning/course-modules";
 import { IoaiOverview } from "@/components/learning/ioai-overview";
@@ -14,6 +14,7 @@ import { JourneyCompetitions } from "@/components/learning/journey-competitions"
 import { PracticeSources } from "@/components/learning/practice-sources";
 import { CurriculumRoadmap } from "@/components/learning/curriculum-v2";
 import { getRoadmap, roadmaps } from "@/lib/learning/curriculum-v2";
+import { ProgressPending } from "@/components/learning/progress-pending";
 import { ProgressUnavailable } from "@/components/learning/progress-unavailable";
 import { ProductIllustration } from "@/components/product/page-hero";
 import product from "@/components/product/product.module.css";
@@ -33,15 +34,9 @@ export default async function JourneyPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const area = readArea(query?.area), map = query?.view === "map";
   const path = getJourney(level);
-  const state = await getOwnLearningState();
-  if (!path || !(map || area || query?.view === "legacy")) return <CurriculumRoadmap view={current.id} state={state}/>;
-  const ready = Boolean(state.user) && !state.error;
-  const recommendation = classicNext(path, state.records, ready);
+  if (!path || !(map || area || query?.view === "legacy")) return <CurriculumRoadmap view={current.id}/>;
+  const progress = getOwnLearningState();
   const practiceHref = path.practiceQuery ? `/problems?${new URLSearchParams({ q: path.practiceQuery })}` : "/problems";
-  const action = recommendation.next ? <Link className={`${product.action} ${product.primary}`} data-classic-next href={recommendation.next.href}>
-    {recommendation.continuing ? "Continue learning" : "Start learning"} · {recommendation.next.title}
-    <ArrowRight size={16} aria-hidden="true"/>
-  </Link> : <p>{path.level === "beginner" ? "Core sequence complete. Review lessons or explore optional study below." : "All lessons complete. Review or undo any completion below."}</p>;
   const header = <header className={styles.heading}>
     <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
       <Link href="/roadmaps">Roadmaps</Link><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">{path.title}</span>
@@ -60,14 +55,15 @@ export default async function JourneyPage({ params, searchParams }: Props) {
   </header>;
 
   return <div className={product.page}>
-    {map ? <>{header}{state.error && <ProgressUnavailable message={state.error}/>}<IoaiOverview profile={path.level} area={area} records={state.records} canSave={ready}/></> :
+    {map ? <>{header}<Suspense fallback={<ProgressPending/>}>
+      <LegacyRoadmapContent path={path} progress={progress} area={area} map/>
+    </Suspense></> :
       <div className={styles.layout}>
         {header}
         <div className={styles.content}>
-          <CourseProgress path={path} records={state.records} signedIn={Boolean(state.user)} error={state.error} action={action}/>
-          {area && <details className={product.details}><summary>Linked course contents</summary><IoaiOverview profile={path.level} area={area} course records={state.records} canSave={ready}/></details>}
-          <h2 className="sr-only">Curriculum modules</h2>
-          <CourseModules path={path} records={state.error ? [] : state.records} canSave={ready}/>
+          <Suspense fallback={<ProgressPending/>}>
+            <LegacyRoadmapContent path={path} progress={progress} area={area}/>
+          </Suspense>
         </div>
         <aside className={styles.sidebar} aria-label="Roadmap resources">
           <ProductIllustration motif="orbit"/>
@@ -90,4 +86,27 @@ export default async function JourneyPage({ params, searchParams }: Props) {
         </aside>
       </div>}
   </div>;
+}
+
+async function LegacyRoadmapContent({ path, progress, area, map }: {
+  path: Journey; progress: Promise<LearningState>; area?: number; map?: boolean;
+}) {
+  const state = await progress;
+  const ready = Boolean(state.user) && !state.error;
+  if (map) return <>
+    {state.error && <ProgressUnavailable message={state.error}/>}
+    <IoaiOverview profile={path.level} area={area} records={state.records} canSave={ready}/>
+  </>;
+
+  const recommendation = classicNext(path, state.records, ready);
+  const action = recommendation.next ? <Link prefetch={false} className={`${product.action} ${product.primary}`} data-classic-next href={recommendation.next.href}>
+    {recommendation.continuing ? "Continue learning" : "Start learning"} · {recommendation.next.title}
+    <ArrowRight size={16} aria-hidden="true"/>
+  </Link> : <p>{path.level === "beginner" ? "Core sequence complete. Review lessons or explore optional study below." : "All lessons complete. Review or undo any completion below."}</p>;
+  return <>
+    <CourseProgress path={path} records={state.records} signedIn={Boolean(state.user)} error={state.error} action={action}/>
+    {area && <details className={product.details}><summary>Linked course contents</summary><IoaiOverview profile={path.level} area={area} course records={state.records} canSave={ready}/></details>}
+    <h2 className="sr-only">Curriculum modules</h2>
+    <CourseModules path={path} records={state.error ? [] : state.records} canSave={ready}/>
+  </>;
 }

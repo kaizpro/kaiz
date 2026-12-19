@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import type { ReactNode } from "react";
 import { getTopicBySlug } from "@/lib/learning/curriculum";
 import { publishableMaterial } from "@/lib/learning/ioai-materials";

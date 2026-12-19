@@ -1,3 +1,4 @@
+import { renderSettled } from "./helpers/render-settled.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -53,9 +54,10 @@ test("profile read failures stay visible without claiming empty or completed pro
     "@/lib/data/learning-progress": { getOwnLearningState: async () => ({ user: { id: "fixture" }, records: [], error: "Saved progress is unavailable." }) },
     "next/navigation": { notFound() { throw Error("Not found"); }, useRouter: () => ({ refresh() {} }) },
   })("app/start/[level]/page.tsx");
-  const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ level: "beginner" }) }));
+  const html = await renderSettled(await Page({ params: Promise.resolve({ level: "beginner" }) }));
   assert.equal((html.match(/role="alert"/g) ?? []).length, 1);
-  assert.ok(html.indexOf('role="alert"') < html.indexOf("<details") || !html.includes("<details"), "failure is not buried in a closed disclosure");
+  assert.match(html, /aria-label="Roadmap progress"/);
+  assert.match(html, /Retry saved progress/);
   assert.doesNotMatch(html, /<progress|>\d+%|· \d+%|\d+ Learning XP|Completed · self-reported/);
 });
 test("known resource access gaps remain inactive even in older course selections", () => {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ChevronDown } from "lucide-react";
 import type { Journey } from "@/lib/learning/journeys";
 import type { LessonProgress } from "@/lib/learning/course";
@@ -10,7 +10,7 @@ export function CourseModules({ path, records, canSave }: { path: Journey; recor
   const modules = classicModules(path), recommendation = classicNext(path, records, canSave);
   const completed = (lesson: typeof modules[number]["lessons"][number]) => canSave && records.some(row => row.roadmap_id === lesson.roadmap && row.lesson_id === lesson.id && row.completed_at !== null);
   const row = (lesson: typeof modules[number]["lessons"][number]) => <li className={styles.lesson} data-next={recommendation.next?.href === lesson.href} key={`${lesson.roadmap}:${lesson.id}`}>
-    <span className={styles.number}>{lesson.number}</span><div className="min-w-0"><Link className="font-semibold text-primary underline-offset-4 hover:underline" href={lesson.href} aria-label={`Open lesson ${lesson.number}: ${lesson.title}`}>{lesson.title}</Link><p className="text-xs text-muted-foreground">{lesson.roadmap !== path.level ? "Shared Intermediate lesson" : "Lesson"}{completed(lesson) ? " · ✓ Completed" : recommendation.next?.href === lesson.href ? " · Up next" : ""}</p></div>
+    <span className={styles.number}>{lesson.number}</span><div className="min-w-0"><Link prefetch={false} className="font-semibold text-primary underline-offset-4 hover:underline" href={lesson.href} aria-label={`Open lesson ${lesson.number}: ${lesson.title}`}>{lesson.title}</Link><p className="text-xs text-muted-foreground">{lesson.roadmap !== path.level ? "Shared Intermediate lesson" : "Lesson"}{completed(lesson) ? " · ✓ Completed" : recommendation.next?.href === lesson.href ? " · Up next" : ""}</p></div>
     {canSave && <CompletionControl roadmap={lesson.roadmap} lesson={lesson.id} number={lesson.number} completed={completed(lesson)}/>}
   </li>;
   return <ol className="min-w-0" aria-label="Ordered roadmap stages">{modules.map(module => {

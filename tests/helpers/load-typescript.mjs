@@ -14,10 +14,11 @@ export function loadTypescript(overrides={}){
   const source=readFileSync(full,'utf8');
   const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   vm.runInNewContext(compiled,{exports,URL,URLSearchParams,FormData,Date,Uint8Array,Buffer,TextDecoder,require(name){
+   if(name==='next/link' && name in overrides)return {useLinkStatus:()=>({pending:false}),...overrides[name]};
    if(name in overrides)return overrides[name];
    if(name==='server-only')return {};
    if(name.endsWith('.module.css'))return {default:new Proxy({},{get:(_,key)=>String(key)})};
-   if(name==='next/link')return {default:({children,scroll,prefetch,...props})=>{void scroll;void prefetch;return native('react').createElement('a',props,children);}};
+   if(name==='next/link')return {useLinkStatus:()=>({pending:false}),default:({children,scroll,prefetch,...props})=>{void scroll;void prefetch;return native('react').createElement('a',props,children);}};
    if(name.startsWith('@/')||name.startsWith('./')||name.startsWith('../')){
     const base=name.startsWith('@/')?resolve(root,name.slice(2)):resolve(dirname(full),name);
     if(name.endsWith('.json'))return {default:JSON.parse(readFileSync(base,'utf8'))};

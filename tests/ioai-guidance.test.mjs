@@ -1,3 +1,4 @@
+import { renderSettled } from "./helpers/render-settled.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -62,7 +63,7 @@ test("each released lesson has one current course entry, stable return links and
   const { courseFor } = load("lib/learning/course.ts");
   let count = 0;
   for (const path of journeys) for (const item of courseFor(path).flatMap(unit => unit.lessons)) {
-    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ level: path.level, lesson: encodeURIComponent(item.id) }) }));
+    const html = await renderSettled(await Page({ params: Promise.resolve({ level: path.level, lesson: encodeURIComponent(item.id) }) }));
     assert.match(html, /<summary>Course contents<\/summary>/);
     assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1, item.id);
     assert.match(html, /aria-label="Course contents"/);
