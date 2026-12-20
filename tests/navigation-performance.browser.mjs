@@ -152,7 +152,7 @@ async function trackClick(page, heading, privateControl) {
     const settled = () => {
       const area = document.querySelector('section[aria-label="Lesson completion"]');
       return area && [...area.querySelectorAll(privateControl ? "button" : "a")].some(node =>
-        /completion|Mark completed|Sign in to save progress|Retry saved progress/i.test(node.getAttribute("aria-label") ?? node.textContent) &&
+        /completion|Mark (?:as )?completed|Sign in to save progress|Retry saved progress/i.test(node.getAttribute("aria-label") ?? node.textContent) &&
         node.getClientRects().length > 0);
     };
     const stats = { feedback: null, content: null, complete: null };
@@ -187,10 +187,7 @@ async function trial(origin, profileName, user, plan, { warm = false, trace = fa
     const title = page.getByRole("heading", { level: 1, name: "Foundation AI Olympiad Roadmap" });
     await title.waitFor();
     const link = page.locator(`main a[href="${lessonPath}"]`).first();
-    if (user) {
-      // The owner has finished the first lesson, so open it from its module.
-      await page.getByText(lessonTitle, { exact: true }).first().click();
-    }
+    // Numbered module rows are direct links, including previously completed lessons.
     await link.waitFor();
     if (warm) {
       await link.click();
@@ -198,7 +195,7 @@ async function trial(origin, profileName, user, plan, { warm = false, trace = fa
       await page.getByRole("region", { name: "Lesson completion" }).locator(user ? "button" : "a").first().waitFor();
       await page.goBack();
       await title.waitFor();
-      if (user && !(await link.isVisible())) await page.getByText(lessonTitle, { exact: true }).first().click();
+      await link.waitFor();
     }
     // Finish source activity before starting the synthetic backend delay.
     await page.waitForLoadState("networkidle");
@@ -227,7 +224,7 @@ async function trial(origin, profileName, user, plan, { warm = false, trace = fa
     if (expectedFailure) {
       const area = page.getByRole("region", { name: "Lesson completion" });
       await area.getByRole("alert").waitFor();
-      assert.equal(await area.getByRole("button", { name: /Mark completed|Undo completion/ }).count(), 0);
+      assert.equal(await area.getByRole("button", { name: /Mark (?:as )?completed|Undo completion/ }).count(), 0);
       await control({});
       await area.getByRole("button", { name: "Retry saved progress" }).click();
       await area.getByRole("button", { name: /Undo completion/ }).waitFor();
@@ -290,7 +287,7 @@ async function sessionRegressions(origin) {
       await anonymous.getByRole("heading", { name: lessonTitle, exact: true }).waitFor();
       const invalidProgress = anonymous.getByRole("region", { name: "Lesson completion" });
       await invalidProgress.getByRole("alert").or(invalidProgress.getByRole("link", { name: "Sign in to save progress" })).waitFor();
-      assert.equal(await invalidProgress.getByRole("button", { name: /Mark completed|Undo completion/ }).count(), 0);
+      assert.equal(await invalidProgress.getByRole("button", { name: /Mark (?:as )?completed|Undo completion/ }).count(), 0);
     } finally {
       await invalid.close();
     }
@@ -307,7 +304,7 @@ async function sessionRegressions(origin) {
     assert.ok(resumeHref?.startsWith("/roadmaps/foundation/lessons/"));
     await resume.click();
     await page.waitForURL(url => decodeURIComponent(url.pathname) === decodeURIComponent(resumeHref));
-    await page.getByRole("region", { name: "Lesson completion" }).getByRole("button", { name: /Mark completed/ }).waitFor();
+    await page.getByRole("region", { name: "Lesson completion" }).getByRole("button", { name: /Mark (?:as )?completed/ }).waitFor();
     await page.getByRole("button", { name: "Sign out" }).click();
     await page.getByRole("link", { name: "Sign in", exact: true }).first().waitFor();
     await page.goto(new URL(`/auth/login?next=${encodeURIComponent(lessonPath)}`, origin).href);
@@ -315,7 +312,7 @@ async function sessionRegressions(origin) {
     await page.getByLabel("Password", { exact: true }).fill(other.password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page.getByRole("heading", { name: lessonTitle, exact: true }).waitFor();
-    await area.getByRole("button", { name: /Mark completed/ }).waitFor();
+    await area.getByRole("button", { name: /Mark (?:as )?completed/ }).waitFor();
     assert.equal(await area.getByRole("button", { name: /Undo completion/ }).count(), 0);
 
     await page.goto(new URL(sourcePath, origin).href);
@@ -335,7 +332,7 @@ async function sessionRegressions(origin) {
     await page.getByRole("heading", { name: lessonTitle, exact: true }).waitFor();
     await page.goForward();
     await page.waitForURL(url => decodeURIComponent(url.pathname) === decodeURIComponent(nextHref));
-    await page.getByRole("region", { name: "Lesson completion" }).getByRole("button", { name: /Mark completed/ }).waitFor();
+    await page.getByRole("region", { name: "Lesson completion" }).getByRole("button", { name: /Mark (?:as )?completed/ }).waitFor();
     assert.equal(await page.locator(".kaiz-navigation-pending").count(), 0);
   } finally {
     await context.close();

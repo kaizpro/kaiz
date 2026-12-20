@@ -10,13 +10,18 @@ import reviewed from "../../../content/learning/curriculum-v2/resources.json";
 
 export const resources = Object.fromEntries((reviewed as Resource[]).map(item => [item.id, item]));
 const drafts: readonly ModuleDraft[] = [...foundation, ...beginner, ...intermediate, ...advanced, ...mathematics];
+// Display positions follow the canonical roadmap, including Advanced across both tracks.
+const moduleCounts = new Map<string, number>();
 export const modules: Module[] = drafts.map(module => {
   const track = module.track ?? "core";
+  const storageRoadmap = track === "mathematics" ? track : module.stage;
+  const number = (moduleCounts.get(storageRoadmap) ?? 0) + 1;
+  moduleCounts.set(storageRoadmap, number);
   return {
-    id: module.id, title: module.title, stage: module.stage, track,
-    units: module.units.map(unit => ({
+    number, id: module.id, title: module.title, stage: module.stage, track,
+    units: module.units.map((unit, index) => ({
       ...unit, version: curriculumVersion, stage: module.stage, track, module: module.id,
-      storageRoadmap: track === "mathematics" ? track : module.stage,
+      storageRoadmap, number: `${number}.${index + 1}`,
       difficulty: unit.difficulty ?? module.stage, source: unit.source ?? [], required: unit.required ?? [], recommended: unit.recommended ?? [],
       topics: unit.topics ?? [], legacyEquivalents: [],
     })),

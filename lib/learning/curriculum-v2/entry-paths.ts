@@ -10,6 +10,6 @@ export const entryProfiles = profiles.map(profile => ({
   id: profile.id, title: profile.title, advice: profile.advice,
   starts: profile.units.map(id => {
     const unit = getUnit(id)!;
-    return { title: unit.title, href: unitHref(unit) };
+    return { title: `${unit.number} ${unit.title}`, href: unitHref(unit) };
   }),
 }));

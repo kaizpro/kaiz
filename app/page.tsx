@@ -15,7 +15,7 @@ async function recommendations() {
   return {
     byStage: Object.fromEntries(stages.map(({ id }) => {
       const lesson = error ? null : recommendedStageUnit(id, user ? records : []);
-      return [id, lesson ? { title: lesson.title, href: unitHref(lesson) } : null];
+      return [id, lesson ? { title: `${lesson.number} ${lesson.title}`, href: unitHref(lesson) } : null];
     })),
     error,
   };

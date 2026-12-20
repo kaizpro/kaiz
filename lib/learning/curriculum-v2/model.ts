@@ -54,6 +54,7 @@ export type ModuleDraft = {
   units: readonly UnitDraft[];
 };
 export type Unit = Omit<UnitDraft, "source" | "required" | "recommended" | "topics" | "difficulty"> & {
+  number: string;
   version: typeof curriculumVersion;
   stage: Stage;
   storageRoadmap: StorageRoadmap;
@@ -66,7 +67,7 @@ export type Unit = Omit<UnitDraft, "source" | "required" | "recommended" | "topi
   difficulty: Stage;
   legacyEquivalents: readonly { roadmap: string; lesson: string }[];
 };
-export type Module = Omit<ModuleDraft, "units" | "track"> & { track: Track; units: Unit[] };
+export type Module = Omit<ModuleDraft, "units" | "track"> & { number: number; track: Track; units: Unit[] };
 export function resource(resource: string, kind: WorkKind, scope: string, options: Omit<Partial<AssignedResource>, "resource" | "kind" | "scope"> = {}): AssignedResource {
   return { resource, kind, scope, role: "primary", ...options };
 }

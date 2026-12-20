@@ -17,6 +17,7 @@ const endpoint = {
   "/auth/v1/user": "auth",
   "/auth/v1/token": "token",
   "/rest/v1/learning_progress": "progress",
+  "/rest/v1/rpc/set_learning_completion": "save",
 };
 let settings = {};
 let samples = [];
@@ -75,6 +76,11 @@ createServer(async (req, res) => {
     let bytes = 0;
     response.on("data", (chunk) => { bytes += chunk.length; });
     response.on("end", () => sample(response.statusCode, bytes));
+    if (name === "save" && plan?.loseResponse) {
+      // Simulate a gateway timeout after the upstream RPC has committed.
+      response.on("end", () => res.writeHead(504, { "content-type": "application/json", ...cors }).end("{}"));
+      return;
+    }
     res.writeHead(response.statusCode, { ...response.headers, ...cors });
     response.pipe(res);
   });

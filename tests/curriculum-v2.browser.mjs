@@ -58,19 +58,19 @@ try {
           const button=page.getByRole("button",{name:profile,exact:true});
           await button.click();
           assert.equal(await button.getAttribute("aria-pressed"),"true");
-          await page.getByRole("link",{name:next,exact:true}).waitFor();
+          await page.getByRole("link",{name:new RegExp("^\\d+\\.\\d+ "+next)}).waitFor();
         }
         if(width===1440&&theme==="light")await page.screenshot({path:join(screenshots,"entry-recommendations.png"),fullPage:true});
         await page.getByRole("button",{name:"Complete Beginner",exact:true}).click();
       }
       if(name==="intermediate"){
-        const unit=page.getByText("Build a scalar computation graph",{exact:true}).first();
-        await unit.click();
-        await page.getByRole("link",{name:"Open unit"}).first().waitFor();
+        const unit=page.locator("[data-curriculum-module]").getByRole("link",{name:/1.1 Build a scalar computation graph/});
+        assert.equal(await unit.getAttribute("href"),unitHref(getUnit("micrograd-graphs")));
       }
       if(name.startsWith("dls-")){
-        await page.getByRole("heading",{name:"Open alternatives"}).waitFor();
-        await page.getByRole("heading",{name:"Put it into practice"}).waitFor();
+        await page.getByRole("heading",{name:"Study",exact:true}).waitFor();
+        await page.locator('main a[href*="github.com"]').first().waitFor();
+        await page.getByRole("heading",{name:"Practice",exact:true}).waitFor();
       }
       if(width!==320)await page.screenshot({path:join(screenshots,`${name}-${width}-${theme}.png`),fullPage:true,animations:"disabled"});
       if(width===320){
