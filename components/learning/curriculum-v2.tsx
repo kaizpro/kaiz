@@ -1,7 +1,7 @@
-import Link from "@/components/navigation-link";
+import Link from "@/components/learning/learning-link";
 import { Suspense } from "react";
 import { ArrowRight, ChevronRight, Target } from "lucide-react";
-import { currentProgress, getRoadmap, keyFor, modulesFor, roadmapHref, stages } from "@/lib/learning/curriculum-v2";
+import { progressForKeys, getRoadmap, keyFor, modulesFor, roadmapHref, stages } from "@/lib/learning/curriculum-v2";
 import { sequenceHref } from "@/lib/learning/curriculum-v2/presentation";
 import type { RoadmapView, Unit } from "@/lib/learning/curriculum-v2/model";
 import { getOwnLearningState, type LearningState } from "@/lib/data/learning-progress";
@@ -13,12 +13,12 @@ import styles from "./curriculum-v2.module.css";
 import { ProgressPending } from "./progress-pending";
 import { LessonGroups } from "./lesson-groups";
 
-export type RoadmapProgress = Promise<{ state: LearningState; progress: ReturnType<typeof currentProgress> }>;
+export type RoadmapProgress = Promise<{ state: Pick<LearningState, "user" | "error">; progress: ReturnType<typeof progressForKeys> }>;
 
 export async function readRoadmapProgress(view: RoadmapView) {
   const units = modulesFor(view).flatMap(module => module.units);
   const state = await getOwnLearningState({ roadmapId: units[0].storageRoadmap, lessonIds: units.map(unit => keyFor(unit.id)) });
-  return { state, progress: currentProgress(state.records, view) };
+  return { state, progress: progressForKeys(new Set(state.records.map(row => row.lesson_id)), view) };
 }
 
 export function SourceAttribution({ unit }: { unit?: Unit }) {

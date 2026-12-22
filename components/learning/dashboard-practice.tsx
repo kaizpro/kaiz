@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { getOwnRecentPractice } from "@/lib/data/personal-practice";
 import { getOwnProblemProgress } from "@/lib/data/problem-progress";
 import styles from "@/components/training/catalog.module.css";

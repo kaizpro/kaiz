@@ -7,7 +7,7 @@ const base=new URL(process.env.KAIZ_LEARNING_URL??'http://127.0.0.1:3101');
 assert.ok(['localhost','127.0.0.1'].includes(base.hostname));
 const {chromium}=await import(pathToFileURL(process.env.KAIZ_PLAYWRIGHT_MODULE).href);
 const items=loadTypescript()('lib/learning/unified-archive.ts').buildPracticeArchive([]);
-const browser=await chromium.launch({channel:'chrome',headless:true});const errors=[];let views=0;
+const browser=await chromium.launch(process.env.KAIZ_CHROMIUM ? {executablePath:process.env.KAIZ_CHROMIUM} : {channel:'chrome',headless:true});const errors=[];let views=0;
 await mkdir('work/premium-practice',{recursive:true});
 try{
  for(const width of [320,768,1280,1440])for(const theme of ['light','dark']){

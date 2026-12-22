@@ -13,9 +13,13 @@ function reportFailure(operation: "auth" | "read" | "complete", error: unknown) 
 }
 
 export type LearningState = { user: { id: string } | null; records: LessonProgress[]; error: string | null };
-type ProgressScope = { roadmapId: string; lessonId?: string; lessonIds?: string[] };
+type ProgressScope = { roadmapId: string; lessonId?: string };
+type CompletedScope = { roadmapId: string; lessonIds: string[] };
+type CompletedState = Omit<LearningState, "records"> & { records: Pick<LessonProgress, "lesson_id">[] };
 
-export async function getOwnLearningState(scope?: ProgressScope): Promise<LearningState> {
+export function getOwnLearningState(scope: CompletedScope): Promise<CompletedState>;
+export function getOwnLearningState(scope?: ProgressScope): Promise<LearningState>;
+export async function getOwnLearningState(scope?: ProgressScope | CompletedScope): Promise<CompletedState> {
   if (!hasSupabaseEnv()) return { user: null, records: [], error: null };
   const { user, error: authError } = await getVerifiedAuth();
   if (authError && !isAuthSessionMissingError(authError)) {
@@ -26,12 +30,18 @@ export async function getOwnLearningState(scope?: ProgressScope): Promise<Learni
   const owner = { id: user.id };
   const client = await createClient();
   try {
-    const query = client.from("learning_progress")
-      .select("roadmap_id,lesson_id,completed_at,updated_at").eq("user_id", owner.id)
-      .retry(false);
+    const table = client.from("learning_progress");
+    if (scope && "lessonIds" in scope) {
+      const { data, error } = await table.select("lesson_id").eq("user_id", owner.id)
+        .eq("roadmap_id", scope.roadmapId).in("lesson_id", scope.lessonIds)
+        .not("completed_at", "is", null).retry(false);
+      if (error) throw error;
+      return { user: owner, records: data ?? [], error: null };
+    }
+    const query = table.select("roadmap_id,lesson_id,completed_at,updated_at")
+      .eq("user_id", owner.id).retry(false);
     if (scope) query.eq("roadmap_id", scope.roadmapId);
     if (scope?.lessonId) query.eq("lesson_id", scope.lessonId);
-    if (scope?.lessonIds) query.in("lesson_id", scope.lessonIds).not("completed_at", "is", null);
     const { data, error } = await query;
     if (error) throw error;
     return { user: owner, records: data ?? [], error: null };

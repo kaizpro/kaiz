@@ -59,8 +59,12 @@ export function modulesFor(view: RoadmapView) {
   return modules.filter(module => module.stage === view && module.track !== "mathematics");
 }
 export function currentProgress(records: readonly LessonProgress[], view?: RoadmapView) {
-  const list = view ? modulesFor(view).flatMap(module => module.units) : units;
   const done = new Set(records.filter(record => record.completed_at && getUnitForRoute(record.roadmap_id, record.lesson_id)?.storageRoadmap === record.roadmap_id).map(record => record.lesson_id));
+  return progressForKeys(done, view);
+}
+
+export function progressForKeys(done: Set<string>, view?: RoadmapView) {
+  const list = view ? modulesFor(view).flatMap(module => module.units) : units;
   const completed = list.filter(unit => done.has(keyFor(unit.id)));
   const count = completed.length;
   const coreCount = completed.filter(unit => !unit.extended).length;

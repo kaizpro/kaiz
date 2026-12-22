@@ -52,14 +52,17 @@ createServer(async (req, res) => {
     return;
   }
 
-  const name = endpoint[url.pathname];
+  // Only include static relation names, never query strings, identifiers or payloads.
+  const relation = url.pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
+  const name = endpoint[url.pathname] ?? (relation ? "db" : undefined);
   const plan = settings[name];
   const calls = samples;
+  const startedAt = Date.now();
   const begin = performance.now();
   const sample = (status, bytes) => {
     if (!name) return;
     calls.push({
-      endpoint: name, browser: Boolean(origin), status, bytes,
+      endpoint: name, relation, browser: Boolean(origin), status, bytes, started: startedAt,
       elapsedMs: Math.round(performance.now() - begin),
       scopedRoadmap: url.searchParams.has("roadmap_id"),
       scopedLesson: url.searchParams.has("lesson_id"),

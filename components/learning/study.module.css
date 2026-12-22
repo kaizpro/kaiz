@@ -53,6 +53,8 @@
 .times, .times > div, .section h2, .task, .check, .status, .xp, .primary, .undo, .additional summary { display: flex; align-items: center; gap: .8rem; }
 .times { margin-block: 1.1rem .95rem; flex-wrap: wrap; gap: 1rem; }
 .times > div { background: var(--platform-tint); border-radius: 1rem; padding: .65rem 1.4rem .65rem .68rem; min-width: min(100%, 11.5rem); font-size: .94rem; line-height: 1.35; }
+.times > div + div { background: color-mix(in srgb, #8764db 9%, var(--card)); }
+.times > div + div svg { background: color-mix(in srgb, #8764db 16%, var(--card)); }
 .times strong { display: block; font-size: 1.4rem; font-weight: 700; letter-spacing: -.025em; }
 .times svg, .task svg { width: 2.85rem; height: 2.85rem; padding: .68rem; color: var(--primary); border-radius: 50%; background: color-mix(in srgb, var(--primary) 10%, var(--card)); }
 .section { border-top: 1px solid var(--border); padding-block: 1.05rem 1.2rem; margin-top: .35rem; }
@@ -106,7 +108,9 @@
 .topic .panel a { display: block; padding-block: .5rem; color: var(--primary); font-size: .92rem; }
 .topic .panel a:hover { text-decoration: underline; }
 .topic .section { margin-top: 1.4rem; }
-@media (max-width: 1160px) {
+/* Scale the column breakpoints with the reader's text size. */
+main:has(> .layout, > .topic) { container: reader / inline-size; }
+@container reader (max-width: 72.5rem) {
   .layout { grid-template-columns: minmax(0,1fr) 30%; grid-template-areas: "menu menu" "main rail" "sources rail"; grid-template-rows: auto auto 1fr; max-width: 1024px; width: 94%; }
   .sidebar { display: flex; flex-wrap: wrap; justify-content: space-between; position: static; overflow: visible; max-height: none; padding: 0 0 .65rem; border: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.2rem; }
   .sidebar > div { flex-basis: 100%; }
@@ -114,13 +118,13 @@
   .menu[aria-expanded="false"] + div { display: none; }
   .back { padding-left: 0; }
 }
-@media (max-width: 850px) {
+@container reader (max-width: 53.125rem) {
   .layout, .topic { width: min(92%, 680px); grid-template-columns: minmax(0,1fr); grid-template-areas: "menu" "main" "rail" "sources"; grid-template-rows: auto; margin-top: .9rem; }
   .rail, .topic .rail { margin-top: 1.4rem; }
   .panel > img { display: none; }
   .rail nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); column-gap: .75rem; }
 }
-@media (max-width: 540px) {
+@container reader (max-width: 33.75rem) {
   .title { gap: .55rem; }
   .times { gap: .5rem; }
   .times > div { flex: 1 1 120px; min-width: 0; padding: .65rem .5rem; gap: .5rem; }
@@ -137,7 +141,7 @@
 }
 .times small { font-size: .78rem; color: var(--muted-foreground); }
 .section .note + .resources { margin-top: .7rem; }
-@media (max-width: 650px) {
+@container reader (max-width: 40.625rem) {
   .times { row-gap: .35rem; }
   .times small { flex-basis: 100%; }
 }

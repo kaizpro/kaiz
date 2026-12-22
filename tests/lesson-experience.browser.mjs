@@ -111,6 +111,22 @@ try {
   await area.getByRole("button",{name:"Check saved progress"}).click();
   await mark.waitFor();
 
+  await page.setViewportSize({width:1280,height:640});
+  await configure({progress:{ms:2000}});
+  await page.goto(href("nlp-external-practice")+"?view=advanced");
+  await mark.waitFor();
+  await page.waitForFunction(() => {
+    const menu = document.querySelector('nav[aria-label="Curriculum"]');
+    const row = menu?.querySelector('a[aria-current="page"]')?.getBoundingClientRect();
+    const panel = menu?.getBoundingClientRect();
+    return row && row.bottom <= panel.bottom + 1 && row.top >= panel.top && window.scrollY === 0;
+  });
+  await configure({});
+  await shot("late-advanced");
+  await page.goto(href("dls-nlp-evaluation"));
+  await mark.waitFor();
+  await shot("long-title");
+
   let cases = 0;
   for (const [path, name] of [[href("python-basics"),"python"],[href("dls-cnn"),"dls"],
     [href("mit-single-e3"),"mathematics"],["/learn/python-fundamentals","topic"]]) {
@@ -129,6 +145,11 @@ try {
           },scale);
           assert.ok(size<=width+1,`${name} ${theme} ${width} ${scale}% overflow ${size}`);
           cases++;
+          if (scale===200 && name==="python" && theme==="light" && [320,1440].includes(width)) {
+            assert.ok(await menu.getByRole("button",{name:"Lessons"}).isVisible());
+            await shot("large-text-"+width);
+          }
+          if (scale===100 && name==="dls" && theme==="dark" && width===768) await shot("tablet-dark");
           if (width===1440 && scale===100 && name!=="python" && theme==="light") await shot(name);
           if (name==="python" && scale===100 && ((width===1440 && theme==="dark")||width===390)) {
             await shot(`python-${width}-${theme}`);

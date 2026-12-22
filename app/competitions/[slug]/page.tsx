@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { notFound } from "next/navigation";
 import { CalendarDays, CheckCircle2, ExternalLink, Flag, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";

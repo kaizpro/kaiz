@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "@/components/navigation-link";
+import Link from "@/components/learning/learning-link";
 import { Suspense } from "react";
 import { RoadmapProgressList } from "@/components/learning/roadmap-progress-list";
 import { getOwnLearningState, type LearningState } from "@/lib/data/learning-progress";

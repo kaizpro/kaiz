@@ -108,3 +108,21 @@ test('dashboard practice reads only the authenticated owner and preserves unavai
  assert.ok(calls.some(c=>c[0]==='limit'&&c[1]===20));
  fail=true;assert.match((await getOwnRecentPractice()).error,/No empty history is assumed/);
 });
+
+test("sidebar fetches only completed IDs for the verified owner and canonical scope", async () => {
+  const calls = [];
+  const query = { data: [{ lesson_id: "v2:python-basics" }], error: null };
+  for (const method of ["select", "eq", "in", "not", "retry"]) {
+    query[method] = (...args) => { calls.push([method,...args]); return query; };
+  }
+  const dal = loadTypescript({
+    "@/lib/auth": { getVerifiedAuth: async () => ({user:{id:"owner"}}) },
+    "@/lib/supabase/env": { hasSupabaseEnv: () => true },
+    "@/lib/supabase/server": { createClient: async () => ({from: () => query}) },
+  })("lib/data/learning-progress.ts");
+  const lessonIds = ["v2:python-basics","v2:python-loops"];
+  const state = await dal.getOwnLearningState({roadmapId:"foundation",lessonIds});
+  assert.equal(state.records, query.data);
+  assert.deepEqual(calls, [["select","lesson_id"], ["eq","user_id","owner"], ["eq","roadmap_id","foundation"],
+    ["in","lesson_id",lessonIds], ["not","completed_at","is",null], ["retry",false]]);
+});

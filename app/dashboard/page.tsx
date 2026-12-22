@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "@/components/navigation-link";
+import Link from "@/components/learning/learning-link";
 import { redirect } from "next/navigation";
 import { getOwnLearningState } from "@/lib/data/learning-progress";
 import { currentProgress, getUnitForRoute, historicalProgress, roadmapHref, stages, supporting, unitHref } from "@/lib/learning/curriculum-v2";
 import curriculumStyles from "@/components/learning/curriculum-v2.module.css";
 import { RoadmapProgressList } from "@/components/learning/roadmap-progress-list";
 import courseStyles from "@/components/learning/course.module.css";
+import { Suspense } from "react";
 import { DashboardPractice } from "@/components/learning/dashboard-practice";
 import { PageIntro } from "@/components/product/page-hero";
 import product from "@/components/product/product.module.css";
@@ -32,7 +33,7 @@ export default async function DashboardPage() {
       {historical.length > 0 && <ul className={curriculumStyles.compactList}>{historical.map(item => <li key={item.roadmap + item.id}><Link prefetch={false} href={item.href}>{item.path} · {item.topic.title}</Link></li>)}</ul>}
       <nav className={product.actions} aria-label="Previous roadmaps">{stages.slice(1).map(path=><Link prefetch={false} key={path.id} className={product.action} href={`${roadmapHref(path.id)}?view=legacy`}>{path.title}</Link>)}</nav>
     </details>
-    {state.user && <DashboardPractice/>}
+    {state.user && <Suspense fallback={<p role="status">Loading private practice…</p>}><DashboardPractice/></Suspense>}
     <nav className={styles.actions} aria-label="My next steps"><Link href="/competitions" className={styles.action}>Explore competitions</Link><Link href="/learn" className={styles.action}>Learning Tree</Link></nav>
   </div>;
 }

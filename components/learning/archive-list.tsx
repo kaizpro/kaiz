@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { archiveAvailability, type ArchiveItem } from "@/lib/learning/unified-archive";
 import { ArrowRight } from "lucide-react";
 import { ProductEmptyState } from "@/components/product/page-hero";
