@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { MessageSquare, MessageSquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DiscussionPost } from "@/lib/data/discussions";

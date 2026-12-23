@@ -11,5 +11,5 @@ export function RecommendedUnit() {
     if (disclosure && list && !list.contains(document.activeElement)) disclosure.open = true;
   }, []);
 
-  return <span ref={marker} data-recommended-unit aria-hidden="true"/>;
+  return <span ref={marker} data-recommended-unit hidden aria-hidden="true"/>;
 }

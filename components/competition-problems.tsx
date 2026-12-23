@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { ArrowRight, BrainCircuit, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/section-heading";

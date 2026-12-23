@@ -23,7 +23,7 @@ function renderRoadmap(query = "", { client = false } = {}) {
       exports, URL, URLSearchParams,
       require: (name) => {
         if (name === "next/navigation") return { useSearchParams: () => new URLSearchParams(query) };
-        if (name === "next/link") return { default: ({ children, ...props }) => React.createElement("a",
+        if (name === "next/link" || name === "@/components/learning/learning-link") return { default: ({ children, ...props }) => React.createElement("a",
           Object.fromEntries(Object.entries(props).filter(([key]) => key !== "prefetch")), children) };
         if (name.endsWith(".module.css")) return { default: {} };
         if (name === "@/components/product/page-hero") return { ProductIllustration: () => null };

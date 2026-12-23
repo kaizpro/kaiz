@@ -41,9 +41,12 @@ try {
     await page.waitForURL(url=>decodeURIComponent(url.pathname)===decodeURIComponent(path));
   }
   await signIn(base,unit);
-  const mark=page.getByRole("button",{name:/Mark completed/}),undo=page.getByRole("button",{name:/Undo completion/});
+  const mark=page.getByRole("button",{name:/Mark (?:as )?completed/}),undo=page.getByRole("button",{name:/Undo completion/});
   await mark.click();
   await undo.waitFor();
+  await page.goto(new URL(unit+"?view=advanced",base).href);
+  await undo.waitFor();
+  await page.getByRole("navigation",{name:"Curriculum"}).getByRole("link",{name:"Advanced roadmap"}).waitFor();
   const key="v2:dls-cnn";
   const visible=await owner.client.from("learning_progress").select("roadmap_id,lesson_id,completed_at").eq("lesson_id",key);
   assert.ifError(visible.error);
@@ -112,6 +115,13 @@ try {
     assert.ifError(saved.error);
     assert.equal(saved.data.roadmap_id,lesson.storageRoadmap);
     assert.ok(saved.data.completed_at);
+    if(track==="nlp"){
+      await page.goto(new URL(href+"?view=advanced",base).href);
+      await undo.waitFor();
+      await page.goto(new URL("/dashboard",base).href);
+      await page.getByText("20 Learning XP",{exact:true}).waitFor();
+      await page.goto(new URL(href,base).href);
+    }
     await undo.click();
     await mark.waitFor();
   }

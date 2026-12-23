@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCourseLesson, lessonHref } from "@/lib/learning/course";
 import { getUnitForRoute, keyFor } from "@/lib/learning/curriculum-v2";
 import { writeOwnCompletion } from "@/lib/data/learning-progress";
-export type CompletionState = { error?: string; success?: string };
+export type CompletionState = { error?: string; success?: string; needsRefresh?: boolean };
 const input = z.object({ roadmap: z.enum(["foundation", "beginner", "intermediate", "advanced", "mathematics"]), lesson: z.string().min(1).max(160), completed: z.enum(["true", "false"]) });
 export async function setLessonCompletion(roadmap: string, lesson: string, _: CompletionState, form: FormData): Promise<CompletionState> {
   const parsed = input.safeParse({ roadmap, lesson, completed: form.get("completed") });

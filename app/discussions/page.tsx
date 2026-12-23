@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { ChevronLeft, ChevronRight, MessageSquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DiscussionRow } from "@/components/discussion-row";

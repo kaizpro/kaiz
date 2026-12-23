@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { ExternalLink } from "lucide-react";
 import { getEditionGuide, medalRates } from "@/lib/competitions/edition-guide";
 import product from "./product/product.module.css";

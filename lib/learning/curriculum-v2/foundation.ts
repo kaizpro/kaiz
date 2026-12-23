@@ -9,7 +9,7 @@ const pythonCollections = openStudy("python-tutorial", "Study lists, dictionarie
 
 function pythonUnit(id: string, title: string, from: number, through: number, practice: string, completion: string, topics: string[], required: string[], theory: number, handsOn: number): UnitDraft {
   return {
-    id, title, description: "Use the assigned Stepik chapters or the Python documentation, then solve the practical check.",
+    id, title, description: from === 1 ? "Learn input, expressions and conditions in Python." : "Use the assigned Stepik chapters or the Python documentation, then solve the practical check.",
     outcomes: [completion], practice, completion, evidence: "code", workload: [theory, handsOn], topics, required,
     source: [`A:B12`, from < 9 ? "B:B5" : "B:C5"],
     resources: [

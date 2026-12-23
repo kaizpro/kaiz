@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowUp, BarChart3, ExternalLink, Gauge, Medal, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -49,16 +49,15 @@ export default async function ProblemDetailPage({ params, searchParams }: {
   params: Promise<{ slug: string }>; searchParams: Promise<{ practicePage?: string }>;
 }) {
   const { slug } = await params;
-  const problem = await getProblem(slug);
+  const [problem, user] = await Promise.all([getProblem(slug), getCurrentUser()]);
   if (!problem) notFound();
-  const user = await getCurrentUser();
   const { practicePage: requested } = await searchParams;
   const practicePage = /^\d{1,5}$/.test(requested ?? "") ? Math.max(1, Math.min(10000, Number(requested))) : 1;
   const [officialPerformances, bestPractice, history, personal] = await Promise.all([
     listOfficialProblemPerformances(problem.id),
     user ? getBestPracticePerformance(problem.id, user.id, problem.metric_direction) : Promise.resolve(null),
     user ? listOwnPracticeAttempts(problem.id, practicePage) : Promise.resolve({ attempts: [], count: 0 }),
-    user ? getOwnProblemProgress([problem.id]) : Promise.resolve(null),
+    user ? getOwnProblemProgress([problem.id], { totals: false }) : Promise.resolve(null),
   ]);
   const DirectionIcon = problem.metric_direction === "higher_is_better" ? ArrowUp : ArrowDown;
   const original = publicExternalUrl(problem.statement_url) || publicExternalUrl(problem.source_url);

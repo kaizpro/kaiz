@@ -1,6 +1,6 @@
 import product from "@/components/product/product.module.css";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { notFound } from "next/navigation";
 import { MessageSquare, Pencil, ShieldX, Trash2 } from "lucide-react";
 import { z } from "zod";

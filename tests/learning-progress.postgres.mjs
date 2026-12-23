@@ -35,7 +35,13 @@ try{
   }
   const historical=currentCurriculum?await readLegacy():null;
   await client.query(await readFile('supabase/migrations/'+file,'utf8'));
-  if(historical)assert.deepEqual(await readLegacy(),historical,'The additive migration preserves pre-existing rows and timestamps');
+  if(historical){
+   assert.deepEqual(await readLegacy(),historical,'The additive migration preserves pre-existing rows and timestamps');
+   // Check the dated catalog snapshot at its own version, before future migrations.
+   const report=await client.query(await readFile('docs/migration-catalog-check.sql','utf8'));
+   const comparison=report.find(statement=>statement.command==='SELECT');
+   assert.deepEqual(comparison.rows,[],'Read-only catalog check agrees with canonical PostgreSQL 17 fixture');
+  }
  }
  const load=loadTypescript();const {journeys}=load('lib/learning/journeys.ts');const {courseFor}=load('lib/learning/course.ts');
  const {units,keyFor}=load('lib/learning/curriculum-v2/index.ts');

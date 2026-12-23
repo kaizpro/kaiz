@@ -13,7 +13,7 @@ export function loadTypescript(overrides={}){
   const exports={};cache.set(full,exports);
   const source=readFileSync(full,'utf8');
   const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-  vm.runInNewContext(compiled,{exports,URL,URLSearchParams,FormData,Date,Uint8Array,Buffer,TextDecoder,require(name){
+  vm.runInNewContext(compiled,{exports,AbortSignal,URL,URLSearchParams,FormData,Date,Uint8Array,Buffer,TextDecoder,require(name){
    if(name==='next/link' && name in overrides)return {useLinkStatus:()=>({pending:false}),...overrides[name]};
    if(name in overrides)return overrides[name];
    if(name==='server-only')return {};

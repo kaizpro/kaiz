@@ -1,0 +1,360 @@
+-- SQL Editor, read only. Run all statements with the intended project selected.
+-- Each digest covers every sorted item in a catalog group. A difference needs
+-- inspection, never automatic repair. No learner rows or function bodies returned.
+begin transaction read only;
+set local search_path = public, pg_catalog;
+
+with relations as (
+  select c.* from pg_class c
+  where c.relnamespace = 'public'::regnamespace and c.relkind in ('r','p','v','m','S')
+), funcs as (
+  select p.*, p.oid::regprocedure::text as signature from pg_proc p
+  where pronamespace='public'::regnamespace and prokind in ('f','p')
+    and not exists (select from pg_depend where classid='pg_proc'::regclass and objid=p.oid and deptype='e')
+), items(section, object_name, detail) as (
+  select 'relation', relname, jsonb_build_array(relkind,relrowsecurity,relforcerowsecurity,reloptions,
+    case when relkind in ('v','m') then pg_get_viewdef(oid) end)
+  from relations
+  union all
+  select 'column', c.relname, jsonb_build_array(a.attname,format_type(a.atttypid,a.atttypmod),
+    a.attnotnull,a.attidentity,a.attgenerated,pg_get_expr(d.adbin,d.adrelid))
+  from relations c join pg_attribute a on a.attrelid=c.oid
+    left join pg_attrdef d on d.adrelid=c.oid and d.adnum=a.attnum
+  where a.attnum>0 and not a.attisdropped
+  union all
+  select 'constraint', c.relname, jsonb_build_array(conname,convalidated,pg_get_constraintdef(k.oid))
+  from relations c join pg_constraint k on k.conrelid=c.oid
+  union all
+  select 'index', c.relname, jsonb_build_array(indisvalid,indisready,pg_get_indexdef(indexrelid))
+  from relations c join pg_index i on i.indrelid=c.oid
+  union all
+  select 'policy', schemaname||'.'||tablename, jsonb_build_array(policyname,permissive,roles,cmd,qual,with_check)
+  from pg_policies where schemaname='public' or (schemaname='storage' and tablename='objects' and policyname like 'avatars %')
+  union all
+  select 'trigger', tgrelid::regclass::text, jsonb_build_array(tgenabled,pg_get_triggerdef(oid))
+  from pg_trigger where not tgisinternal and (tgrelid in (select oid from relations)
+    or (tgrelid='auth.users'::regclass and tgname='on_auth_user_created'))
+  union all
+  select 'routine', signature, jsonb_build_array(pg_get_functiondef(oid),prosecdef,proconfig)
+  from funcs
+  union all
+  select 'routine access', signature, jsonb_build_array(r.role_name,has_function_privilege(r.role_name,p.oid,'EXECUTE'))
+  from funcs p cross join (values ('anon'),('authenticated'),('service_role')) r(role_name)
+  union all
+  select 'grants', c.relname, jsonb_build_array(coalesce(r.rolname,'PUBLIC'),g.privilege_type,g.is_grantable)
+  from relations c cross join lateral aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) g
+    left join pg_roles r on r.oid=g.grantee where g.grantee<>c.relowner
+  union all
+  select 'column grants', c.relname, jsonb_build_array(a.attname,coalesce(r.rolname,'PUBLIC'),g.privilege_type,g.is_grantable)
+  from relations c join pg_attribute a on a.attrelid=c.oid
+    cross join lateral aclexplode(a.attacl) g left join pg_roles r on r.oid=g.grantee
+  where a.attnum>0 and not a.attisdropped and g.grantee<>c.relowner
+  union all
+  select 'enum', t.typname, jsonb_build_array(e.enumlabel,e.enumsortorder)
+  from pg_type t join pg_enum e on e.enumtypid=t.oid where t.typnamespace='public'::regnamespace
+  union all
+  select 'extension', extname, to_jsonb(extname) from pg_extension where extname='pgcrypto'
+  union all
+  select 'bucket', id, jsonb_build_array(name,public,file_size_limit,allowed_mime_types) from storage.buckets where id='avatars'
+  union all
+  select 'registry', roadmap_id, jsonb_build_array(lesson_id,active) from public.learning_lesson_keys
+), actual as (
+  select section,object_name,md5(jsonb_agg(detail order by detail::text collate "C")::text) as digest
+  from items group by section,object_name
+)
+, expected(section,object_name,digest) as (values
+  ('bucket','avatars','594bfcce30de7f99ddbc529e30337a1d'),
+  ('column','achievements','fbc323d77255b6bcf503dfcf5dacaa82'),
+  ('column','activities','7fc7aa8947e60f43cc36bd5a9ad8ab4d'),
+  ('column','bookmarks','b2a1c8cd623ffa065c485e1ae5c70495'),
+  ('column','challenge_participants','1b60d170384f121ac5d706b54cf9b041'),
+  ('column','challenges','41e67ceb2a94901591e932073ad79f8a'),
+  ('column','comments','0c9e02ce1808618b2e6c2fb208a26eeb'),
+  ('column','competition_participants','29ff5d1a407e01a5bca675c508061d22'),
+  ('column','competition_result_sets','c46f7cb6eafc5c2f4e57e032ac11aa64'),
+  ('column','competition_results','9c2020ea680753951cb1d91a5cccbe2c'),
+  ('column','competitions','c08c40a888e3b6ad43ffddbe8f21ecb9'),
+  ('column','conversation_members','510be51c15d10dcfc6cc7ec834c96dc1'),
+  ('column','conversations','a2b17f41acf15e666385a3a2fa4d9e7a'),
+  ('column','external_accounts','f7d2d06c3756c2ff108161d8afae864c'),
+  ('column','follows','ed20c2fc2fd6af5e23cb58675bd84ad1'),
+  ('column','friendships','d5a62657e80041f7737a21039237a2bd'),
+  ('column','leaderboard_entries','5df949c496d835fb2fbf66fbcfe6c767'),
+  ('column','learning_lesson_keys','907e2bf88154665a985b749701f74358'),
+  ('column','learning_progress','89d6f2ab676365e3fa128b619ee43f2a'),
+  ('column','notifications','722394b83b44df29acea18ce74d63caf'),
+  ('column','own_problem_practice','91188344aca4f493b41a7afd44b9af9c'),
+  ('column','posts','2d5a837167eba4402aa9e21ee49a4156'),
+  ('column','problem_performances','6833da5c872fb0dd2c1ac76744e28a0e'),
+  ('column','problem_progress','4958be8b2d47d5833ce7ebe53d02deea'),
+  ('column','problem_statistic_snapshots','0856f0f0458202c6e5e3636d6ec3cffa'),
+  ('column','problems','104d28c283dbb967093b6a9d99e509d0'),
+  ('column','profiles','5e9a0c2372cca6158841cdbdae02b089'),
+  ('column','rating_history','e909d822b2ad956dc733f7c4f9d46e25'),
+  ('column','team_members','4f0f7a94444f54f56c436ddcff59bfe1'),
+  ('column','teams','f53df3066472d28349143f21eb3b245b'),
+  ('column','user_achievements','3e5c9ba65f71f4dc4a41b738f323b6d7'),
+  ('column','votes','e3327a390fa08fd1711d62d5a388ce4d'),
+  ('column grants','comments','f81ac8579b8c1d1ace28271d3afde796'),
+  ('column grants','competition_result_sets','a53e280ea87f9aad0336a94dad553942'),
+  ('column grants','competition_results','c5820008f31f1b918804b78415970189'),
+  ('column grants','external_accounts','d4604232c229195bf4722056ff2ef0fd'),
+  ('column grants','learning_progress','bca6c4af9c662a4c2a875d3b92152205'),
+  ('column grants','posts','d9657274a46896f1fcf709ca118ec434'),
+  ('column grants','problem_progress','b4aa9b62c53031b284478851e442f2fd'),
+  ('column grants','profiles','06fea7a037b6c1a32d41af5ae974fde3'),
+  ('column grants','votes','2b2b37e3fa3f66a55a1649f32712e63a'),
+  ('constraint','achievements','ae9d7932df84b65ccbdb018dc0a7e5dc'),
+  ('constraint','activities','d648be4a750ae810f6b2ac704d8dd55e'),
+  ('constraint','bookmarks','ffdaad6e3c14a469f2708477e0a7a419'),
+  ('constraint','challenge_participants','4d1f301b93a8a2b34aa5d32864cf16d1'),
+  ('constraint','challenges','46516caf43cee5060cf08520a637b343'),
+  ('constraint','comments','488d9abc088adf32201ba3978fbf2df4'),
+  ('constraint','competition_participants','a600ee5f54c2d11e32cabd0675fe8cc9'),
+  ('constraint','competition_result_sets','d6a139966de983142349663c9560a561'),
+  ('constraint','competition_results','1041750f0c631d17948316059111008d'),
+  ('constraint','competitions','4ebe588e98ca8c5a28d222efaf571f76'),
+  ('constraint','conversation_members','69be0b73548c29bd7821a0bf7c2ebc58'),
+  ('constraint','conversations','e2b98a5baa35bbcfe87aae2588251739'),
+  ('constraint','external_accounts','dabb320cf9d4bc258771dddc9c162ac0'),
+  ('constraint','follows','2a87c78c5fa6d57cfc3caacc8866c1d1'),
+  ('constraint','friendships','78569b7aeef95a98142c8eddd881c16b'),
+  ('constraint','leaderboard_entries','84d22432c43582c03c3d979096e3c600'),
+  ('constraint','learning_lesson_keys','71b615b59d5c8182415956c7a931dd41'),
+  ('constraint','learning_progress','fe73ce217ed332e02d14aea12fc94750'),
+  ('constraint','notifications','b9a77820c18013ab659ae981b4622332'),
+  ('constraint','posts','a5a6cface7c829c71b70aac3fe350d44'),
+  ('constraint','problem_performances','a3c117cfd8737c4967627c4fdc7660a7'),
+  ('constraint','problem_progress','997772c7dc32b6f602c18be73a904385'),
+  ('constraint','problem_statistic_snapshots','a74f35a2561b28c131083b53566c3e9c'),
+  ('constraint','problems','4e006462752abd01a32c72286d364c90'),
+  ('constraint','profiles','6d1fa39483925ba47d33de724e396752'),
+  ('constraint','rating_history','c2126cf19fc3548bb0390435b1073d1f'),
+  ('constraint','team_members','4fdb031f3170453d5d5fab6c8367375c'),
+  ('constraint','teams','395793c7884dcf1ecb547b50cab3f634'),
+  ('constraint','user_achievements','4a7fc4d0ed6d3924be0e10c0cd7e2d74'),
+  ('constraint','votes','22740acd97d16e365622e636e1c9ef21'),
+  ('enum','app_role','c03a0e103d1d26c50fe9e199aabacc68'),
+  ('enum','competition_format','19e3af05905704ecfce5219164f42709'),
+  ('enum','competition_status','a835f52f4845eb20576ea85b7eb9b204'),
+  ('enum','external_provider','3bcb762fc69e99029674ce60eb47526d'),
+  ('enum','friendship_status','a633921f95f91e4a8329911148312681'),
+  ('enum','member_role','deb24707f153b845c605a81041dd3298'),
+  ('enum','notification_type','e492e5481b0e9afe5789f9c9f74a61aa'),
+  ('enum','problem_difficulty_status','46fa17f9e9fb2b7954244aedd8a5c2ff'),
+  ('enum','problem_metric_direction','67e57500cf1423d9fa68d13bf241d5bb'),
+  ('enum','problem_performance_status','2203d3cb353d2b735dbc7d54d0b86f41'),
+  ('enum','problem_performance_type','5d66f2652ca0134a120304363aa963c5'),
+  ('extension','pgcrypto','aaeab90b5a69c95c5275c840d5cdc7ea'),
+  ('grants','achievements','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','activities','162155b3cb413e2e8a6de48d7e47f9a4'),
+  ('grants','bookmarks','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','challenge_participants','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','challenges','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','comments','63f066a5cf7b70e66bf8d4c1f3747273'),
+  ('grants','competition_participants','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','competition_result_sets','07cc19114e88b952a89451aec612e2dd'),
+  ('grants','competition_results','07cc19114e88b952a89451aec612e2dd'),
+  ('grants','competitions','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','conversation_members','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','conversations','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','external_accounts','039f00108279d8c3e360f6f463eafb71'),
+  ('grants','follows','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','friendships','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','leaderboard_entries','162155b3cb413e2e8a6de48d7e47f9a4'),
+  ('grants','learning_lesson_keys','63f066a5cf7b70e66bf8d4c1f3747273'),
+  ('grants','learning_progress','084373afee262d7a09893e30337077f7'),
+  ('grants','notifications','162155b3cb413e2e8a6de48d7e47f9a4'),
+  ('grants','own_problem_practice','084373afee262d7a09893e30337077f7'),
+  ('grants','posts','63f066a5cf7b70e66bf8d4c1f3747273'),
+  ('grants','problem_performances','d3a989d8a66e992a6caadad3cd913595'),
+  ('grants','problem_progress','b0b0e80cb6791bad740cb679e6b30124'),
+  ('grants','problem_statistic_snapshots','d3a989d8a66e992a6caadad3cd913595'),
+  ('grants','problems','d3a989d8a66e992a6caadad3cd913595'),
+  ('grants','profiles','aa0f8b06c0d7f433c932af8dea565783'),
+  ('grants','rating_history','162155b3cb413e2e8a6de48d7e47f9a4'),
+  ('grants','team_members','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','teams','d5b2f680f5b9b100a512f7faa73991b3'),
+  ('grants','user_achievements','162155b3cb413e2e8a6de48d7e47f9a4'),
+  ('grants','votes','b0b0e80cb6791bad740cb679e6b30124'),
+  ('index','achievements','fd76d397955d1ebd0e2d0e282fedaedf'),
+  ('index','activities','04ad52c7dacfe8edeca681124b306edd'),
+  ('index','bookmarks','021e9f5dc99e9dc42e39218881debee6'),
+  ('index','challenge_participants','6d37395912fcebda32f6d8778dfcd418'),
+  ('index','challenges','6885167f802ca268d4bbcb08922c59ab'),
+  ('index','comments','663e4a1534c103dc2e6df6424e7af8a4'),
+  ('index','competition_participants','dc07c023f2de362989f14540a7cfe909'),
+  ('index','competition_result_sets','cd3cdd4e715f63fd236bef9240f06991'),
+  ('index','competition_results','46e1d69dc170a904dfde2e81f0ec843a'),
+  ('index','competitions','916ff874d4e7e915e76fe692265f74a2'),
+  ('index','conversation_members','592be9f5132a9de3020bedb19eb6f4d2'),
+  ('index','conversations','abfbda898fbdd878d28f952815465249'),
+  ('index','external_accounts','f341647bce61ff9a165cb22a64e74ed8'),
+  ('index','follows','6560a1a7551d1ae48492cd96458c16a9'),
+  ('index','friendships','caae7a26c47b490498535d278fb6feb7'),
+  ('index','leaderboard_entries','79f590ffc4c249e83a8b3c92543b000a'),
+  ('index','learning_lesson_keys','9e91212c2c94c379ddaf38bd0cf00f59'),
+  ('index','learning_progress','3a302087cf9fcf4ebb1e10560627274c'),
+  ('index','notifications','b7f1f02ca49898bc306d11e490ab8a7a'),
+  ('index','posts','029a0a6ae4f924ab143601c41539a9a1'),
+  ('index','problem_performances','7d7724d281977d9658e4891fe277e57d'),
+  ('index','problem_progress','242bcae3329a4f12fa8898be73770429'),
+  ('index','problem_statistic_snapshots','8538cd3d4df3a00b10e0e2cc62ea120d'),
+  ('index','problems','86a7c446ad235757513c54b2d409384d'),
+  ('index','profiles','a0f27a128ab16ebe5e279d8f22c13bf0'),
+  ('index','rating_history','fcc33ddb19c0fadd290e5da6ae75ed1f'),
+  ('index','team_members','34987f3741630010183533230f379d6c'),
+  ('index','teams','dba86784f06fb44aebf1512ef87374f6'),
+  ('index','user_achievements','77966183bf7a4d0cfabc1cd60513a8b1'),
+  ('index','votes','8cbce4e4bb56d4b6de3858f6ed7c30e1'),
+  ('policy','public.achievements','0ae313efcdb8868148ee6775e12594f2'),
+  ('policy','public.activities','f2bd72c53639e355417e569caa4b458f'),
+  ('policy','public.bookmarks','9ce27ef565a993ec8cfbaa926b6fb854'),
+  ('policy','public.challenge_participants','e66ef1d0efde0bcbf7919375cdd1dea4'),
+  ('policy','public.challenges','44bb9c387e3fdb37480f30f8f5f464d7'),
+  ('policy','public.comments','97202ed4398a5295190e7e059fcd7079'),
+  ('policy','public.competition_participants','2e2131aac3de0008c41a760fd94c752e'),
+  ('policy','public.competition_result_sets','39023496b03de105fabe2b199078a672'),
+  ('policy','public.competition_results','c88a866c6a777dd61fc4352304d984ae'),
+  ('policy','public.competitions','facdd57c8bfc13a2ab2fac3686cdab07'),
+  ('policy','public.conversation_members','787d89fbf745a85704228c1ae8ddadd7'),
+  ('policy','public.conversations','3d21f7f12faf9a2e7c097ea133aac81b'),
+  ('policy','public.external_accounts','cab21fcd1f3ec4b70f03a482e91f1f17'),
+  ('policy','public.follows','1de08a98f34ed282a35b095d42c5f8f4'),
+  ('policy','public.friendships','91add65b98372d88ef811e15d779a6db'),
+  ('policy','public.leaderboard_entries','6c6111018ddaf92658c758acc3f43346'),
+  ('policy','public.learning_lesson_keys','ac6178c812102ff3ca95a5dbf3639ad5'),
+  ('policy','public.learning_progress','cf0e7d2660b542256bc967bf4b1999af'),
+  ('policy','public.notifications','93b110048509d73de13bc190623c03f8'),
+  ('policy','public.posts','6b17f4cf0070cc3e09efc95dd56a25f8'),
+  ('policy','public.problem_performances','8300ece26676a615aea9bac83c4f4340'),
+  ('policy','public.problem_progress','bb113eff317796b4519dcca12f846420'),
+  ('policy','public.problem_statistic_snapshots','3fb7ae6c6c45a4602352fcdf1c135e49'),
+  ('policy','public.problems','16d999990c377b4390e2fece0b439c05'),
+  ('policy','public.profiles','f4682301d0852b60cef5e401cacb08ca'),
+  ('policy','public.rating_history','68c0e7837b2a9bf2c63d17718c1ae926'),
+  ('policy','public.team_members','a0bfdc30b36c58d6c00aeb89e4ce9eb7'),
+  ('policy','public.teams','d0f3077a9915c5d226a158c7bce28b26'),
+  ('policy','public.user_achievements','f5e407e682b79d63ca819f12cbf0057b'),
+  ('policy','public.votes','717f227a485ca34361c5303719da1d92'),
+  ('policy','storage.objects','169c4100b6054af0eb21249f9a08a0b9'),
+  ('registry','advanced','e990d71d9c7327db9278d543d0946837'),
+  ('registry','beginner','dd979f6334f7c08300357be52ed3afd6'),
+  ('registry','foundation','5befae212e8fc95b736ed10de4f80145'),
+  ('registry','intermediate','c39a9c9748ef9d053f04e346d2e18406'),
+  ('registry','mathematics','4e871a7f38e2654e58d0c1d8c86b6aea'),
+  ('relation','achievements','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','activities','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','bookmarks','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','challenge_participants','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','challenges','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','comments','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','competition_participants','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','competition_result_sets','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','competition_results','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','competitions','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','conversation_members','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','conversations','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','external_accounts','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','follows','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','friendships','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','leaderboard_entries','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','learning_lesson_keys','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','learning_progress','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','notifications','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','own_problem_practice','1e0a4d46e5e9ef442d573ab5d8ad35c5'),
+  ('relation','posts','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','problem_performances','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','problem_progress','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','problem_statistic_snapshots','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','problems','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','profiles','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','rating_history','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','team_members','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','teams','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','user_achievements','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('relation','votes','d2e63fdbeba633af9a8f8fd25e1f936a'),
+  ('routine','delete_discussion_post(uuid)','4b7bdc637875da2dc9ccfabdb3e399b8'),
+  ('routine','delete_discussion_reply(uuid)','34e0e5c679d664e4acf75e42aa207a91'),
+  ('routine','get_competition_result_audits(uuid)','708614153933793bb5982bb5077a0092'),
+  ('routine','guard_learning_progress()','c1f5f193881ee6b7eea9e7dd3116bee6'),
+  ('routine','guard_problem_progress()','fc046abbd86c3bc1199adfed7b3e1efa'),
+  ('routine','handle_new_user()','0f7991981278f1335e506b2f744eb472'),
+  ('routine','is_admin()','456ab0395ac96b5f58eb764e4d1b8076'),
+  ('routine','is_conversation_member(uuid)','3c1656fb56abaa104b5e7a04658f4666'),
+  ('routine','mark_comment_edited()','9e78b251d3af8ade4a3253679354c635'),
+  ('routine','mark_post_edited()','90d7cbb74fbad13dcbb1cd3e2f8de2fb'),
+  ('routine','moderate_discussion_post(uuid,text)','ac4eaac84d1f3a567256ef6e1be835de'),
+  ('routine','moderate_discussion_reply(uuid,text)','b215a402a15279a4933b6c16f0b0f622'),
+  ('routine','practice_score_range(text,jsonb)','02507ded65a1e168744558dc88ec66ad'),
+  ('routine','protect_external_account_fields()','f8cf95d92ae90dcf7923e25249d2b5d0'),
+  ('routine','protect_practice_performance_fields()','9d1cdad4eba6a961bb21bbeef355368c'),
+  ('routine','refresh_discussion_post_score()','fd86a47970f84d733fff3b71eca77a84'),
+  ('routine','refresh_discussion_reply_count()','2bbc375c75c33e6177b1ef2ec9c7ba63'),
+  ('routine','set_competition_results_publication(uuid,uuid[],boolean)','153bef668fbddb73a60b7e98c45fb8bd'),
+  ('routine','set_learning_completion(text,text,boolean)','cce6f927787e4d899789867b835c746e'),
+  ('routine','set_problem_status(uuid,text)','438d961d297f40e3d3989d160923d43d'),
+  ('routine','set_updated_at()','2d6d66081c986e4260a864dde49c1c58'),
+  ('routine','validate_private_practice_score()','d37f10b95d07fe3cfb731d7fd7b09d73'),
+  ('routine','validate_problem_performance_result_link()','9b862a406bfcd39bbf0ab74c7838eaf2'),
+  ('routine access','delete_discussion_post(uuid)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','delete_discussion_reply(uuid)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','get_competition_result_audits(uuid)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','guard_learning_progress()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','guard_problem_progress()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','handle_new_user()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','is_admin()','344b0d0a2f313f3bd6dbe90305fca6f9'),
+  ('routine access','is_conversation_member(uuid)','344b0d0a2f313f3bd6dbe90305fca6f9'),
+  ('routine access','mark_comment_edited()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','mark_post_edited()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','moderate_discussion_post(uuid,text)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','moderate_discussion_reply(uuid,text)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','practice_score_range(text,jsonb)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','protect_external_account_fields()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','protect_practice_performance_fields()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','refresh_discussion_post_score()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','refresh_discussion_reply_count()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','set_competition_results_publication(uuid,uuid[],boolean)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','set_learning_completion(text,text,boolean)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','set_problem_status(uuid,text)','b2670ad62d52ba28be45f040e67181a3'),
+  ('routine access','set_updated_at()','344b0d0a2f313f3bd6dbe90305fca6f9'),
+  ('routine access','validate_private_practice_score()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('routine access','validate_problem_performance_result_link()','67fa50ecaae135e6a27ec9c388cf6797'),
+  ('trigger','achievements','68f8ff3a3d5f02507ea183b1dd497058'),
+  ('trigger','activities','cfb4b6a810c2b26d2bf733db23f2e0c9'),
+  ('trigger','auth.users','0c83c28eb4e48fc81e8c4dc0e5583e4f'),
+  ('trigger','bookmarks','d895ee54272f7000f6aa475fa465411c'),
+  ('trigger','challenge_participants','e73ae0ff31cf7e471b3e6c0caa1b8edf'),
+  ('trigger','challenges','3b6b587afbfd784fe001089041d21a90'),
+  ('trigger','comments','5b7e3f8fa20310bb929bcd42bac6c66c'),
+  ('trigger','competition_participants','c2ed8bdcfb4057dc6bac19849d9f7be4'),
+  ('trigger','competition_result_sets','ce6ec696ff18e24ae68e9636bfb66a63'),
+  ('trigger','competition_results','d018ac9e0866ac71f69f947fb7568069'),
+  ('trigger','competitions','b8df507da395cc5c1b76d5feff3a571c'),
+  ('trigger','conversation_members','25b495aa3b54aaa79c6afd0368fff64e'),
+  ('trigger','conversations','9acc0a8c33269ab49c0e1a71f9c6396d'),
+  ('trigger','external_accounts','c53f6d98514bc4870b113cc8e29dfda7'),
+  ('trigger','follows','f15601ca3176a08f3020db50864cb655'),
+  ('trigger','friendships','e6dd5be8729ed9e780dfa52e250ff949'),
+  ('trigger','leaderboard_entries','f52eb782cb8c62bc430986bcbe24d114'),
+  ('trigger','learning_progress','26080480e4319124d1552cf13c5d2fad'),
+  ('trigger','notifications','8ac3dba322e88b7c03434a41bb657171'),
+  ('trigger','posts','4fd76678db38d35cfd6e19bac70ed845'),
+  ('trigger','problem_performances','bf2625b998905ae6895aa2e2a4b27490'),
+  ('trigger','problem_progress','92bbf9dfb33097a791f6636cf3a16b2f'),
+  ('trigger','problem_statistic_snapshots','eec9ea56f98d242bc0cbb0f0b1b7205a'),
+  ('trigger','problems','c92672825abdb6e59ade16832be63dc1'),
+  ('trigger','profiles','6bb64afa2923804e33d42db30b4b8da7'),
+  ('trigger','rating_history','ceea6b1a4c1c42b956b6e543e892a4fd'),
+  ('trigger','team_members','f437b9a89a26468c0a98040b47567940'),
+  ('trigger','teams','f134c6e42a246761d890bb2b4c09b791'),
+  ('trigger','user_achievements','6b4ac35f398ce4136b9888b30bbae5d8'),
+  ('trigger','votes','d5b500534a2f42e96983557487908f40')
+)
+select section, object_name, case when a.digest is null then 'missing'
+  when e.digest is null then 'extra' else 'different' end as finding,
+  e.digest as expected, a.digest as observed
+from expected e full join actual a using(section,object_name)
+where a.digest is distinct from e.digest
+order by section,object_name;
+rollback;

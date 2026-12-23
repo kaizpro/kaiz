@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { ArrowRight, Search, Trophy } from "lucide-react";
+import { getCurrentUser } from "@/lib/auth";
+import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { listProblems } from "@/lib/data/problems";
 import { buildPracticeArchive, filterPracticeArchive, archiveAvailability, type ArchiveFilters } from "@/lib/learning/unified-archive";
 import { ArchiveList } from "@/components/learning/archive-list";
@@ -15,7 +17,10 @@ export default async function ProblemsPage({ searchParams }: { searchParams: Pro
   const query = await searchParams;
   // Fetch published tasks once; use the same view filters as external items.
   // No private attempts, fallback database rows or external imports are involved.
-  const items = buildPracticeArchive(await listProblems());
+  // Start account verification alongside the archive. The private read
+  // below shares the same request-scoped verification.
+  const [problems] = await Promise.all([listProblems(), hasSupabaseEnv() ? getCurrentUser() : null]);
+  const items = buildPracticeArchive(problems);
   const filters: ArchiveFilters = {
     q: one(query.q) || one(query.practice), difficulty: one(query.difficulty) || one(query.level),
     source: one(query.source), type: one(query.type), tag: one(query.tag) || one(query.topic),

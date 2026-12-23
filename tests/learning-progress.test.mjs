@@ -61,7 +61,7 @@ test('stored completions render checkmarks/module counts without completing exte
 });
 test('DAL derives authenticated ownership, does not cache and fails closed',async()=>{
  let calls=[],authenticated=false,fail=false,retryEnabled;
- const client={rpc:async(name,args)=>{calls.push({name,args});return {error:fail?{}:null};},from(){return {select(){return this;},eq(column,id){calls.push({column,id});return this;},retry(enabled){retryEnabled=enabled;return this;},then(resolve){resolve({data:[],error:fail?{}:null});}};}};
+ const client={rpc:(name,args)=>{calls.push({name,args});return {abortSignal:async()=>({error:fail?{}:null})};},from(){return {select(){return this;},eq(column,id){calls.push({column,id});return this;},retry(enabled){retryEnabled=enabled;return this;},then(resolve){resolve({data:[],error:fail?{}:null});}};}};
  const dal=loadTypescript({'@/lib/auth':{getCurrentUser:async()=>authenticated?{id:'owner'}:null,getVerifiedAuth:async()=>({user:authenticated?{id:'owner'}:null,error:null})},'@/lib/supabase/env':{hasSupabaseEnv:()=>true},'@/lib/supabase/server':{createClient:async()=>client}})('lib/data/learning-progress.ts');
  assert.ok((await dal.writeOwnCompletion('beginner','x',true)).error);assert.equal(calls.length,0);
  authenticated=true;assert.ok((await dal.writeOwnCompletion('beginner','x',true)).success);assert.equal('user_id' in calls[0].args,false);
@@ -107,4 +107,22 @@ test('dashboard practice reads only the authenticated owner and preserves unavai
  assert.ok(calls.some(c=>c[0]==='eq'&&c[1]==='attempt_type'&&c[2]==='practice'));
  assert.ok(calls.some(c=>c[0]==='limit'&&c[1]===20));
  fail=true;assert.match((await getOwnRecentPractice()).error,/No empty history is assumed/);
+});
+
+test("sidebar fetches only completed IDs for the verified owner and canonical scope", async () => {
+  const calls = [];
+  const query = { data: [{ lesson_id: "v2:python-basics" }], error: null };
+  for (const method of ["select", "eq", "in", "not", "retry"]) {
+    query[method] = (...args) => { calls.push([method,...args]); return query; };
+  }
+  const dal = loadTypescript({
+    "@/lib/auth": { getVerifiedAuth: async () => ({user:{id:"owner"}}) },
+    "@/lib/supabase/env": { hasSupabaseEnv: () => true },
+    "@/lib/supabase/server": { createClient: async () => ({from: () => query}) },
+  })("lib/data/learning-progress.ts");
+  const lessonIds = ["v2:python-basics","v2:python-loops"];
+  const state = await dal.getOwnLearningState({roadmapId:"foundation",lessonIds});
+  assert.equal(state.records, query.data);
+  assert.deepEqual(calls, [["select","lesson_id"], ["eq","user_id","owner"], ["eq","roadmap_id","foundation"],
+    ["in","lesson_id",lessonIds], ["not","completed_at","is",null], ["retry",false]]);
 });

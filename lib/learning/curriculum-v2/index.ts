@@ -10,13 +10,18 @@ import reviewed from "../../../content/learning/curriculum-v2/resources.json";
 
 export const resources = Object.fromEntries((reviewed as Resource[]).map(item => [item.id, item]));
 const drafts: readonly ModuleDraft[] = [...foundation, ...beginner, ...intermediate, ...advanced, ...mathematics];
+// Display positions follow the canonical roadmap, including Advanced across both tracks.
+const moduleCounts = new Map<string, number>();
 export const modules: Module[] = drafts.map(module => {
   const track = module.track ?? "core";
+  const storageRoadmap = track === "mathematics" ? track : module.stage;
+  const number = (moduleCounts.get(storageRoadmap) ?? 0) + 1;
+  moduleCounts.set(storageRoadmap, number);
   return {
-    id: module.id, title: module.title, stage: module.stage, track,
-    units: module.units.map(unit => ({
+    number, id: module.id, title: module.title, stage: module.stage, track,
+    units: module.units.map((unit, index) => ({
       ...unit, version: curriculumVersion, stage: module.stage, track, module: module.id,
-      storageRoadmap: track === "mathematics" ? track : module.stage,
+      storageRoadmap, number: `${number}.${index + 1}`,
       difficulty: unit.difficulty ?? module.stage, source: unit.source ?? [], required: unit.required ?? [], recommended: unit.recommended ?? [],
       topics: unit.topics ?? [], legacyEquivalents: [],
     })),
@@ -54,8 +59,12 @@ export function modulesFor(view: RoadmapView) {
   return modules.filter(module => module.stage === view && module.track !== "mathematics");
 }
 export function currentProgress(records: readonly LessonProgress[], view?: RoadmapView) {
-  const list = view ? modulesFor(view).flatMap(module => module.units) : units;
   const done = new Set(records.filter(record => record.completed_at && getUnitForRoute(record.roadmap_id, record.lesson_id)?.storageRoadmap === record.roadmap_id).map(record => record.lesson_id));
+  return progressForKeys(done, view);
+}
+
+export function progressForKeys(done: Set<string>, view?: RoadmapView) {
+  const list = view ? modulesFor(view).flatMap(module => module.units) : units;
   const completed = list.filter(unit => done.has(keyFor(unit.id)));
   const count = completed.length;
   const coreCount = completed.filter(unit => !unit.extended).length;

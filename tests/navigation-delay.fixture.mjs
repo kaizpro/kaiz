@@ -17,6 +17,7 @@ const endpoint = {
   "/auth/v1/user": "auth",
   "/auth/v1/token": "token",
   "/rest/v1/learning_progress": "progress",
+  "/rest/v1/rpc/set_learning_completion": "save",
 };
 let settings = {};
 let samples = [];
@@ -51,14 +52,17 @@ createServer(async (req, res) => {
     return;
   }
 
-  const name = endpoint[url.pathname];
+  // Only include static relation names, never query strings, identifiers or payloads.
+  const relation = url.pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
+  const name = endpoint[url.pathname] ?? (relation ? "db" : undefined);
   const plan = settings[name];
   const calls = samples;
+  const startedAt = Date.now();
   const begin = performance.now();
   const sample = (status, bytes) => {
     if (!name) return;
     calls.push({
-      endpoint: name, browser: Boolean(origin), status, bytes,
+      endpoint: name, relation, browser: Boolean(origin), status, bytes, started: startedAt,
       elapsedMs: Math.round(performance.now() - begin),
       scopedRoadmap: url.searchParams.has("roadmap_id"),
       scopedLesson: url.searchParams.has("lesson_id"),
@@ -75,6 +79,11 @@ createServer(async (req, res) => {
     let bytes = 0;
     response.on("data", (chunk) => { bytes += chunk.length; });
     response.on("end", () => sample(response.statusCode, bytes));
+    if (name === "save" && plan?.loseResponse) {
+      // Simulate a gateway timeout after the upstream RPC has committed.
+      response.on("end", () => res.writeHead(504, { "content-type": "application/json", ...cors }).end("{}"));
+      return;
+    }
     res.writeHead(response.statusCode, { ...response.headers, ...cors });
     response.pipe(res);
   });

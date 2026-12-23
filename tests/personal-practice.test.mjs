@@ -73,6 +73,8 @@ test('status action reauthenticates, validates and derives owner at RPC boundary
 
 test('archive keeps results and retry filters when personal progress is unavailable', async () => {
  const Page = loadTypescript({
+  '@/lib/auth': { getCurrentUser: async () => ({ id: 'owner' }) },
+  '@/lib/supabase/env': { hasSupabaseEnv: () => true },
   '@/lib/data/problems': { listProblems: async () => [] },
   '@/lib/data/problem-progress': { getOwnProblemProgress: async () => ({
    signedIn: true, items: [], attempted: null, solved: null, error: 'Saved task progress could not be loaded.',
@@ -84,4 +86,22 @@ test('archive keeps results and retry filters when personal progress is unavaila
  assert.match(html, /href="\/problems\?source=Kaggle&amp;status=solved"[^>]*>Retry/);
  assert.match(html, /<summary>Details<\/summary><p>Saved task progress could not be loaded/);
  assert.doesNotMatch(html, /name="status"|aria-label="Personal task totals"|data-status=/);
+});
+
+test("individual problem skips account totals and retains owner and task filters", async () => {
+  const calls = [];
+  const query = {
+    select(){return this;},
+    eq(...args){calls.push(args);return this;},
+    in(...args){calls.push(args);return {data:[],error:null};},
+  };
+  const dal = loadTypescript({
+    "@/lib/auth": {getCurrentUser: async () => ({id:"owner"})},
+    "@/lib/supabase/env": {hasSupabaseEnv: () => true},
+    "@/lib/supabase/server": {createClient: async () => ({from: () => query})},
+  })("lib/data/problem-progress.ts");
+  const result = await dal.getOwnProblemProgress(["task"], {totals:false});
+  assert.equal(result.error, null);
+  assert.equal(result.attempted, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [["user_id","owner"],["problem_id",["task"]]]);
 });

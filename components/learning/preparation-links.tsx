@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { getTopicBySlug } from "@/lib/learning/curriculum";
 import { preparationTopics } from "@/lib/learning/journeys";
 

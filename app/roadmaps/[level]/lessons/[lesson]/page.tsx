@@ -19,7 +19,7 @@ import classic from "@/components/learning/classic.module.css";
 import { beginnerPractice } from "@/lib/learning/beginner-practice";
 import { PracticeExercise } from "@/components/learning/practice-exercise";
 import { beginnerStep, beginnerNeighbors } from "@/lib/learning/beginner-learning";
-import { CurriculumLesson } from "@/components/learning/curriculum-v2";
+import { CurriculumLesson } from "@/components/learning/curriculum-lesson";
 import { getUnitForRoute, unitHref } from "@/lib/learning/curriculum-v2";
 import { LessonPracticeActions } from "@/components/learning/lesson-practice-actions";
 type LegacyLesson = NonNullable<ReturnType<typeof courseLessonFromSegment>>;
@@ -42,7 +42,7 @@ async function LegacyCompletion({ value, progress }: { value: LegacyLesson; prog
   return <><CompletionControl roadmap={path.level} lesson={lesson.id} number={lesson.number} completed={completed}/><p className="mt-2 text-xs text-muted-foreground">{completed ? "✓ Completed · 10 Learning XP saved for this lesson." : "Mark completed when ready · 10 Learning XP. Repeated completion earns no extra XP."}</p></>;
 }
 
-type Props = { params: Promise<{level:string;lesson:string}> };
+type Props = { searchParams?: Promise<{view?: string}>; params: Promise<{level:string;lesson:string}> };
 export async function generateMetadata({params}:Props):Promise<Metadata> {
   const {level,lesson}=await params;
   const unit=getUnitForRoute(level,lesson);
@@ -50,15 +50,15 @@ export async function generateMetadata({params}:Props):Promise<Metadata> {
   const value=courseLessonFromSegment(level,lesson);
   return {title:value?`${value.lesson.number} ${value.lesson.topic.title} · ${value.path.title}`:"Lesson not found",robots:{index:false,follow:true}};
 }
-export default async function CourseLessonPage({params}:Props) {
+export default async function CourseLessonPage({params,searchParams}:Props) {
   const {level,lesson:segment}=await params;
   const unit=getUnitForRoute(level,segment);
   if(unit) {
     if(level !== unit.storageRoadmap) redirect(unitHref(unit));
-    return <CurriculumLesson unit={unit}/>;
+    return <CurriculumLesson unit={unit} fullAdvanced={level === "advanced" && (await searchParams)?.view === "advanced"}/>;
   }
   const value=courseLessonFromSegment(level,segment);if(!value)notFound();
-  const progress = getOwnLearningState();
+  const progress = getOwnLearningState({ roadmapId: level });
   const {path,module,lesson}=value;const presentation=lessonPresentation(value);
   const beginnerContent = path.level === "beginner" || (path.level === "intermediate" && lesson.topic.id === "exploratory-analysis");
   const guided = beginnerContent ? beginnerStep(lesson.topic.id) : getLearningStep(lesson.topic.id);

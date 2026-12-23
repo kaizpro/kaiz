@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/learning/learning-link";
 import { ArrowUpRight, ChevronDown, Braces, Binary, ChartNoAxesCombined, BrainCircuit, Layers, ScanEye, Trophy, Variable, Grid2X2, Infinity, Dices, ChartLine, Network, TrendingDown, type LucideIcon } from "lucide-react";
 import { getPath, getTopics, topicHref, type CurriculumNode } from "@/lib/learning/curriculum";
 import { roadmapHref, type RoadmapState } from "@/lib/learning/navigation";

@@ -96,3 +96,17 @@ test('crawler inventory is public, canonical, finite and contains every real top
   assert.ok(robots().rules.disallow.includes('/learn?*'));
   assert.ok(!robots().rules.disallow.includes('/learn'));
 });
+
+test("session renewal avoids duplicate verification only on known read routes", () => {
+  const { refreshOnly } = load("proxy.ts");
+  for (const path of ["/", "/start", "/roadmaps/foundation", "/dashboard", "/strategist",
+    "/competitions/example", "/problems", "/problems/example", "/problems/sources/example",
+    "/discussions", "/discussions/00000000-0000-4000-8000-000000000000"]) {
+    for (const method of ["GET", "HEAD"]) assert.equal(refreshOnly(method, path), true);
+    for (const method of ["POST", "DELETE", "PUT", "PATCH"]) assert.equal(refreshOnly(method, path), false);
+  }
+  for (const path of ["/admin", "/settings", "/auth/callback", "/dashboard/settings",
+    "/discussions/new", "/discussions/example/edit", "/problems/example/edit", "/start-over"]) {
+    assert.equal(refreshOnly("GET", path), false);
+  }
+});
