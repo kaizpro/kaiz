@@ -46,3 +46,19 @@ export function accessNote(resource: string) {
     return access.replace(/^Free; /, "").replace(/^./, c => c.toUpperCase());
   }
 }
+
+// Evidence describes what learners show. Some publisher tasks also offer
+// standalone computations, while others require work on the publisher's site.
+const notebookOverrides = new Map<string, boolean>([
+  ["python-review", false], ["pandas-hard", false],
+  ["kaggle-python", true], ["pandas-course", true], ["ml-theory-40", true],
+  ["kaggle-first-model", true], ["kaggle-model-comparison", true],
+  ["kaggle-ml-pipelines", true], ["kaggle-ml-validation", true],
+  ["khan-limits", true], ["khan-derivatives-1", true], ["khan-derivatives-2", true],
+  ["khan-multi-derivatives", true], ["khan-multi-applications", true],
+  ["mit-single-l3", true], ["mit-multi-n3", true], ["mit-multi-p3", true],
+]);
+
+export function supportsNotebook(unit: Pick<Unit, "id" | "evidence">) {
+  return notebookOverrides.get(unit.id) ?? (unit.evidence === "notebook" || unit.evidence === "code");
+}

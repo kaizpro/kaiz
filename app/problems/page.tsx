@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { listProblems } from "@/lib/data/problems";
 import { buildPracticeArchive, filterPracticeArchive, archiveAvailability, type ArchiveFilters } from "@/lib/learning/unified-archive";
+import { ColabLauncher } from "@/components/learning/colab-launcher";
 import { ArchiveList } from "@/components/learning/archive-list";
 import { getOwnProblemProgress } from "@/lib/data/problem-progress";
 import { PageHero } from "@/components/product/page-hero";
@@ -44,6 +45,7 @@ export default async function ProblemsPage({ searchParams }: { searchParams: Pro
     <PageHero title="Problems" description="Find AI olympiad problems, original contests and curated practice sets." motif="practice" compact>
       <Link className={`${product.action} ${product.primary}`} href="/roadmaps">Explore Roadmaps <ArrowRight size={16} aria-hidden="true"/></Link>
       <Link className={product.action} href="/competitions"><Trophy size={16} aria-hidden="true"/> Contests</Link>
+      <ColabLauncher compact/>
     </PageHero>
     <form method="get" className={`${product.filters} ${practice.filters}`} aria-label="Archive filters">
       <label className={practice.search}>Search<span><Search size={16} aria-hidden="true"/><input name="q" aria-label="Search archive" defaultValue={filters.q} maxLength={100} placeholder="Title, source or topic" className={product.control}/></span></label>
