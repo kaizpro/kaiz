@@ -1,4 +1,5 @@
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
 import assert from "node:assert/strict";
 import { loadTypescript } from "./helpers/load-typescript.mjs";
 
@@ -101,4 +102,29 @@ test("uncertain completion and undo reconcile one exact owner row and never repl
   assert.ok((await save(true)).needsRefresh);
   assert.equal(reads,4);
   assert.equal(writes,5);
+});
+
+test("notebook practice follows the assignment, including open alternatives", () => {
+  const { supportsNotebook } = load("lib/learning/curriculum-v2/presentation.ts");
+  assert.equal(units.filter(supportsNotebook).length, 70);
+  for (const id of ["python-basics", "practice-search", "numpy-arrays", "pandas-course", "ml-theory-40",
+    "kaggle-ml-validation", "micrograd-network", "pytorch-training", "dls-cnn", "dls-transformer",
+    "khan-multi-derivatives", "mit-multi-p3", "probability-statistics"]) {
+    assert.equal(supportsNotebook(getUnit(id)), true, id);
+  }
+  for (const id of ["python-review", "pandas-hard", "ml-theory-full", "forecast-completion",
+    "school-algebra", "khan-derivatives-context", "mit-single-e3"]) {
+    assert.equal(supportsNotebook(getUnit(id)), false, id);
+  }
+});
+
+test("Colab is an external link without completion controls or embedded content", () => {
+  const { ColabLauncher } = load("components/learning/colab-launcher.tsx");
+  for (const compact of [false, true]) {
+    const html = renderToStaticMarkup(ColabLauncher({ compact }));
+    assert.match(html, /<a [^>]*href="https:\/\/colab\.new"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+    assert.match(html, /Create notebook/);
+    assert.equal(html.includes("Practice in Google Colab — no local setup required."), !compact);
+    assert.doesNotMatch(html, /<(button|form|script|iframe|link)\b/);
+  }
 });

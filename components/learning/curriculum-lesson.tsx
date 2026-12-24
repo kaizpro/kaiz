@@ -3,13 +3,14 @@ import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, ClipboardCh
 import { getTopicBySlug, topicHref } from "@/lib/learning/curriculum";
 import { getRoadmap, getUnit, keyFor, resources, roadmapHref, unitHref } from "@/lib/learning/curriculum-v2";
 import type { AssignedResource, RoadmapView, Unit } from "@/lib/learning/curriculum-v2/model";
-import { accessNote, duration, sequence, sequenceHref, studyPlan } from "@/lib/learning/curriculum-v2/presentation";
+import { accessNote, duration, sequence, sequenceHref, studyPlan, supportsNotebook } from "@/lib/learning/curriculum-v2/presentation";
 import { ProductIllustration } from "@/components/product/page-hero";
 import Link from "./learning-link";
 import { LessonGroups, ModuleMeter } from "./lesson-groups";
 import { LessonMenu } from "./lesson-menu";
 import { AdditionalMaterials, StudyList } from "./study-list";
 import { readRoadmapProgress, SourceAttribution, type RoadmapProgress } from "./curriculum-v2";
+import { ColabLauncher } from "./colab-launcher";
 import { CompletionControl } from "./completion-control";
 import { ProgressUnavailable } from "./progress-unavailable";
 import { ProgressPending } from "./progress-pending";
@@ -59,6 +60,7 @@ function LessonWork({ unit }: { unit: Unit }) {
     <section className={s.section}>
       <h2><CodeXml aria-hidden="true"/>Practice</h2>
       <div className={s.task}><Target aria-hidden="true"/><p>{unit.practice}</p></div>
+      {supportsNotebook(unit) && <ColabLauncher/>}
       <div className={s.check}><ClipboardCheck size={21} aria-hidden="true"/><p><strong>Self-check</strong> · {unit.completion}</p></div>
     </section>
     <AdditionalMaterials count={additional.length}><Materials links={additional}/></AdditionalMaterials>
