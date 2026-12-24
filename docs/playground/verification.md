@@ -1,4 +1,6 @@
-# Verification record
+# Imported verification record (original bundle)
+
+These are historical measurements. See the [local security gate](gate.md) for the revised interface and current limitations.
 
 ## Reproduce locally
 
@@ -6,6 +8,7 @@ Node 24.22.3, npm 11, Chromium 156, Playwright 1.66.1, Linux, two CPU quota, 8 G
 
 ```sh
 npm ci
+export NEXT_PUBLIC_KAIZ_PLAYGROUND_LOCAL_TEST=1
 export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=local-only NEXT_PUBLIC_SUPABASE_ANON_KEY=local-only
 export KAIZ_LEARNING_URL=http://127.0.0.1:3108
