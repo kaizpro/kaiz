@@ -18,6 +18,47 @@ import { checks, type Pilot } from "./pilots";
 import { execute, type Result } from "./runtime";
 import s from "./practice.module.css";
 
+function Value({ text }: { text: string }) {
+  if (text.length <= 120 && text.split("\n").length <= 4) return <pre>{text}</pre>;
+  return <details><summary>Show full value</summary><pre>{text}</pre></details>;
+}
+
+function Feedback({ result, pilot }: { result: Result; pilot: Pilot }) {
+  const { rows, error, output } = result;
+  const passed = rows?.filter(row => row.passed).length ?? 0;
+  return <>
+    {rows && <div className={s.results}>
+      <div className={s.score}>
+        <strong>{passed}/{rows.length} passed</strong>
+        <progress aria-label="Public tests passed" value={passed} max={rows.length}/>
+      </div>
+      {rows.map((row, index) => {
+        const [input, expected] = pilot.cases[index];
+        return <div key={input} className={s.test}>
+          <div className={s.testTitle}>
+            <b className={row.passed ? s.pass : s.failed}>{row.passed ? "✓ Passed" : "× Failed"}</b>
+            <span>Test {index + 1}</span>
+          </div>
+          {!row.passed && <dl>
+            <dt>Input</dt><dd><Value text={input}/></dd>
+            <dt>Expected</dt><dd><Value text={expected}/></dd>
+            <dt>Actual</dt><dd><Value text={row.actual || "(empty string)"}/></dd>
+          </dl>}
+        </div>;
+      })}
+      <p>{passed === rows.length ? pilot.next : <><b>Hint</b> · {pilot.hint}</>}</p>
+    </div>}
+    {error && <div className={s.failed}>
+      <strong>{error.includes("Error:") ? "Python error" : "Execution stopped"}</strong>
+      <Value text={error}/>
+    </div>}
+    {(output || (!rows && !error)) && <div>
+      <strong><Terminal size={16} aria-hidden="true"/> Program output</strong>
+      <Value text={output.trimEnd() || "Finished. Use print() to display a value."}/>
+    </div>}
+  </>;
+}
+
 export default function Editor({ pilot, id }: { pilot: Pilot; id: string }) {
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<EditorView | null>(null);
@@ -29,7 +70,8 @@ export default function Editor({ pilot, id }: { pilot: Pilot; id: string }) {
     const key = "kaiz:practice:v1:" + id;
     let doc = pilot.starter;
     try {
-      doc = localStorage.getItem(key) ?? doc;
+      const draft = sessionStorage.getItem(key);
+      if (draft && draft.length <= 32000) doc = draft;
     } catch {
       queueMicrotask(() => setSaved(false));
     }
@@ -58,7 +100,7 @@ export default function Editor({ pilot, id }: { pilot: Pilot; id: string }) {
           cancel();
           setResult(undefined);
           try {
-            localStorage.setItem(key, update.state.doc.toString());
+            sessionStorage.setItem(key, update.state.doc.toString());
             setSaved(true);
           } catch {
             setSaved(false);
@@ -99,20 +141,18 @@ export default function Editor({ pilot, id }: { pilot: Pilot; id: string }) {
     const response = await execute(
       doc.toString(),
       test ? checks(pilot) : "",
+      test ? pilot.cases.length : 0,
       !!pilot.numpy,
       controller.signal,
       setStatus,
-    );
+    ).catch(() => ({ output: "", error: "Python is unavailable in this browser. Try Colab below." }));
     active.current = null;
     setStatus("");
     if (view.state.doc === doc) setResult(response);
   }
   return (
     <>
-      <p>
-        Use <b>Run</b> to see what prints, then <b>Check</b> to test your
-        function. First run loads up to {pilot.numpy ? 16 : 13} MB.
-      </p>
+      <small>Run prints your output. Check also tests your function.</small>
       <details>
         <summary>Public tests ({pilot.cases.length})</summary>
         {pilot.cases.map(([input, expected]) => (
@@ -133,43 +173,29 @@ export default function Editor({ pilot, id }: { pilot: Pilot; id: string }) {
         </div>
         <div ref={host} className={s.editor} />
         <div className={s.actions}>
-          {status ? (
-            <button onClick={() => active.current?.abort()}>
-              <Square size={15} />
-              Stop
-            </button>
-          ) : (
-            <>
-              <button onClick={() => run(false)}>
-                <Play size={16} />
-                Run
-              </button>
-              <button className={s.primary} onClick={() => run(true)}>
-                <ListChecks size={18} />
-                Check
-              </button>
-            </>
-          )}
+          <button disabled={!!status} onClick={() => run(false)}>
+            <Play size={16} /> Run
+          </button>
+          <button disabled={!!status} className={s.primary} onClick={() => run(true)}>
+            <ListChecks size={18} /> Check
+          </button>
+          {status && <button className={s.failed} onClick={() => active.current?.abort()}>
+            <Square size={15} /> Stop
+          </button>}
         </div>
-        <div className={s.output}>
-          <strong>
-            <Terminal size={17} /> Output
-          </strong>
-          <pre role="status" className={result?.failed ? s.failed : ""}>
-            {status ||
-              (result
-                ? result.output.trimEnd() ||
-                  "Finished. Use print() to display a value."
-                : "Run your code to see output here.")}
-          </pre>
+        <div className={s.output} role="status" aria-atomic="true">
+          {status ? <strong><span className={s.busy}/>{status}</strong>
+            : result ? <Feedback result={result} pilot={pilot}/>
+            : <small>Results will appear here.</small>}
         </div>
       </div>
-      <small>
-        {saved
-          ? "Draft saved on this device. Reset before leaving a shared computer."
-          : "Storage unavailable. Copy your code before leaving."}{" "}
-        32,000 character limit.
-      </small>
+      <small>{saved ? "Draft saved in this tab. Close it on shared devices." : "Storage unavailable. Copy your code before leaving."}</small>
+      <details>
+        <summary>How practice works</summary>
+        First run downloads up to {pilot.numpy ? 16 : 13} MB. Each run starts fresh.
+        Code is limited to 32,000 characters, output to 8,000 and execution to 5 seconds.
+        Large allocations can freeze the tab. Avoid personal data.
+      </details>
     </>
   );
 }

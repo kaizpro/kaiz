@@ -3,7 +3,9 @@
 const broker = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; base-uri 'none'; form-action 'none'">
 <script>
 addEventListener('message', event => {
-  if (event.source !== parent || !event.ports[0]) return;
+  if (event.source !== parent || event.ports.length !== 1 ||
+      typeof event.data?.runner !== 'string' || typeof event.data.code !== 'string' ||
+      typeof event.data.tests !== 'string' || !event.data.files) return;
   const port = event.ports[0];
   const {files, runner, code, tests} = event.data;
   const url = URL.createObjectURL(new Blob([files['pyodide.asm.js'],'\\n',files['pyodide.js'],'\\n',runner], {type:'text/javascript'}));
@@ -12,12 +14,15 @@ addEventListener('message', event => {
   port.onmessage = stop;
   addEventListener('pagehide',stop);
   worker.onerror = () => {stop(); port.postMessage({error:true})};
+  let ready = false;
   worker.onmessage = ({data}) => {
-    if(data === 'ready') port.postMessage('ready');
+    if(data === 'ready' && !ready) { ready = true; port.postMessage('ready'); }
     else {
       stop();
-      if(typeof data?.output === 'string' && data.output.length <= 8500)
-        port.postMessage({output:data.output, failed:data.failed === true});
+      if(ready && typeof data?.output === 'string' && data.output.length <= 8500 &&
+         typeof data.error === 'string' && data.error.length <= 2000 &&
+         typeof data.report === 'string' && data.report.length <= 16000)
+        port.postMessage({output:data.output, error:data.error, report:data.report});
       else port.postMessage({error:true});
     }
   };
@@ -61,26 +66,59 @@ onmessage = async ({data:{files,code,tests}}) => {
     postMessage('ready');
     try {
       py.runPython(code,{filename:'practice.py'});
-      if(tests) py.runPython(tests,{filename:'checks.py'});
-      postMessage({output:output+(clipped?'… Output limited to 8,000 characters.':'' )});
+      const report = tests ? py.runPython(tests,{filename:'checks.py'}) : '';
+      postMessage({report,error:'',output:output+(clipped?'… Output limited to 8,000 characters.':'' )});
     } catch(error) {
       const lines = String(error).split('\\n');
       const first = lines.findIndex(line => line.includes('File "practice.py"') || line.includes('File "checks.py"'));
       const message = lines.slice(first < 0 ? -3 : first).join('\\n').trim();
-      postMessage({failed:true,output:output.slice(0,6000)+'\\n'+message.slice(-2000)});
+      postMessage({output,report:'',error:message.slice(-2000) || 'Python stopped unexpectedly.'});
     }
   } catch {postMessage(null)}
 };
 `;
 
-export type Result = { output: string; failed?: boolean };
+export type TestRow = { passed: boolean; actual: string };
+export type Result = { output: string; error?: string; rows?: TestRow[] };
+
+// Only accept the exact number of bounded public results for this exercise.
+// Test labels and expected values always come from the lesson.
+export function readResult(data: unknown, count: number): Result | null {
+  if (!data || typeof data !== "object") return null;
+  const { output, error, report } = data as Record<string, unknown>;
+  if (typeof output !== "string" || output.length > 8500 ||
+      typeof error !== "string" || error.length > 2000 ||
+      typeof report !== "string" || report.length > 16000) return null;
+  if (error || !count) return report ? null : { output, error };
+  try {
+    const rows = JSON.parse(report);
+    if (!Array.isArray(rows) || rows.length !== count ||
+        !rows.every(row => typeof row?.passed === "boolean" &&
+          typeof row.actual === "string" && row.actual.length <= 500)) return null;
+    return { output, rows: rows.map(({ passed, actual }) => ({ passed, actual })) };
+  } catch {
+    return null;
+  }
+}
+
 export function execute(
   code: string,
   tests: string,
+  count: number,
   numpy: boolean,
   signal: AbortSignal,
   status: (text: string) => void,
 ): Promise<Result> {
+  if (
+    process.env.NEXT_PUBLIC_KAIZ_PLAYGROUND_LOCAL_TEST !== "1" ||
+    location.hostname !== "127.0.0.1" ||
+    typeof Worker !== "function" ||
+    typeof MessageChannel !== "function" ||
+    typeof WebAssembly !== "object" ||
+    !("sandbox" in HTMLIFrameElement.prototype)
+  ) {
+    return Promise.resolve({ output: "", error: "Python execution is unavailable here. Use the notebook below." });
+  }
   return new Promise((resolve) => {
     const controller = new AbortController();
     const frame = document.createElement("iframe");
@@ -89,7 +127,7 @@ export function execute(
     frame.referrerPolicy = "no-referrer";
     frame.title = "Isolated Python runtime";
     const { port1, port2 } = new MessageChannel();
-    const stop = () => finish({ failed: true, output: "Execution stopped." });
+    const stop = () => finish({ output: "", error: "Execution stopped." });
     function finish(result: Result) {
       if (controller.signal.aborted) return;
       clearTimeout(timer);
@@ -102,8 +140,8 @@ export function execute(
     }
     const failure = () =>
       finish({
-        failed: true,
-        output: "Python could not start. Check your connection and run again.",
+        output: "",
+        error: "Python could not start. Check your connection and run again.",
       });
     let timer = setTimeout(failure, 90000);
     signal.addEventListener("abort", stop, { once: true });
@@ -116,13 +154,16 @@ export function execute(
         timer = setTimeout(
           () =>
             finish({
-              failed: true,
-              output: "Stopped after 5 seconds. Check that your loops finish.",
+              output: "",
+              error: "Stopped after 5 seconds. Check that your loops finish.",
             }),
           5000,
         );
-      } else if (typeof data?.output === "string") finish(data);
-      else failure();
+      } else {
+        const result = running && readResult(data, count);
+        if (result) finish(result);
+        else failure();
+      }
     };
     const names = [
       "pyodide.js",
@@ -132,6 +173,7 @@ export function execute(
       "pyodide-lock.json",
     ];
     if (numpy) names.push("numpy-2.2.5-cp313-cp313-pyodide_2025_0_wasm32.whl");
+    let loaded = 0;
     Promise.all(
       names.map(async (name) => {
         const response = await fetch("/python/0.28.3/" + name, {
@@ -141,7 +183,9 @@ export function execute(
           redirect: "error",
         });
         if (!response.ok) throw Error();
-        return [name, await response.arrayBuffer()] as const;
+        const bytes = await response.arrayBuffer();
+        if (!controller.signal.aborted) status("Loading Python · " + ++loaded + " of " + names.length + " files");
+        return [name, bytes] as const;
       }),
     )
       .then((entries) => {

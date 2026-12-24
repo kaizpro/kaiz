@@ -111,17 +111,14 @@ print(center(np.array([[1, 8], [4, 8]])))`,
 
 export function checks(p: Pilot) {
   return `
-print("Public checks")
-passed = 0
+import json
+results = []
 for source, expected in [${p.cases.map(([x, y]) => "(" + x + "," + y + ")").join(",")}]:
     x = ${p.numpy ? "np.array(source)" : "source"}
     ${p.numpy ? "before = x.copy()" : ""}
-    label = repr(source)
     got = ${p.fn}(x)
     ok = ${p.compare}
-    passed += int(ok)
-    print(("✓ " if ok else "× ") + label + " → " + str(got)[:150] + ("" if ok else " · expected " + str(expected)))
-print(f"{passed}/${p.cases.length} passed")
-print("${p.next}" if passed == ${p.cases.length} else "${p.hint}")
+    results.append({"passed": bool(ok), "actual": str(got)[:500]})
+json.dumps(results)
 `;
 }

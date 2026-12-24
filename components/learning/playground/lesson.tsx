@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Braces, ChevronRight, MonitorPlay } from "lucide-react";
 import type { Pilot } from "./pilots";
 import s from "./practice.module.css";
@@ -10,16 +10,10 @@ const Editor = dynamic(() => import("./editor"), {
   loading: () => <p role="status">Opening editor…</p>,
 });
 
-export function PilotLesson({ pilot, id }: { pilot: Pilot; id: string }) {
-  const [open, setOpen] = useState(false);
+export function PilotStudy({ pilot }: { pilot: Pilot }) {
   const [video, setVideo] = useState(false);
   return (
-    <section className={s.lesson} aria-label="Guided practice">
-      <div className={s.label}>
-        <Braces size={17} /> Guided practice <span>·</span>{" "}
-        {pilot.numpy ? "NumPy" : "Python"}
-      </div>
-      <h2>{pilot.title}</h2>
+    <div className={s.study}>
       <p>{pilot.theory}</p>
       <div className={s.example}>
         <strong>Worked example</strong>
@@ -43,9 +37,26 @@ export function PilotLesson({ pilot, id }: { pilot: Pilot; id: string }) {
           )}
         </>
       )}
-      <h3>Try it yourself</h3>
+    </div>
+  );
+}
+
+export function PilotLesson({ pilot, id }: { pilot: Pilot; id: string }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener("kaiz:signout", close);
+    return () => window.removeEventListener("kaiz:signout", close);
+  }, [open]);
+  return (
+    <section className={s.lesson} aria-label="Interactive practice">
+      <h2 className={s.label}><Braces size={22} aria-hidden="true"/> Interactive practice</h2>
+      <h3>{pilot.title}</h3>
       <p>{pilot.task}</p>
-      {!open ? (
+      {process.env.NEXT_PUBLIC_KAIZ_PLAYGROUND_LOCAL_TEST !== "1" ? (
+        <p>Python execution is unavailable here. Use Create notebook below to try the exercise.</p>
+      ) : !open ? (
         <button className={s.primary} onClick={() => setOpen(true)}>
           Open Python playground <ChevronRight size={17} />
         </button>
@@ -53,8 +64,7 @@ export function PilotLesson({ pilot, id }: { pilot: Pilot; id: string }) {
         <Editor pilot={pilot} id={id} />
       )}
       <small>
-        Optional self-assessment · No XP. Finish the full practice assignment
-        below before marking this lesson complete.
+        Self-assessment only · No XP. Complete the independent practice below.
       </small>
     </section>
   );

@@ -49,7 +49,7 @@ for (const path of [
         const metrics = await page.evaluate(
           () =>
             new Promise((resolve) => {
-              const out = document.querySelector('pre[role="status"]');
+              const out = document.querySelector('section[aria-label="Interactive practice"] [role="status"]');
               performance.clearResourceTimings();
               const start = performance.now();
               let ready;

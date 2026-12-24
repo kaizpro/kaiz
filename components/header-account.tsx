@@ -9,6 +9,16 @@ import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { readHeaderAccount, type HeaderAccount } from "@/lib/auth/header-account";
 
+function clearPractice() {
+  if (process.env.NEXT_PUBLIC_KAIZ_PLAYGROUND_LOCAL_TEST !== "1") return;
+  window.dispatchEvent(new Event("kaiz:signout"));
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith("kaiz:practice:v1:")) sessionStorage.removeItem(key);
+    }
+  } catch { /* Storage is disabled. */ }
+}
+
 const AccountContext = createContext<HeaderAccount>({ status: "pending" });
 const canChangeProfile = (path: string) => path === "/onboarding" || path === "/settings/profile";
 
@@ -63,6 +73,7 @@ export function HeaderAccountProvider({ children }: { children: ReactNode }) {
     }
     const { data: { subscription } } = client.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
+        clearPractice();
         revision++;
         clearTimeout(scheduled);
         member.current = null;
@@ -88,7 +99,7 @@ export function HeaderAccountControls() {
   if (account.status === "member") return <>
     <Link href="/dashboard" prefetch={false} className="min-h-9 px-2 py-2 text-xs font-semibold text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">My learning</Link>
     <Button asChild size="sm" variant="outline"><Link prefetch={false} href={account.username ? `/u/${encodeURIComponent(account.username)}` : "/onboarding"}>{account.username ? "Profile" : "Finish profile"}</Link></Button>
-    <form action={logout}><Button size="sm" variant="ghost">Sign out</Button></form>
+    <form action={logout} onSubmit={clearPractice}><Button size="sm" variant="ghost">Sign out</Button></form>
   </>;
   // Neutral, useful without JS and during network failures. Never render one
   // visitor's account into the shared HTML, including for signed-in requests.

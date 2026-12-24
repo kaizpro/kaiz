@@ -68,7 +68,7 @@ try {
     const button = (name) => page.getByRole("button", { name, exact: true });
     const open = () => button("Open Python playground").press("Enter");
     const editor = page.getByRole("textbox", { name: "Python code" });
-    const output = page.locator("pre[role=status]");
+    const output = page.locator('section[aria-label="Interactive practice"] [role=status]');
     async function type(code) {
       await editor.press("Control+a");
       await page.keyboard.insertText(code);
@@ -76,7 +76,7 @@ try {
     async function run(name = "Run") {
       const start = Date.now();
       await button(name).click();
-      await button("Run").waitFor({ timeout: 95000 });
+      await button("Stop").waitFor({ state: "hidden", timeout: 95000 });
       const text = await output.innerText();
       console.log(id, Date.now() - start, text.slice(-150));
       return text;
@@ -148,7 +148,12 @@ try {
       await type("if :");
       assert.match(await run(), /SyntaxError/);
       await type("print('a'*12000)");
-      assert.match(await run(), /Output limited/);
+      assert.match(await run(), /Show full value/);
+      await output.getByText("Show full value").click();
+      assert.match(await output.innerText(), /Output limited/);
+      await type("print('<b>plain text</b>')");
+      assert.match(await run(), /<b>plain text<\/b>/);
+      assert.equal(await output.locator("b").count(), 0);
       await type(`import js
 print(js.origin)
 print(hasattr(js, 'document'), hasattr(js, 'localStorage'), hasattr(js,'parent'))

@@ -1,11 +1,15 @@
+.study,
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .8rem;
+  line-height: 1.56;
+}
+.study { margin-bottom: 1rem; }
 .lesson {
   border-top: 1px solid var(--border);
   margin-top: 1rem;
   padding: 1.3rem 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.8rem;
-  line-height: 1.56;
 }
 .lesson h2 {
   font-size: 1.45rem;
@@ -17,7 +21,7 @@
   font-size: 1.15rem;
   font-weight: 680;
   letter-spacing: -0.025em;
-  margin-top: 0.45rem;
+  margin-top: 0;
 }
 .lesson small,
 .lesson details {
@@ -30,6 +34,7 @@
   font-weight: 550;
 }
 .label,
+.study button,
 .lesson button,
 .output strong,
 .bar,
@@ -39,9 +44,7 @@
   gap: 0.5rem;
 }
 .label {
-  font-size: 0.85rem;
-  font-weight: 650;
-  color: var(--primary);
+  color: var(--foreground);
 }
 .example,
 .shell {
@@ -63,6 +66,7 @@
 .example strong {
   color: var(--primary);
 }
+.study pre,
 .lesson pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -71,6 +75,7 @@
     monospace;
   margin-top: 0.55rem;
 }
+.study button,
 .lesson button {
   cursor: pointer;
   border: 1px solid var(--border);
@@ -81,7 +86,8 @@
   font-size: 0.92rem;
   justify-self: start;
 }
-.lesson button:hover {
+.study button:hover,
+.lesson button:enabled:hover {
   filter: brightness(0.92);
   border-color: var(--primary);
 }
@@ -90,7 +96,7 @@
   color: var(--primary-foreground);
   border-color: transparent;
 }
-.lesson .video,
+.study .video,
 .bar button {
   color: var(--primary);
   border-color: transparent;
@@ -147,7 +153,36 @@
   .output {
     padding: 0.8rem;
   }
-  .lesson pre {
+  .study pre,
+.lesson pre {
     font-size: 0.82rem;
   }
+}
+
+.label svg { color: var(--primary); }
+.lesson button:disabled { opacity: .5; cursor: default; }
+.actions { flex-wrap: wrap; }
+.output { display: grid; gap: .8rem; grid-template-columns: minmax(0,1fr); }
+.output pre { max-height: 13rem; overflow: auto; margin: .25rem 0 0; line-height: 1.45; }
+.score, .testTitle { display: flex; align-items: center; gap: .75rem; }
+.score { margin-bottom: .55rem; }
+.score progress { width: 6rem; height: .5rem; accent-color: var(--primary); }
+.test { padding-block: .4rem; border-top: 1px solid var(--border); font-size: .84rem; }
+.testTitle { justify-content: space-between; color: var(--muted-foreground); }
+.test dl { display: grid; grid-template-columns: auto minmax(0,1fr); column-gap: .9rem; margin-top: .25rem; }
+.test dt { color: var(--muted-foreground); }
+.test pre { margin: 0; font-size: .84rem; }
+.pass { color: #137451; }
+:global(.dark) .pass { color: #6ee7b7; }
+.results p { font-size: .88rem; padding-top: .55rem; border-top: 1px solid var(--border); }
+.busy { width: .85rem; height: .85rem; border: 2px solid var(--primary); border-right-color: transparent; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .busy { animation: spin 1s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+  .actions { padding: .5rem; gap: .35rem; }
+  .actions button { padding-inline: .55rem; min-height: 44px; gap: .3rem; }
+  .editor :global(.cm-gutters) { padding-inline: .1rem; }
+  .editor :global(.cm-content) { padding-inline: .25rem; }
 }
