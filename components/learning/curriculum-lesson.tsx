@@ -14,6 +14,8 @@ import { ColabLauncher } from "./colab-launcher";
 import { CompletionControl } from "./completion-control";
 import { ProgressUnavailable } from "./progress-unavailable";
 import { ProgressPending } from "./progress-pending";
+import { PilotLesson, PilotStudy } from "./playground/lesson";
+import { pilots } from "./playground/pilots";
 import s from "./study.module.css";
 
 function Materials({ links }: { links: AssignedResource[] }) {
@@ -35,6 +37,7 @@ function Preparation({ ids, title }: { ids: readonly string[]; title: string }) 
 }
 
 function LessonWork({ unit }: { unit: Unit }) {
+  const pilot = pilots[unit.id];
   const { study, open, additional } = studyPlan(unit.resources);
   const outcomes = unit.outcomes.filter(text =>
     ![unit.description, unit.practice, unit.completion].some(copy => copy.toLowerCase().includes(text.toLowerCase())));
@@ -50,15 +53,17 @@ function LessonWork({ unit }: { unit: Unit }) {
     </div>
     <Preparation ids={unit.required} title="Before you start"/>
     <Preparation ids={unit.recommended} title="Helpful preparation"/>
-    {(open.length > 0 || study.length > 0 || outcomes.length > 0) && <section className={s.section}>
+    {(pilot || open.length > 0 || study.length > 0 || outcomes.length > 0) && <section className={s.section}>
       <h2><BookOpen aria-hidden="true"/>Study</h2>
+      {pilot && <PilotStudy pilot={pilot}/>}
       {dls && <p className={s.note}>Use these open resources or the original DLS course in Additional materials if enrolled.</p>}
       {outcomes.map(text => <p key={text}>{text}</p>)}
       {open.length > 0 && <>{study.length > 0 && <h3>Open study materials</h3>}<Materials links={open}/></>}
       {study.length > 0 && <>{open.length > 0 && <h3>Course materials and exercises</h3>}<Materials links={study}/></>}
     </section>}
+    {pilot && <PilotLesson key={unit.id} pilot={pilot} id={unit.id}/>}
     <section className={s.section}>
-      <h2><CodeXml aria-hidden="true"/>Practice</h2>
+      <h2><CodeXml aria-hidden="true"/>{pilot ? "Independent practice" : "Practice"}</h2>
       <div className={s.task}><Target aria-hidden="true"/><p>{unit.practice}</p></div>
       {supportsNotebook(unit) && <ColabLauncher/>}
       <div className={s.check}><ClipboardCheck size={21} aria-hidden="true"/><p><strong>Self-check</strong> · {unit.completion}</p></div>

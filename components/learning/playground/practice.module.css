@@ -1,0 +1,188 @@
+.study,
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .8rem;
+  line-height: 1.56;
+}
+.study { margin-bottom: 1rem; }
+.lesson {
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+  padding: 1.3rem 0;
+}
+.lesson h2 {
+  font-size: 1.45rem;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.lesson h3 {
+  font-size: 1.15rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  margin-top: 0;
+}
+.lesson small,
+.lesson details {
+  font-size: 0.87rem;
+  color: var(--muted-foreground);
+}
+.lesson summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 550;
+}
+.label,
+.study button,
+.lesson button,
+.output strong,
+.bar,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.label {
+  color: var(--foreground);
+}
+.example,
+.shell {
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  background: var(--card);
+}
+.example,
+.output {
+  padding: 0.9rem 1.1rem;
+  background: var(--platform-tint);
+}
+.example strong,
+.output strong,
+.bar {
+  font-size: 0.86rem;
+}
+.example strong {
+  color: var(--primary);
+}
+.study pre,
+.lesson pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    0.9rem/1.65 var(--font-mono),
+    monospace;
+  margin-top: 0.55rem;
+}
+.study button,
+.lesson button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.95rem;
+  min-height: 42px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  justify-self: start;
+}
+.study button:hover,
+.lesson button:enabled:hover {
+  filter: brightness(0.92);
+  border-color: var(--primary);
+}
+.lesson .primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+.study .video,
+.bar button {
+  color: var(--primary);
+  border-color: transparent;
+  padding-inline: 0.25rem;
+  text-align: left;
+}
+.bar,
+.actions {
+  padding: 0.6rem 1rem;
+  border-block: 1px solid var(--border);
+}
+.bar {
+  justify-content: space-between;
+  padding-block: 0.15rem;
+  border-top: none;
+}
+.editor {
+  background: #fff;
+  color: #202e48;
+  font-size: 15px;
+}
+.editor :global(.cm-scroller) {
+  font-family: var(--font-mono), monospace;
+  line-height: 1.65;
+  max-height: 50vh;
+  min-height: 10rem;
+}
+.editor :global(.cm-gutters) {
+  background: #f6f8fc;
+  color: #68778b;
+  border: none;
+  padding-inline: 0.45rem;
+}
+.editor :global(.cm-content) {
+  padding: 1rem 0.45rem;
+  caret-color: currentColor;
+}
+.editor :global(.cm-focused) {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+:global(.dark) .editor {
+  filter: invert(1) hue-rotate(180deg);
+  background: #f0eee9;
+}
+.failed {
+  color: var(--destructive);
+}
+@media (max-width: 600px) {
+  .editor {
+    font-size: 16px;
+  }
+  .example,
+  .output {
+    padding: 0.8rem;
+  }
+  .study pre,
+.lesson pre {
+    font-size: 0.82rem;
+  }
+}
+
+.label svg { color: var(--primary); }
+.lesson button:disabled { opacity: .5; cursor: default; }
+.actions { flex-wrap: wrap; }
+.output { display: grid; gap: .8rem; grid-template-columns: minmax(0,1fr); }
+.output pre { max-height: 13rem; overflow: auto; margin: .25rem 0 0; line-height: 1.45; }
+.score, .testTitle { display: flex; align-items: center; gap: .75rem; }
+.score { margin-bottom: .55rem; }
+.score progress { width: 6rem; height: .5rem; accent-color: var(--primary); }
+.test { padding-block: .4rem; border-top: 1px solid var(--border); font-size: .84rem; }
+.testTitle { justify-content: space-between; color: var(--muted-foreground); }
+.test dl { display: grid; grid-template-columns: auto minmax(0,1fr); column-gap: .9rem; margin-top: .25rem; }
+.test dt { color: var(--muted-foreground); }
+.test pre { margin: 0; font-size: .84rem; }
+.pass { color: #137451; }
+:global(.dark) .pass { color: #6ee7b7; }
+.results p { font-size: .88rem; padding-top: .55rem; border-top: 1px solid var(--border); }
+.busy { width: .85rem; height: .85rem; border: 2px solid var(--primary); border-right-color: transparent; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .busy { animation: spin 1s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+  .actions { padding: .5rem; gap: .35rem; }
+  .actions button { padding-inline: .55rem; min-height: 44px; gap: .3rem; }
+  .editor :global(.cm-gutters) { padding-inline: .1rem; }
+  .editor :global(.cm-content) { padding-inline: .25rem; }
+}
